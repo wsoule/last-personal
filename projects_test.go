@@ -137,3 +137,17 @@ func TestProjectsPageOmitsAppStoreLinkWhenAbsent(t *testing.T) {
 		t.Error("rendered page shows an App Store link for a project that has none")
 	}
 }
+
+func TestLoggitDescriptionUsesTasteMatrix(t *testing.T) {
+	for _, p := range showcaseProjects() {
+		if p.Name != "Loggit" {
+			continue
+		}
+		if !strings.Contains(p.Description, "taste matrix") {
+			t.Errorf("Loggit description should describe the taste matrix: %q", p.Description)
+		}
+		if strings.Contains(p.Description, "0–100 rating") {
+			t.Errorf("Loggit description still describes the old single 0–100 rating: %q", p.Description)
+		}
+	}
+}
