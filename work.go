@@ -49,7 +49,7 @@ func workItems() []WorkItem {
 		{
 			Name:    "Minutes of Zen",
 			Slug:    "minsofzen",
-			Tagline: "A store for mindful drawing: Zentangle kits, a monthly subscription box, classes and free beginner tutorials.",
+			Tagline: "Contract work for a Zentangle studio: a store for drawing kits, a monthly subscription box, classes and free beginner tutorials.",
 			URL:     "https://minsofzen.com",
 		},
 		{
