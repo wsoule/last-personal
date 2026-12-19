@@ -1,0 +1,74 @@
+{{define "work-carousel"}}
+<section id="work" class="work" aria-roledescription="carousel" aria-label="Selected work">
+    <div class="work-head">
+        <h2>Work</h2>
+        <div class="work-controls">
+            <button type="button" class="work-btn" data-dir="-1" aria-label="Previous project">&larr;</button>
+            <span class="work-count" aria-live="polite"><span data-work-index>1</span> / {{len .}}</span>
+            <button type="button" class="work-btn" data-dir="1" aria-label="Next project">&rarr;</button>
+        </div>
+    </div>
+
+    <ul class="work-track" tabindex="0">
+        {{range $i, $w := .}}
+        <li class="work-slide" id="work-{{$w.Slug}}" aria-roledescription="slide" aria-label="{{$w.Name}}">
+            {{if $w.URL}}<a class="work-preview" href="{{$w.URL}}" target="_blank" rel="noopener" tabindex="-1">{{else}}<div class="work-preview">{{end}}
+                {{if $w.Image}}
+                <img src="{{asset $w.Image}}" alt="Screenshot of {{$w.Name}}" width="1280" height="800" {{if gt $i 0}}loading="lazy"{{end}} decoding="async">
+                {{else}}
+                <span class="work-placeholder" aria-hidden="true">{{$w.Name}}</span>
+                {{end}}
+            {{if $w.URL}}</a>{{else}}</div>{{end}}
+            <div class="work-meta">
+                <h3>{{if $w.URL}}<a href="{{$w.URL}}" target="_blank" rel="noopener">{{$w.Name}} &nearr;</a>{{else}}{{$w.Name}}{{end}}</h3>
+                {{if $w.Tagline}}<p>{{$w.Tagline}}</p>{{end}}
+            </div>
+        </li>
+        {{end}}
+    </ul>
+
+    <div class="work-dots" role="tablist" aria-label="Choose a project">
+        {{range $i, $w := .}}
+        <button type="button" class="work-dot" role="tab" data-index="{{$i}}" aria-label="{{$w.Name}}" {{if eq $i 0}}aria-selected="true"{{else}}aria-selected="false"{{end}}></button>
+        {{end}}
+    </div>
+</section>
+
+<script>
+(function () {
+    const root = document.getElementById('work');
+    if (!root) return;
+    const track = root.querySelector('.work-track');
+    const slides = Array.from(track.children);
+    const dots = Array.from(root.querySelectorAll('.work-dot'));
+    const indexEl = root.querySelector('[data-work-index]');
+    let current = 0;
+
+    function go(i) {
+        const n = slides.length;
+        current = (i + n) % n;
+        track.scrollTo({ left: slides[current].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' });
+    }
+
+    function mark(i) {
+        current = i;
+        indexEl.textContent = i + 1;
+        dots.forEach((d, j) => d.setAttribute('aria-selected', j === i ? 'true' : 'false'));
+    }
+
+    root.querySelectorAll('.work-btn').forEach(b =>
+        b.addEventListener('click', () => go(current + Number(b.dataset.dir))));
+    dots.forEach(d => d.addEventListener('click', () => go(Number(d.dataset.index))));
+    track.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+    });
+
+    // Track the slide in view, whether reached by button, swipe or trackpad.
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) mark(slides.indexOf(e.target)); });
+    }, { root: track, threshold: 0.6 });
+    slides.forEach(s => io.observe(s));
+})();
+</script>
+{{end}}
