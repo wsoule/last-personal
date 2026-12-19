@@ -388,7 +388,7 @@ func showcaseProjects() []Project {
 		{
 			Name:        "Loggit",
 			Slug:        "loggit",
-			Description: "One feed for everything you watch, read and play — films, TV, books, video games and board games under a single 0–100 rating. Ratings are normalized against your own history, recommendations are scored to your taste, and boards are shared with the people you watch with. Works fully offline as a guest.",
+			Description: "One library for everything you watch, read and play — films, TV, books, video games and board games, each placed on a taste matrix: how much you enjoyed it against how good it is. Recommendations mix every format, every title shows where your friends placed it, and boards are shared with the people you watch and play with. Works fully offline as a guest.",
 			Tech:        []string{"React Native", "Expo", "Fastify", "PostgreSQL"},
 			LiveURL:     "https://useloggit.app",
 			AppStoreURL: "https://apps.apple.com/us/app/loggit-movies-books-games/id6766703437",
