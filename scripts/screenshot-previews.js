@@ -8,9 +8,9 @@ const path = require('path');
 const SITES = {
   dispatch: 'https://dispatch.foo',
   loggit: 'https://useloggit.app',
-  concessioneasy: '', // TODO: set URL
+  concessioneasy: 'https://concessioneasy.com',
   rankodex: 'https://rankodex.com',
-  minsofzen: '', // TODO: set URL
+  minsofzen: 'https://minsofzen.com',
   pocketbound: 'https://pocketbound.store',
 };
 

@@ -37,8 +37,8 @@ func workItems() []WorkItem {
 		{
 			Name:    "ConcessionEasy",
 			Slug:    "concessioneasy",
-			Tagline: "", // TODO(wyat): one-line description
-			URL:     "", // TODO(wyat): live URL
+			Tagline: "A concession stand register for school booster clubs. Volunteers ring up sales on their own phones; it works offline, shows the exact change, and adds every phone into one total.",
+			URL:     "https://concessioneasy.com",
 		},
 		{
 			Name:    "Rankodex",
@@ -47,10 +47,10 @@ func workItems() []WorkItem {
 			URL:     "https://rankodex.com",
 		},
 		{
-			Name:    "Mins of Zen",
+			Name:    "Minutes of Zen",
 			Slug:    "minsofzen",
-			Tagline: "", // TODO(wyat): one-line description
-			URL:     "", // TODO(wyat): live URL
+			Tagline: "A store for mindful drawing: Zentangle kits, a monthly subscription box, classes and free beginner tutorials.",
+			URL:     "https://minsofzen.com",
 		},
 		{
 			Name:    "Pocketbound",
