@@ -31,7 +31,7 @@ func workItems() []WorkItem {
 		{
 			Name:    "Loggit",
 			Slug:    "loggit",
-			Tagline: "One feed for everything you watch, read and play, rated on a single scale and scored against your taste.",
+			Tagline: "One library for everything you watch, read and play, rated on a taste matrix: how much you enjoyed it against how good it is.",
 			URL:     "https://useloggit.app",
 		},
 		{
