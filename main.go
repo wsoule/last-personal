@@ -58,6 +58,7 @@ type PageData struct {
 	TotalClicks   int
 	Quotes        []Quote
 	GitHubRepos   []GitHubRepo
+	Work          []WorkItem
 }
 
 // BlogInfo represents a blog post listing
@@ -264,6 +265,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		PageViewCount: pageViewCounter.Count,
 		TotalClicks:   totalClicksCounter.Count,
 		Quotes:        quotes,
+		Work:          workItems(),
 	}
 
 	err = templates.ExecuteTemplate(w, "index.html", data)
