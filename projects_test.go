@@ -146,6 +146,9 @@ func TestLoggitDescriptionUsesTasteMatrix(t *testing.T) {
 		if !strings.Contains(p.Description, "taste matrix") {
 			t.Errorf("Loggit description should describe the taste matrix: %q", p.Description)
 		}
+		if strings.Contains(p.Description, "offline") {
+			t.Errorf("Loggit description claims offline guest mode, which Loggit does not have: %q", p.Description)
+		}
 		if strings.Contains(p.Description, "0–100 rating") {
 			t.Errorf("Loggit description still describes the old single 0–100 rating: %q", p.Description)
 		}
