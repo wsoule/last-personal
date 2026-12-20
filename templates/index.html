@@ -63,6 +63,7 @@
                 <ul>
                     <li><a href="#about" data-section="about">About</a></li>
                     <li><a href="#work" data-section="work">Work</a></li>
+                    <li><a href="#apps" data-section="apps">Personal apps</a></li>
                     <li><a href="#waggoner" data-section="waggoner">Waggoner</a></li>
                     <li><a href="#dispatch" data-section="dispatch">Dispatch</a></li>
                     <li><a href="#loggit" data-section="loggit">Loggit</a></li>
@@ -97,6 +98,8 @@
             </section>
 
             {{template "work-carousel" .Work}}
+            {{template "work-carousel" .Apps}}
+            {{template "carousel-script"}}
 
             <section id="waggoner" class="prose">
                 <h2>Engineer at Waggoner Financial</h2>

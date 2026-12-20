@@ -58,7 +58,8 @@ type PageData struct {
 	TotalClicks   int
 	Quotes        []Quote
 	GitHubRepos   []GitHubRepo
-	Work          []WorkItem
+	Work          Carousel
+	Apps          Carousel
 }
 
 // BlogInfo represents a blog post listing
@@ -265,7 +266,8 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		PageViewCount: pageViewCounter.Count,
 		TotalClicks:   totalClicksCounter.Count,
 		Quotes:        quotes,
-		Work:          workItems(),
+		Work:          Carousel{ID: "work", Title: "Work", Items: workItems()},
+		Apps:          Carousel{ID: "apps", Title: "Personal apps", Items: personalApps()},
 	}
 
 	err = templates.ExecuteTemplate(w, "index.html", data)
@@ -388,7 +390,7 @@ func showcaseProjects() []Project {
 		{
 			Name:        "Loggit",
 			Slug:        "loggit",
-			Description: "One library for everything you watch, read and play — films, TV, books, video games and board games, each placed on a taste matrix: how much you enjoyed it against how good it is. Recommendations mix every format, every title shows where your friends placed it, and boards are shared with the people you watch and play with. Works fully offline as a guest.",
+			Description: "One library for everything you watch, read and play — films, TV, books, video games and board games, each placed on a taste matrix: how much you enjoyed it against how good it is. Recommendations mix every format, every title shows where your friends placed it, and boards are shared with the people you watch and play with.",
 			Tech:        []string{"React Native", "Expo", "Fastify", "PostgreSQL"},
 			LiveURL:     "https://useloggit.app",
 			AppStoreURL: "https://apps.apple.com/us/app/loggit-movies-books-games/id6766703437",

@@ -12,6 +12,11 @@ const SITES = {
   rankodex: 'https://rankodex.com',
   minsofzen: 'https://minsofzen.com',
   pocketbound: 'https://pocketbound.store',
+  // Personal apps. life, write, morning-brief and slides have no public page
+  // to capture; their previews were made by hand from sample data.
+  offscript: 'https://offscript.up.railway.app',
+  excalidraw: 'https://wsoule.github.io/excalidraw/',
+  dogear: 'https://dogear.fyi',
 };
 
 (async () => {
