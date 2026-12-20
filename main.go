@@ -58,7 +58,8 @@ type PageData struct {
 	TotalClicks   int
 	Quotes        []Quote
 	GitHubRepos   []GitHubRepo
-	Work          []WorkItem
+	Work          Carousel
+	Apps          Carousel
 }
 
 // BlogInfo represents a blog post listing
@@ -265,7 +266,8 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		PageViewCount: pageViewCounter.Count,
 		TotalClicks:   totalClicksCounter.Count,
 		Quotes:        quotes,
-		Work:          workItems(),
+		Work:          Carousel{ID: "work", Title: "Work", Items: workItems()},
+		Apps:          Carousel{ID: "apps", Title: "Personal apps", Items: personalApps()},
 	}
 
 	err = templates.ExecuteTemplate(w, "index.html", data)
