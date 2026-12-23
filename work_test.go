@@ -59,7 +59,7 @@ func TestWorkImageOnlySetWhenFileExists(t *testing.T) {
 }
 
 func TestPersonalAppsSlides(t *testing.T) {
-	want := []string{"life", "write", "morning-brief", "offscript", "slides", "excalidraw", "dogear"}
+	want := []string{"life", "write", "morning-brief", "offscript", "slides", "excalidraw", "dogear", "devsweep", "jev-downloads"}
 	got := personalApps()
 	if len(got) != len(want) {
 		t.Fatalf("personalApps() has %d slides, want %d", len(got), len(want))

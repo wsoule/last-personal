@@ -114,6 +114,16 @@ func personalApps() []WorkItem {
 			Tagline: "A shareable archive of everything you think is cool, each saved with a one-line reason.",
 			URL:     "https://dogear.fyi",
 		},
+		{
+			Name:    "devsweep",
+			Slug:    "devsweep",
+			Tagline: "Cleans up the dev servers and old worktrees my coding agents leave behind.",
+		},
+		{
+			Name:    "jev-downloads",
+			Slug:    "jev-downloads",
+			Tagline: "Asks an AI model where each new download should go, and nothing moves until I click.",
+		},
 	}
 	return withPreviews(items)
 }
