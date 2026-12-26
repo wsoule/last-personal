@@ -370,6 +370,8 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 .point-card.tap { pointer-events: auto; }
 .point-card strong { display: block; overflow-wrap: break-word; }
 .point-card span { display: block; font-size: .9375rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.matrix table { display: table; }
+.matrix td:first-child { white-space: normal; }
 .matrix td + td, .matrix th + th { text-align: right; }
 
 /* The small surprises (eggs.js). The barn's button covers just the barn, and
