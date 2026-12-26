@@ -6,7 +6,7 @@ A personal website built with Go, MongoDB, and WebSockets, in the same look as [
 
 - **About Section**: Headshot, bio, and professional experience
 - **Real-time Webhook Counter**: WebSocket-powered counter with optimistic UI updates that syncs across all browsers instantly
-- **GitHub Repositories**: Auto-fetched from GitHub API
+- **GitHub Repositories**: A short hand-picked list, kept in `goodRepos` in `main.go`
 - **Blog**: Markdown files in `blogs/`, plus the latest posts from Substack. [How to add a post](blogs/README.md)
 - **Quotes System**: User-submitted quotes with local timezone display
 - **Resume Download**: PDF resume link
