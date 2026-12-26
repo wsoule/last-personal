@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Projects – Wyat</title>
-    <meta name="description" content="Projects built by Wyat – finance calculators, audiobook platform, and more.">
+    <meta name="description" content="Projects built by Wyat: Dispatch, Loggit, Rankodex and more.">
     {{template "head" .}}
 </head>
 <body>
@@ -40,20 +40,15 @@
 
         <section id="repositories">
             <h2>Repositories</h2>
-            <p class="soft">All public GitHub repos, sorted by last updated.</p>
-            {{if .GitHubRepos}}
             <ul class="entries">
-                {{range .GitHubRepos}}
+                {{range .Repos}}
                 <li>
-                    <h3><a href="{{.HTMLURL}}" target="_blank" rel="noopener">{{.Name}}</a></h3>
+                    <h3><a href="{{.URL}}" target="_blank" rel="noopener">{{.Name}}</a></h3>
                     <p>{{.Description}}</p>
-                    <p class="soft">{{.Language}}{{if and .Language .StargazersCount}}, {{end}}{{if .StargazersCount}}★{{.StargazersCount}}{{end}}</p>
+                    <p class="soft">{{.Language}}</p>
                 </li>
                 {{end}}
             </ul>
-            {{else}}
-            <p>No repositories found.</p>
-            {{end}}
         </section>
     </main>
 
