@@ -119,7 +119,7 @@ Rate limiting works correctly with proxies/load balancers by checking `X-Forward
 
 ## Fonts and pictures
 
-Big Shoulders, Archivo and JetBrains Mono are served from `static/fonts` under the SIL Open Font License, included there.
+Young Serif (headings), Literata (text) and JetBrains Mono (code) are served from `static/fonts` under the SIL Open Font License, included there. Big Shoulders and Archivo are kept as the backup pair: the values to go back are beside the font settings at the top of `static/style.css`.
 
 The pictures in `static/art` are public domain or CC0:
 

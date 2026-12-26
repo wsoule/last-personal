@@ -1,7 +1,11 @@
 /* The look is shared with riffle.works: a painted sky with dark type over it,
    then light type on ground that darkens down the page. */
 
-/* Fonts, all under the Open Font License (see static/fonts) */
+/* Fonts, all under the Open Font License (see static/fonts). The browser only
+   downloads the ones in use, so the backup pair costs nothing. */
+@font-face { font-family: "Young Serif"; src: url("/static/fonts/young-serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("/static/fonts/literata.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("/static/fonts/literata-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Big Shoulders"; src: url("/static/fonts/big-shoulders.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Archivo"; src: url("/static/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Archivo"; src: url("/static/fonts/archivo-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
@@ -9,6 +13,15 @@
 
 :root {
     color-scheme: dark;
+
+    /* The fonts for the whole site. The backup is Big Shoulders over Archivo:
+       to go back, use the values on the right. */
+    --head: "Young Serif", serif;      /* "Big Shoulders", "Archivo", sans-serif */
+    --text: "Literata", serif;         /* "Archivo", system-ui, sans-serif */
+    --head-weight: 400;                /* 800 */
+    --head-size: .76;                  /* 1 */
+    --head-line: 1.08;                 /* 1 */
+    --head-space: -.015em;             /* 0 */
 
     /* Type */
     --ink: #f1ece6;
@@ -38,7 +51,7 @@ html {
 }
 
 body {
-    font: 400 1.0625rem/1.6 "Archivo", system-ui, sans-serif;
+    font: 400 1.0625rem/1.6 var(--text);
     color: var(--ink);
     background: linear-gradient(var(--field) 30%, var(--water) 65%, var(--deep));
     overflow-x: hidden;
@@ -52,10 +65,13 @@ a:hover { text-decoration-thickness: .16em; }
 .skip:focus { top: 1rem; }
 
 /* Type */
-h1, h2, h3, .brand, .mail, .counter-display, .preview-name { font-family: "Big Shoulders", "Archivo", sans-serif; }
-h1 { font-size: clamp(3.1rem, 6.5vw, 5.9rem); line-height: .95; font-weight: 800; text-wrap: balance; overflow-wrap: break-word; }
-h2 { font-size: clamp(2.3rem, 4vw, 3.25rem); line-height: 1; font-weight: 800; text-wrap: balance; }
-h3, .h3 { font-size: clamp(1.9rem, 3vw, 2.5rem); line-height: 1; font-weight: 700; text-wrap: balance; }
+h1, h2, h3, .brand, .mail, .counter-display, .preview-name, .result-section-header, .result-highlight .result-value {
+    font-family: var(--head); font-weight: var(--head-weight); line-height: var(--head-line);
+    letter-spacing: var(--head-space); font-synthesis-weight: none;
+}
+h1 { font-size: calc(var(--head-size) * clamp(3.1rem, 6.5vw, 5.9rem)); line-height: calc(var(--head-line) * .95); text-wrap: balance; overflow-wrap: break-word; }
+h2 { font-size: calc(var(--head-size) * clamp(2.3rem, 4vw, 3.25rem)); text-wrap: balance; }
+h3, .h3 { font-size: calc(var(--head-size) * clamp(1.9rem, 3vw, 2.5rem)); text-wrap: balance; }
 h3 a { text-decoration: none; }
 h3 a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
 .soft { color: var(--soft); }
@@ -96,7 +112,7 @@ h3 a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
 .bar nav a:hover, .bar nav a[aria-current] { text-decoration: underline; }
 .bar nav a[aria-current] { font-weight: 600; }
 .bar :focus-visible, .hero :focus-visible { outline-color: var(--dark-ink); }
-.brand { gap: .6rem; font-size: 1.6rem; font-weight: 800; white-space: nowrap; }
+.brand { gap: .6rem; font-size: calc(var(--head-size) * 1.65rem); white-space: nowrap; }
 .brand img { display: block; border-radius: 50%; }
 
 /* The painting. --top is where it starts under the opening lines. */
@@ -144,19 +160,19 @@ h2 + p { margin-top: .75rem; }
 h2 + .products, p + .products { margin-top: clamp(1.75rem, 4vw, 3rem); }
 .products li, .about, .beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem var(--gap); align-items: start; }
 .products a { font-weight: 600; }
-.products h3 a { font-weight: 700; }
+.products h3 a { font-weight: inherit; }
 .products li > div > a, .strip li > a:last-child { display: inline-block; padding-block: .5rem; font-weight: 600; }
 .products h3 + p { margin-top: .5rem; }
 .products p + .soft { margin-top: .4rem; }
 .about p + p, .about h3 + p { margin-top: 1rem; }
-.about h3 { font-size: clamp(1.6rem, 3vw, 2.25rem); }
+.about h3 { font-size: calc(var(--head-size) * clamp(1.6rem, 3vw, 2.25rem)); }
 .about h3 + .soft { margin-top: .5rem; }
 .about p + h3 { margin-top: 1.75rem; }
 
 /* Project screenshots */
 .preview { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 4px; background: var(--well); }
 .preview img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.preview-name { display: grid; place-items: center; height: 100%; font-size: 2rem; font-weight: 700; color: var(--soft); }
+.preview-name { display: grid; place-items: center; height: 100%; font-size: calc(var(--head-size) * 2rem); color: var(--soft); }
 
 /* Personal apps, scrolling sideways past the edge of the page */
 .strip-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -203,19 +219,19 @@ h2 + .products, p + .products { margin-top: clamp(1.75rem, 4vw, 3rem); }
     object-fit: cover; object-position: 50% 0;
     -webkit-mask-image: var(--fade); mask-image: var(--fade);
 }
-.mail { display: inline-block; margin-block: .5rem; font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 700; line-height: 1.2; }
+.mail { display: inline-block; margin-block: .5rem; font-size: calc(var(--head-size) * clamp(2.2rem, 6vw, 4rem)); line-height: 1.2; }
 
 /* Lists of short things */
 dl { display: grid; grid-template-columns: minmax(0, 1fr); }
 dt { font-weight: 600; color: var(--soft); }
 dd + dt { margin-top: 1.25rem; }
 .entries { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 2rem var(--gap); }
-.entries h3 { font-size: 1.6rem; overflow-wrap: anywhere; }
+.entries h3 { font-size: calc(var(--head-size) * 1.6rem); overflow-wrap: anywhere; }
 .entries h3 + p { margin-top: .35rem; }
 
 /* Lists beside a post or a calculator */
 .aside { margin-top: 3rem; }
-.aside h2 { font-size: 1.6rem; font-weight: 700; }
+.aside h2 { font-size: calc(var(--head-size) * 1.6rem); }
 .aside ul { list-style: none; padding: 0; margin-top: .5rem; }
 .aside li a, .aside p a { display: inline-block; padding-block: .35rem; line-height: 1.35; }
 .aside .sub { padding-left: 1rem; }
@@ -224,8 +240,8 @@ dd + dt { margin-top: 1.25rem; }
 /* Reading a post */
 article { max-width: 38em; font-size: 1.125rem; line-height: 1.7; min-width: 0; }
 article > * + * { margin-top: 1.25em; }
-article h2 { margin-top: 1.6em; font-size: clamp(2.1rem, 3.4vw, 2.75rem); }
-article h3 { margin-top: 1.5em; font-size: clamp(1.6rem, 2.4vw, 2rem); }
+article h2 { margin-top: 1.6em; font-size: calc(var(--head-size) * clamp(2.1rem, 3.4vw, 2.75rem)); }
+article h3 { margin-top: 1.5em; font-size: calc(var(--head-size) * clamp(1.6rem, 2.4vw, 2rem)); }
 article h4 { margin-top: 1.5em; font-size: 1.125rem; }
 article > :first-child { margin-top: 0; }
 article :is(h2, h3, h4) + * { margin-top: .75em; }
@@ -267,7 +283,7 @@ input::placeholder { color: var(--soft); opacity: .75; }
 :is(input, select, textarea):focus { outline: none; border-color: var(--link); }
 button {
     min-height: 48px; padding: .6rem 1.4rem;
-    font: 600 1.0625rem/1.2 "Archivo", system-ui, sans-serif;
+    font: 600 1.0625rem/1.2 var(--text);
     color: var(--dark-ink); background: var(--link); border: 0; border-radius: 4px; cursor: pointer;
 }
 button:hover { background: #ffc0a4; }
@@ -282,13 +298,13 @@ button:hover { background: #ffc0a4; }
 /* Calculator results */
 .output { margin-top: 3rem; }
 .result-section + .result-section { margin-top: 2rem; }
-.result-section-header { font: 700 1.6rem/1.1 "Big Shoulders", "Archivo", sans-serif; margin-bottom: .5rem; }
+.result-section-header { font-size: calc(var(--head-size) * 1.6rem); margin-bottom: .5rem; }
 .result-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: .5rem; border-bottom: 1px solid var(--line); }
 .result-label { color: var(--soft); }
 .result-value { font-weight: 600; font-variant-numeric: tabular-nums; }
 .result-highlight .result-row { border-bottom-width: 2px; }
 .result-highlight .result-label { color: var(--ink); font-weight: 600; }
-.result-highlight .result-value { font: 700 2.25rem/1.1 "Big Shoulders", "Archivo", sans-serif; color: var(--link); }
+.result-highlight .result-value { font-size: calc(var(--head-size) * 2.25rem); color: var(--link); }
 .result-warning, .result-success { margin-top: 1rem; padding-left: 1rem; border-left: 3px solid var(--soft); color: var(--soft); }
 .result-success { border-color: var(--link); color: var(--ink); }
 
@@ -297,7 +313,7 @@ details { margin-top: 1.5rem; }
 summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: pointer; }
 
 /* Counter and quotes */
-.counter-display { font-size: clamp(4rem, 9vw, 6.5rem); font-weight: 800; line-height: 1; }
+.counter-display { font-size: calc(var(--head-size) * clamp(4rem, 9vw, 6.5rem)); }
 .counter-buttons { display: flex; gap: .75rem; margin-block: 1rem; }
 .counter-buttons button { width: 56px; height: 56px; padding: 0; font-size: 1.6rem; }
 .quotes-form { max-width: 32rem; }
@@ -311,7 +327,8 @@ footer p + p { margin-top: .5rem; }
 footer a { color: inherit; }
 
 @media (max-width: 45rem) {
-    h1 { font-size: clamp(2.4rem, 12.4vw, 3.1rem); }
+    .bar nav { margin-right: .4rem; } /* a little water between the menu and the trout */
+    h1 { font-size: calc(var(--head-size) * clamp(2.4rem, 12.4vw, 3.1rem)); }
     .hero {
         --top: 18.5rem;
         height: calc(var(--top) + 128vw);
@@ -329,11 +346,12 @@ footer a { color: inherit; }
     /* Under a post, a list of its headings comes too late to help. */
     .contents { display: none; }
 }
-@media (max-width: 24rem) {
-    .brand { font-size: 1.15rem; gap: .4rem; }
+@media (max-width: 25.5rem) {
+    .brand { font-size: calc(var(--head-size) * 1.2rem); gap: .4rem; }
     .bar { font-size: 1rem; }
     .bar nav { gap: .75rem; }
 }
+@media (max-width: 23rem) { .bar nav { gap: .6rem; } }
 @media (max-width: 21.5rem) { .brand img { display: none; } }
 @media (min-width: 48rem) {
     .products li, .about, .beside { grid-template-columns: 18rem minmax(0, 1fr); }
