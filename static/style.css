@@ -326,6 +326,16 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 .night { color: var(--ink); background-image: linear-gradient(transparent, #12192d var(--rise)); }
 .night :focus-visible { outline-color: var(--link); }
 
+/* Recently on Loggit */
+.logs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem 1rem; margin-block: 1.75rem; padding: 0; list-style: none; }
+.logs a { display: block; }
+.log-cover { display: block; aspect-ratio: 2 / 3; margin-bottom: .75rem; border-radius: 4px; background: var(--well); overflow: hidden; }
+.log-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.log-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.35; overflow-wrap: break-word; }
+.logs .soft { margin-top: .25rem; font-size: .9375rem; line-height: 1.45; }
+.logs strong { color: var(--ink); }
+@media (min-width: 48rem) { .logs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; } }
+
 /* The small surprises (eggs.js). The barn's button covers just the barn, and
    follows the way the photo is cropped at each width. */
 .barn-light {

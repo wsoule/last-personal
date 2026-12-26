@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Primary Meta Tags -->
-    <title>Wyat - Full Stack Developer | TypeScript, React, Go</title>
-    <meta name="title" content="Wyat - Full Stack Developer | TypeScript, React, Go">
-    <meta name="description" content="Full Stack Developer specializing in TypeScript, React, Next.js, NestJS, and Go. Building enterprise fintech solutions and scalable web applications.">
-    <meta name="keywords" content="Wyat, Full Stack Developer, Software Engineer, TypeScript, React, Next.js, Go, NestJS, GraphQL, MongoDB, PostgreSQL">
+    <title>Wyat - Engineering lead building Dispatch, Loggit and Rankodex</title>
+    <meta name="title" content="Wyat - Engineering lead building Dispatch, Loggit and Rankodex">
+    <meta name="description" content="Engineering lead at Waggoner Financial, building Dispatch, Loggit and Rankodex.">
+    <meta name="keywords" content="Wyat, Engineering Lead, Software Engineer, Dispatch, Loggit, Rankodex, TypeScript, React, Go">
     <meta name="author" content="Wyat">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://wyat.me">
@@ -16,8 +16,8 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://wyat.me">
-    <meta property="og:title" content="Wyat - Full Stack Developer">
-    <meta property="og:description" content="Full Stack Developer specializing in TypeScript, React, Next.js, NestJS, and Go.">
+    <meta property="og:title" content="Wyat - Engineering lead building Dispatch, Loggit and Rankodex">
+    <meta property="og:description" content="Engineering lead at Waggoner Financial, building Dispatch, Loggit and Rankodex.">
     <meta property="og:image" content="https://wyat.me/static/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -25,8 +25,8 @@
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://wyat.me">
-    <meta property="twitter:title" content="Wyat - Full Stack Developer">
-    <meta property="twitter:description" content="Full Stack Developer specializing in TypeScript, React, Next.js, NestJS, and Go.">
+    <meta property="twitter:title" content="Wyat - Engineering lead building Dispatch, Loggit and Rankodex">
+    <meta property="twitter:description" content="Engineering lead at Waggoner Financial, building Dispatch, Loggit and Rankodex.">
     <meta property="twitter:image" content="https://wyat.me/static/og-image.jpg">
 
     <!-- Structured Data (JSON-LD) -->
@@ -35,7 +35,7 @@
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Wyat",
-      "jobTitle": "Full Stack Developer",
+      "jobTitle": "Engineering Lead",
       "url": "https://wyat.me",
       "image": "https://wyat.me/static/headshot.jpg",
       "sameAs": [
@@ -122,6 +122,24 @@
                 <p>I live in Michigan. Right now I'm reading <em><a href="https://useloggit.app/media/83151b5f-e6d0-40c1-a94d-cdd5d2f3985c" target="_blank" rel="noopener">The 7 Habits of Highly Effective People</a></em>, <em><a href="https://useloggit.app/media/f2577e93-55e3-4853-8566-4123e720d3b1" target="_blank" rel="noopener">Dungeon Crawler Carl</a></em>, <em><a href="https://useloggit.app/media/d3182839-bff1-466f-aada-46a975158c47" target="_blank" rel="noopener">The Eye of the World</a></em>, <em><a href="https://useloggit.app/media/390b9fea-ed61-4aa0-be5a-bce46f577962" target="_blank" rel="noopener">Man's Search for Meaning</a></em>, <em><a href="https://useloggit.app/media/2e57b974-e281-4cee-ba4e-e20120ab533c" target="_blank" rel="noopener">Zero to One</a></em> and <em><a href="https://useloggit.app/media/7fb01f64-4416-46f0-bf5e-8470a1782eef" target="_blank" rel="noopener">The Art of Doing Science and Engineering</a></em>. I like to ride dirtbikes, play airsoft, and just make things on the side. There's <a href="/life">more here</a>.</p>
             </div>
         </section>
+
+        {{- if .Logs}}
+        <section id="loggit-recent">
+            <h2>Recently on Loggit</h2>
+            <ul class="logs">
+                {{- range .Logs}}
+                <li>
+                    <a href="{{.Link}}" target="_blank" rel="noopener">
+                        <span class="log-cover">{{if .Cover}}<img src="{{.Cover}}" loading="lazy" decoding="async" alt="" onerror="this.remove()">{{end}}</span>
+                        <span class="log-title">{{.Title}}</span>
+                    </a>
+                    <p class="soft">{{if .Rated}}<strong>{{.Rating}}</strong>/100<br>{{end}}{{.FinishedOn}}</p>
+                </li>
+                {{- end}}
+            </ul>
+            <p><a href="{{.LogsURL}}" target="_blank" rel="noopener">See everything I've logged</a></p>
+        </section>
+        {{- end}}
 
         <section id="counter" class="about">
             <h2>Counter</h2>

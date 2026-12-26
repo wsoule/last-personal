@@ -7,6 +7,7 @@ A personal website built with Go, MongoDB, and WebSockets, in the same look as [
 - **About Section**: Headshot, bio, and professional experience
 - **Real-time Webhook Counter**: WebSocket-powered counter with optimistic UI updates that syncs across all browsers instantly
 - **GitHub Repositories**: A short hand-picked list, kept in `goodRepos` in `main.go`
+- **Recently on Loggit**: The latest public logs of `loggitUser` in `loggit.go`, refreshed in the background. It hides itself when Loggit can't be reached
 - **Blog**: Markdown files in `blogs/`, plus the latest posts from Substack. [How to add a post](blogs/README.md)
 - **Small surprises**: A few things to find by poking around, in `static/eggs.js`, `static/pond.js` and `eggs.go`
 - **Quotes System**: User-submitted quotes with local timezone display
@@ -36,7 +37,7 @@ A personal website built with Go, MongoDB, and WebSockets, in the same look as [
 │   └── index.html         # HTML template with WebSocket client
 ├── static/
 │   ├── headshot.jpg       # Profile photo
-│   └── resume.pdf         # Resume PDF
+│   └── wyat_resume.pdf    # Resume PDF
 ├── go.mod                 # Go dependencies
 └── README.md              # This file
 ```
@@ -108,7 +109,7 @@ Rate limiting works correctly with proxies/load balancers by checking `X-Forward
 ## Customization
 
 1. **Replace headshot**: Add your photo at `static/headshot.jpg`
-2. **Replace resume**: Add your PDF at `static/resume.pdf`
+2. **Replace resume**: Add your PDF at `static/wyat_resume.pdf`
 3. **Update experience**: Edit the About section in `templates/index.html`
 4. **Change GitHub username**: Update `wsoule` in `main.go` line 140
 
