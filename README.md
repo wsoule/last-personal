@@ -124,7 +124,7 @@ Big Shoulders, Archivo and JetBrains Mono are served from `static/fonts` under t
 The pictures in `static/art` are public domain or CC0:
 
 - [When Mules Wear Diamonds](https://commons.wikimedia.org/wiki/File:Charles_M._Russell_%E2%80%93_When_Mules_Wear_Diamonds_(1921).jpg), Charles M. Russell, 1921
-- [Leaping Trout](https://clevelandart.org/art/1973.142), Winslow Homer, 1889, Cleveland Museum of Art
+- [Leaping Trout](https://clevelandart.org/art/1973.142), Winslow Homer, 1889, Cleveland Museum of Art. The trout that swims down the side as you scroll (`static/trout.js`) is cut out of it
 - [Barn in the mountains](https://commons.wikimedia.org/wiki/File:Barn_in_the_mountains_(Unsplash).jpg), photograph by adrian aows
 
 ## License

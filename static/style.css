@@ -73,6 +73,18 @@ h3 a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(3.5rem, 8vw, 6.5rem); }
 [id] { scroll-margin-top: 1.5rem; }
 
+/* The trout that stands in for the scroll bar (trout.js). The rail fits in the
+   page's own side margin, so the fish never swims over the words. */
+:root { --rail: min(clamp(1.25rem, 5vw, 4rem), 3rem); }
+.has-trout { scrollbar-width: none; }
+.has-trout::-webkit-scrollbar { display: none; }
+.trout-rail { position: fixed; z-index: 8; inset: 0 0 0 auto; width: var(--rail); cursor: grab; touch-action: none; user-select: none; }
+.trout-rail:active { cursor: grabbing; }
+.trout-rail canvas { display: block; width: 100%; will-change: transform; }
+/* A finger on the edge should scroll the page, not catch the fish. */
+@media (pointer: coarse) { .trout-rail { pointer-events: none; } }
+@media print { .trout-rail { display: none; } }
+
 /* Top bar, over the sky */
 .bar {
     position: absolute; inset: 0 0 auto; z-index: 2;
@@ -156,8 +168,8 @@ h2 + .products, p + .products { margin-top: clamp(1.75rem, 4vw, 3rem); }
     --edge: max(clamp(1.25rem, 5vw, 4rem), (100vw - 72rem) / 2);
     display: flex; gap: clamp(1.25rem, 2.5vw, 2rem);
     list-style: none;
-    margin: clamp(1.5rem, 3vw, 2.25rem) calc(-1 * var(--edge)) 0;
-    padding: .5rem var(--edge) 1rem;
+    margin: clamp(1.5rem, 3vw, 2.25rem) calc(var(--rail) - var(--edge)) 0 calc(-1 * var(--edge));
+    padding: .5rem calc(var(--edge) - var(--rail)) 1rem var(--edge);
     overflow-x: auto; overscroll-behavior-x: contain;
     scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); scroll-behavior: smooth;
     scrollbar-width: none;
