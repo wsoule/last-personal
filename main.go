@@ -2,8 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"html/template"
 	"log"
 	"net/http"
@@ -16,20 +14,25 @@ import (
 )
 
 var (
-	client    *mongo.Client
-	db        *mongo.Database
-	templates *template.Template
-	hub       *Hub
+	client       *mongo.Client
+	db           *mongo.Database
+	templates    *template.Template
+	hub          *Hub
+	substackFeed *substackCache
 )
 
-// GitHubRepo represents a GitHub repository
-type GitHubRepo struct {
-	Name            string `json:"name"`
-	Description     string `json:"description"`
-	HTMLURL         string `json:"html_url"`
-	Language        string `json:"language"`
-	StargazersCount int    `json:"stargazers_count"`
-	Archived        bool   `json:"archived"`
+const (
+	// substackURL is the publication home; the feed lives at /feed.
+	substackURL = "https://wyatdoesathing.substack.com"
+	// substackFeedTTL bounds how often the live feed is refetched.
+	substackFeedTTL = 30 * time.Minute
+)
+
+// Repo is one hand-picked GitHub repository on the projects page.
+type Repo struct {
+	Name        string
+	Description string
+	Language    string
 }
 
 // BasePageData contains common fields for all page templates
@@ -45,9 +48,9 @@ type PageData struct {
 	PageViewCount int
 	TotalClicks   int
 	Quotes        []Quote
-	GitHubRepos   []GitHubRepo
-	Work          Carousel
-	Apps          Carousel
+	Work          WorkList
+	Apps          WorkList
+	Night         bool // the sun is down in Michigan
 }
 
 // Project represents a showcase project with optional live preview
@@ -65,8 +68,8 @@ type Project struct {
 // ProjectsPageData represents data passed to the projects page
 type ProjectsPageData struct {
 	BasePageData
-	Projects    []Project
-	GitHubRepos []GitHubRepo
+	Projects []Project
+	Repos    []Repo
 }
 
 // LifePageData represents data passed to the life/personal page
@@ -118,12 +121,21 @@ func main() {
 	hub = NewHub()
 	go hub.Run()
 
+	// Warm the Substack feed cache off the startup path so a slow or
+	// unreachable feed never delays the server coming up.
+	substackFeed = newSubstackCache(substackURL+"/feed", substackFeedTTL)
+	go substackFeed.Posts()
+
 	// Routes
 	http.HandleFunc("/", homeHandler)
 	http.HandleFunc("/increment", incrementHandler)
 	http.HandleFunc("/decrement", decrementHandler)
 	http.HandleFunc("/quote", rateLimitMiddleware(quoteHandler, 5)) // 5 requests per minute
 	http.HandleFunc("/ws", wsHandler)
+	http.HandleFunc("/trout", tallyHandler(troutCaught))
+	http.HandleFunc("/respects", tallyHandler(respectsPaid))
+	http.HandleFunc("/blogs", blogsHandler)
+	http.HandleFunc("/blog/", blogHandler)
 	http.HandleFunc("/projects", projectsHandler)
 	http.HandleFunc("/life", lifeHandler)
 
@@ -168,7 +180,7 @@ func main() {
 // homeHandler renders the home page
 func homeHandler(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
-		http.NotFound(w, r)
+		notFound(w, r)
 		return
 	}
 
@@ -226,8 +238,9 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		PageViewCount: pageViewCounter.Count,
 		TotalClicks:   totalClicksCounter.Count,
 		Quotes:        quotes,
-		Work:          Carousel{ID: "work", Title: "Work", Items: workItems()},
-		Apps:          Carousel{ID: "apps", Title: "Personal apps", Items: personalApps()},
+		Work:          WorkList{ID: "work", Title: "Work", Items: workItems()},
+		Apps:          WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
+		Night:         isNight(time.Now()),
 	}
 
 	err = templates.ExecuteTemplate(w, "index.html", data)
@@ -236,52 +249,8 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// getGitHubRepos fetches repositories for a given GitHub username
-func getGitHubRepos(username string) []GitHubRepo {
-	url := fmt.Sprintf("https://api.github.com/users/%s/repos?sort=updated&per_page=100", username)
-
-	req, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		log.Println("Error creating GitHub request:", err)
-		return []GitHubRepo{}
-	}
-
-	req.Header.Set("Accept", "application/vnd.github.v3+json")
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		log.Println("Error fetching GitHub repos:", err)
-		return []GitHubRepo{}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		log.Printf("GitHub API returned status %d\n", resp.StatusCode)
-		return []GitHubRepo{}
-	}
-
-	var allRepos []GitHubRepo
-	err = json.NewDecoder(resp.Body).Decode(&allRepos)
-	if err != nil {
-		log.Println("Error decoding GitHub response:", err)
-		return []GitHubRepo{}
-	}
-
-	// Filter out archived repositories
-	var repos []GitHubRepo
-	for _, repo := range allRepos {
-		if !repo.Archived {
-			repos = append(repos, repo)
-		}
-	}
-
-	return repos
-}
-
 // showcaseProjects returns the hand-curated project list, newest first.
-// These are separate from the GitHub repo dump: several live in private
-// repos, and each carries copy the API cannot provide.
+// These are separate from goodRepos: several live in private repos.
 func showcaseProjects() []Project {
 	return []Project{
 		{
@@ -296,7 +265,7 @@ func showcaseProjects() []Project {
 		{
 			Name:        "Dispatch",
 			Slug:        "dispatch",
-			Description: "Mission control for coding agents. Tasks are markdown files in your repo, synced by git. Dispatching one runs an agent in an isolated worktree scoped to the paths that task declared, with budget caps, verify gates, and human-gated scope escalation. Local-first — nothing leaves the machine.",
+			Description: "Mission control for teams running coding agents. Everyone shares the same tasks, and each agent gets its own copy of the code. Agents are limited to the paths their task declares, with budget caps, verify gates, and human-gated scope escalation.",
 			Tech:        []string{"Tauri", "Rust", "TypeScript", "Bun"},
 			LiveURL:     "https://dispatch.foo",
 			IframeURL:   "https://dispatch.foo",
@@ -313,15 +282,13 @@ func showcaseProjects() []Project {
 		{
 			Name:        "ngmi",
 			Slug:        "ngmi",
-			Description: "Global leaderboards for GitHub PR review time. Search any public repo, user, or org — see avg/fastest/slowest merge times, top reviewers, and recent PRs. BFS crawler continuously expands coverage.",
+			Description: "Global leaderboards for GitHub PR review time. You could search any public repo, user, or org and see avg/fastest/slowest merge times, top reviewers, and recent PRs, while a BFS crawler kept expanding coverage. The site is offline now.",
 			Tech:        []string{"Go", "PostgreSQL", "Redis", "HTMX"},
-			LiveURL:     "https://ngmi.review",
-			IframeURL:   "https://ngmi.review",
 		},
 		{
 			Name:        "Audioparrot",
 			Slug:        "audioparrot",
-			Description: "Professional audiobook production platform. Multi-provider TTS (OpenAI, ElevenLabs, Google, local Piper), per-character voice profiles, async chapter processing, M4B export with chapter markers.",
+			Description: "Brass Raven's audiobook platform, no longer running. It had multi-provider TTS (OpenAI, ElevenLabs, Google, local Piper), per-character voice profiles, async chapter processing, and M4B export with chapter markers.",
 			Tech:        []string{"Python", "RabbitMQ", "Redis", "FastAPI"},
 			GitHubURL:   "",
 			LiveURL:     "",
@@ -332,11 +299,31 @@ func showcaseProjects() []Project {
 			Slug:        "query",
 			Description: "Desktop SQL client built with Tauri and React. Monaco editor with IntelliSense (tables, columns, keywords), schema browser, query history, saved queries, command palette, and OS keychain for passwords.",
 			Tech:        []string{"Tauri", "Rust", "React", "TypeScript"},
-			GitHubURL:   "https://github.com/brass-raven/Query",
+			GitHubURL:   "https://github.com/wsoule/Query",
 			LiveURL:     "",
 			IframeURL:   "",
 		},
 	}
+}
+
+// goodRepos returns the public repositories worth showing. It is kept by hand
+// so tests, tutorials, forks and empty repos on GitHub never reach the page.
+func goodRepos() []Repo {
+	return []Repo{
+		{Name: "Query", Language: "TypeScript", Description: "Open source database client. Fast and developer focused."},
+		{Name: "Write", Language: "Swift", Description: "A dead-simple Markdown writing app for macOS."},
+		{Name: "torrent-client", Language: "Go", Description: "A full BitTorrent client: peer-to-peer networking, concurrent downloads and binary protocol parsing."},
+		{Name: "linear-tui", Language: "TypeScript", Description: "A keyboard-first Linear client for the terminal, built with Bun, React, OpenTUI and the Linear SDK."},
+		{Name: "railway-doctor", Language: "TypeScript", Description: "A command-line tool that checks a project for common configuration mistakes before you deploy it to Railway."},
+		{Name: "dotfiles-cli", Language: "Go", Description: "Manages dotfiles across machines with Git-backed sync and templating. Installs with Homebrew."},
+		{Name: "tmpl", Language: "Go", Description: "Copies a project template into a folder, then lets Claude finish the setup."},
+		{Name: "last-personal", Language: "Go", Description: "This site."},
+	}
+}
+
+// URL is the repository's page on GitHub.
+func (r Repo) URL() string {
+	return "https://github.com/wsoule/" + r.Name
 }
 
 // projectsHandler renders the projects showcase page
@@ -344,7 +331,7 @@ func projectsHandler(w http.ResponseWriter, r *http.Request) {
 	data := ProjectsPageData{
 		BasePageData: BasePageData{CurrentPage: "projects"},
 		Projects:     showcaseProjects(),
-		GitHubRepos:  getGitHubRepos("wsoule"),
+		Repos:        goodRepos(),
 	}
 
 	err := templates.ExecuteTemplate(w, "projects.html", data)

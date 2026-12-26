@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - Wyat</title>
+    <meta name="description" content="Blog posts by Wyat, a Full Stack Developer.">
+    {{template "head" .}}
+</head>
+<body>
+    {{template "nav" .}}
+
+    <header class="hero short">
+        <h1>Blog</h1>
+        <p>I write about software, mostly what I learn by building it.</p>
+        {{template "cover" .}}
+    </header>
+
+    <main id="main" class="wrap stack">
+        {{if .Posts}}
+        <section id="posts">
+            <h2>Posts</h2>
+            <ul class="products" hx-boost="true">
+                {{range .Posts}}
+                <li>
+                    <p class="soft">{{.PublishedOn}}</p>
+                    <div>
+                        <h3><a href="/blog/{{.Slug}}">{{.Title}}</a></h3>
+                        {{if .Summary}}<p>{{.Summary}}</p>{{end}}
+                    </div>
+                </li>
+                {{end}}
+            </ul>
+        </section>
+        {{else if not .SubstackPosts}}
+        <p>No blog posts yet.</p>
+        {{end}}
+
+        {{if .SubstackPosts}}
+        <section id="substack">
+            <h2>From Substack</h2>
+            <p>Longer pieces, delivered by email. <a href="{{.SubstackURL}}" target="_blank" rel="noopener">Subscribe</a></p>
+            <ul class="products">
+                {{range .SubstackPosts}}
+                <li>
+                    <p class="soft">{{.PublishedOn}}</p>
+                    <div>
+                        <h3><a href="{{.Link}}" target="_blank" rel="noopener">{{.Title}}</a></h3>
+                        {{with .Excerpt}}<p>{{.}}</p>{{end}}
+                    </div>
+                </li>
+                {{end}}
+            </ul>
+        </section>
+        {{end}}
+    </main>
+
+    {{template "footer" .}}
+</body>
+</html>

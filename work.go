@@ -3,9 +3,10 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 )
 
-// WorkItem is one slide in a homepage carousel.
+// WorkItem is one project on the home page.
 type WorkItem struct {
 	Name    string
 	Slug    string
@@ -16,24 +17,31 @@ type WorkItem struct {
 	Image string
 }
 
-// Carousel is one homepage carousel section. ID is the section's element id
-// and prefixes each slide's id, so it must be unique on the page.
-type Carousel struct {
+// Domain is the link text for the project's page: its address without the
+// scheme or a trailing slash.
+func (w WorkItem) Domain() string {
+	_, address, _ := strings.Cut(w.URL, "://")
+	return strings.TrimSuffix(address, "/")
+}
+
+// WorkList is one home page section of projects. ID is the section's element
+// id and prefixes each project's id, so it must be unique on the page.
+type WorkList struct {
 	ID    string
 	Title string
 	Items []WorkItem
 }
 
-// previewDir holds one screenshot per slide, named <slug>.jpg.
+// previewDir holds one screenshot per project, named <slug>.jpg.
 const previewDir = "previews"
 
-// workItems returns the carousel slides in display order.
+// workItems returns the main projects in display order.
 func workItems() []WorkItem {
 	items := []WorkItem{
 		{
 			Name:    "Dispatch",
 			Slug:    "dispatch",
-			Tagline: "Mission control for coding agents. Tasks are markdown files in your repo; each agent runs in its own scoped worktree.",
+			Tagline: "Mission control for teams running coding agents. Everyone shares the same tasks, and each agent gets its own copy of the code.",
 			URL:     "https://dispatch.foo",
 		},
 		{
@@ -71,14 +79,13 @@ func workItems() []WorkItem {
 	return withPreviews(items)
 }
 
-// personalApps returns the slides for tools built for my own use. A slide
-// with no URL is private or unreleased and renders without a link.
+// personalApps returns the tools built for my own use. One with no URL is private or unreleased and renders without a link.
 func personalApps() []WorkItem {
 	items := []WorkItem{
 		{
 			Name:    "Life",
 			Slug:    "life",
-			Tagline: "A better notes app for working the Zettelkasten way, without all the hassle.",
+			Tagline: "My second brain: tasks, notes, calendar and chat in one app.",
 		},
 		{
 			Name:    "Write",
@@ -109,12 +116,6 @@ func personalApps() []WorkItem {
 			URL:     "https://wsoule.github.io/excalidraw/",
 		},
 		{
-			Name:    "Dogear",
-			Slug:    "dogear",
-			Tagline: "A shareable archive of everything you think is cool, each saved with a one-line reason.",
-			URL:     "https://dogear.fyi",
-		},
-		{
 			Name:    "devsweep",
 			Slug:    "devsweep",
 			Tagline: "Cleans up the dev servers and old worktrees my coding agents leave behind.",
@@ -128,7 +129,7 @@ func personalApps() []WorkItem {
 	return withPreviews(items)
 }
 
-// withPreviews sets Image on each slide whose screenshot exists.
+// withPreviews sets Image on each project whose screenshot exists.
 func withPreviews(items []WorkItem) []WorkItem {
 	for i := range items {
 		rel := filepath.ToSlash(filepath.Join(previewDir, items[i].Slug+".jpg"))

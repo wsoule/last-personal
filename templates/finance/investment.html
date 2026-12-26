@@ -5,40 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Investment Calculator - Wyat</title>
     <meta name="description" content="Calculate returns on recurring stock investments with historical data.">
-    <link rel="stylesheet" href="{{asset "style.css"}}">
-    <script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
-    {{template "posthog" .}}
+    {{template "head" .}}
 </head>
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            {{template "nav" .}}
+    {{template "nav" .}}
 
-            <nav class="page-toc">
-                <h3>On This Page</h3>
-                <ul>
-                    <li><a href="#calculator">Calculator</a></li>
-                    <li><a href="#result">Result</a></li>
-                </ul>
-                <h3>Other Calculators</h3>
-                <ul>
-                    <li><a href="/finance/savings-goal">Savings Goal</a></li>
-                    <li><a href="/finance/contribution-growth">Contribution Growth</a></li>
-                    <li><a href="/finance/return">Return</a></li>
-                    <li><a href="/finance/loan">Loan</a></li>
-                    <li><a href="/finance/fire">FIRE</a></li>
-                    <li><a href="/finance/inflation">Inflation</a></li>
-                    <li><a href="/finance/debt">Debt</a></li>
-                </ul>
-            </nav>
-        </aside>
+    <header class="hero short">
+        <h1>Investment Calculator</h1>
+        <p>Calculate returns on recurring stock investments using historical data.</p>
+        {{template "cover" .}}
+    </header>
 
-        <div class="divider"></div>
-
-        <main class="content">
-            <h1>Investment Calculator</h1>
-            <p class="text-secondary">Calculate returns on recurring stock investments using historical data.</p>
-
+    <main id="main" class="wrap beside">
+        <div>
             <section id="calculator">
                 <h2>Input</h2>
                 <form hx-post="/api/investment-calc" hx-target="#result" hx-indicator="#loading">
@@ -73,11 +52,22 @@
             </section>
 
             <section id="result"></section>
+        </div>
 
+        <nav class="aside" aria-label="Other calculators">
+            <h2>Other calculators</h2>
+            <ul>
+                <li><a href="/finance/savings-goal">Savings Goal</a></li>
+                <li><a href="/finance/contribution-growth">Contribution Growth</a></li>
+                <li><a href="/finance/return">Return</a></li>
+                <li><a href="/finance/loan">Loan</a></li>
+                <li><a href="/finance/fire">FIRE</a></li>
+                <li><a href="/finance/inflation">Inflation</a></li>
+                <li><a href="/finance/debt">Debt</a></li>
+            </ul>
+        </nav>
+    </main>
 
-
-            {{template "footer" .}}
-        </main>
-    </div>
+    {{template "footer" .}}
 </body>
 </html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}} - Wyat</title>
+    <meta name="description" content="{{or .Summary .Title}}">
+    {{template "head" .}}
+</head>
+<body>
+    {{template "nav" .}}
+
+    <header class="hero short">
+        <h1>{{.Title}}</h1>
+        {{if .PublishedOn}}<p>{{.PublishedOn}}</p>{{end}}
+        {{template "cover" .}}
+    </header>
+
+    <main id="main" class="wrap beside">
+        <article>
+            {{.Content}}
+        </article>
+
+        <nav class="aside" aria-label="This post">
+            {{if .Headings}}
+            <div class="contents">
+                <h2>Contents</h2>
+                <ul>
+                    {{range .Headings}}
+                    <li{{if eq .Level 3}} class="sub"{{end}}><a href="#{{.ID}}">{{.Text}}</a></li>
+                    {{end}}
+                </ul>
+            </div>
+            {{end}}
+            <p hx-boost="true"><a href="/blogs">All posts</a></p>
+        </nav>
+    </main>
+
+    {{template "footer" .}}
+</body>
+</html>

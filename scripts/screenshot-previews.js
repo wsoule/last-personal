@@ -1,4 +1,4 @@
-// Captures the homepage carousel previews into static/previews/<slug>.jpg.
+// Captures the home page previews into static/previews/<slug>.jpg.
 // Usage: node scripts/screenshot-previews.js [slug ...]
 // Needs Playwright (npm i -D playwright).
 const { chromium } = require('playwright');
@@ -16,7 +16,6 @@ const SITES = {
   // to capture; their previews were made by hand from sample data.
   offscript: 'https://offscript.up.railway.app',
   excalidraw: 'https://wsoule.github.io/excalidraw/',
-  dogear: 'https://dogear.fyi',
 };
 
 (async () => {

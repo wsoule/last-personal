@@ -129,3 +129,19 @@ func TestProjectsPageOmitsAppStoreLinkWhenAbsent(t *testing.T) {
 		t.Error("rendered page shows an App Store link for a project that has none")
 	}
 }
+
+func TestProjectsPageListsOnlyTheHandPickedRepos(t *testing.T) {
+	parseSiteTemplates(t)
+	var buf bytes.Buffer
+	if err := templates.ExecuteTemplate(&buf, "projects.html", ProjectsPageData{Repos: goodRepos()}); err != nil {
+		t.Fatalf("rendering projects.html: %v", err)
+	}
+	for _, r := range goodRepos() {
+		if r.Description == "" || r.Language == "" {
+			t.Errorf("%s needs a description and a language", r.Name)
+		}
+		if !strings.Contains(buf.String(), `href="https://github.com/wsoule/`+r.Name+`"`) {
+			t.Errorf("page does not link to %s", r.Name)
+		}
+	}
+}

@@ -7,13 +7,13 @@ import (
 	"testing"
 )
 
-func renderWorkCarousel(t *testing.T, items []WorkItem) string {
+func renderWorkList(t *testing.T, name string, items []WorkItem) string {
 	t.Helper()
 	parseSiteTemplates(t)
 	var buf bytes.Buffer
-	c := Carousel{ID: "test", Title: "Test", Items: items}
-	if err := templates.ExecuteTemplate(&buf, "work-carousel", c); err != nil {
-		t.Fatalf("rendering work-carousel: %v", err)
+	list := WorkList{ID: "test", Title: "Test", Items: items}
+	if err := templates.ExecuteTemplate(&buf, name, list); err != nil {
+		t.Fatalf("rendering %s: %v", name, err)
 	}
 	return buf.String()
 }
@@ -22,31 +22,33 @@ func TestWorkItemsCoverRequestedProjects(t *testing.T) {
 	want := []string{"dispatch", "loggit", "concessioneasy", "rankodex", "minsofzen", "pocketbound"}
 	got := workItems()
 	if len(got) != len(want) {
-		t.Fatalf("workItems() has %d slides, want %d", len(got), len(want))
+		t.Fatalf("workItems() has %d projects, want %d", len(got), len(want))
 	}
 	for i, slug := range want {
 		if got[i].Slug != slug {
-			t.Errorf("slide %d slug = %q, want %q", i, got[i].Slug, slug)
+			t.Errorf("project %d slug = %q, want %q", i, got[i].Slug, slug)
 		}
 	}
 }
 
-func TestWorkCarouselRendersImageOrPlaceholder(t *testing.T) {
-	page := renderWorkCarousel(t, []WorkItem{
-		{Name: "Shot", Slug: "shot", URL: "https://a.example", Image: "previews/shot.jpg"},
-		{Name: "NoShot", Slug: "noshot"},
-	})
-	if !strings.Contains(page, `src="/static/previews/shot.jpg`) {
-		t.Error("slide with an image does not render it")
-	}
-	if !strings.Contains(page, `<span class="work-placeholder" aria-hidden="true">NoShot</span>`) {
-		t.Error("slide without an image does not render the placeholder")
-	}
-	if strings.Contains(page, `href=""`) {
-		t.Error("slide without a URL renders an empty link")
-	}
-	if got := strings.Count(page, `class="work-dot"`); got != 2 {
-		t.Errorf("rendered %d dots, want 2", got)
+func TestWorkListsRenderImageOrNameAndLink(t *testing.T) {
+	for _, name := range []string{"work-rows", "work-strip"} {
+		page := renderWorkList(t, name, []WorkItem{
+			{Name: "Shot", Slug: "shot", URL: "https://a.example/", Image: "previews/shot.jpg"},
+			{Name: "NoShot", Slug: "noshot"},
+		})
+		if !strings.Contains(page, `src="/static/previews/shot.jpg`) {
+			t.Errorf("%s: project with an image does not render it", name)
+		}
+		if !strings.Contains(page, `<span class="preview-name" aria-hidden="true">NoShot</span>`) {
+			t.Errorf("%s: project without an image does not show its name instead", name)
+		}
+		if !strings.Contains(page, `rel="noopener">a.example</a>`) {
+			t.Errorf("%s: project with a page does not link to it by domain", name)
+		}
+		if strings.Contains(page, `href=""`) {
+			t.Errorf("%s: project without a URL renders an empty link", name)
+		}
 	}
 }
 
@@ -58,15 +60,15 @@ func TestWorkImageOnlySetWhenFileExists(t *testing.T) {
 	}
 }
 
-func TestPersonalAppsSlides(t *testing.T) {
-	want := []string{"life", "write", "morning-brief", "offscript", "slides", "excalidraw", "dogear", "devsweep", "jev-downloads"}
+func TestPersonalApps(t *testing.T) {
+	want := []string{"life", "write", "morning-brief", "offscript", "slides", "excalidraw", "devsweep", "jev-downloads"}
 	got := personalApps()
 	if len(got) != len(want) {
-		t.Fatalf("personalApps() has %d slides, want %d", len(got), len(want))
+		t.Fatalf("personalApps() has %d projects, want %d", len(got), len(want))
 	}
 	for i, slug := range want {
 		if got[i].Slug != slug {
-			t.Errorf("slide %d slug = %q, want %q", i, got[i].Slug, slug)
+			t.Errorf("project %d slug = %q, want %q", i, got[i].Slug, slug)
 		}
 		if got[i].Tagline == "" {
 			t.Errorf("%s has no tagline", got[i].Name)
@@ -78,13 +80,13 @@ func TestPersonalAppsSlides(t *testing.T) {
 	}
 }
 
-func TestHomeRendersBothCarouselsWithUniqueIDs(t *testing.T) {
+func TestHomeRendersBothWorkListsWithUniqueIDs(t *testing.T) {
 	parseSiteTemplates(t)
 	data := PageData{
 		BasePageData: BasePageData{CurrentPage: "home"},
 		Name:         "Wyat",
-		Work:         Carousel{ID: "work", Title: "Work", Items: workItems()},
-		Apps:         Carousel{ID: "apps", Title: "Personal apps", Items: personalApps()},
+		Work:         WorkList{ID: "work", Title: "Work", Items: workItems()},
+		Apps:         WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
 	}
 	var buf bytes.Buffer
 	if err := templates.ExecuteTemplate(&buf, "index.html", data); err != nil {
@@ -93,8 +95,8 @@ func TestHomeRendersBothCarouselsWithUniqueIDs(t *testing.T) {
 	page := buf.String()
 
 	for _, want := range []string{
-		`<section id="work" class="work" data-carousel`,
-		`<section id="apps" class="work" data-carousel`,
+		`<section id="work">`,
+		`<section id="apps" data-strip>`,
 		`<h2>Work</h2>`,
 		`<h2>Personal apps</h2>`,
 		`id="apps-life"`,
@@ -103,10 +105,6 @@ func TestHomeRendersBothCarouselsWithUniqueIDs(t *testing.T) {
 			t.Errorf("home page is missing %s", want)
 		}
 	}
-	if n := strings.Count(page, "querySelectorAll('[data-carousel]')"); n != 1 {
-		t.Errorf("carousel script included %d times, want 1", n)
-	}
-
 	seen := map[string]bool{}
 	for _, m := range regexp.MustCompile(`\sid="([^"]+)"`).FindAllStringSubmatch(page, -1) {
 		if seen[m[1]] {

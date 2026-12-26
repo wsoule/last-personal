@@ -1,0 +1,69 @@
+{{/* work-preview is one project's screenshot, linked when the project has a page. */}}
+{{define "work-preview"}}
+{{if .URL}}<a class="preview" href="{{.URL}}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{{else}}<div class="preview">{{end}}
+    {{if .Image}}
+    <img src="{{asset .Image}}" alt="{{if not .URL}}Screenshot of {{.Name}}{{end}}" width="1280" height="800" loading="lazy" decoding="async">
+    {{else}}
+    <span class="preview-name" aria-hidden="true">{{.Name}}</span>
+    {{end}}
+{{if .URL}}</a>{{else}}</div>{{end}}
+{{end}}
+
+{{/* work-rows lists a WorkList one project to a row. */}}
+{{define "work-rows"}}
+<section id="{{.ID}}">
+    <h2>{{.Title}}</h2>
+    <ul class="products shots">
+        {{range .Items}}
+        <li id="{{$.ID}}-{{.Slug}}">
+            <h3>{{.Name}}</h3>
+            <div>
+                <p>{{.Tagline}}</p>
+                {{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener">{{.Domain}}</a>{{end}}
+            </div>
+            {{template "work-preview" .}}
+        </li>
+        {{end}}
+    </ul>
+</section>
+{{end}}
+
+{{/* work-strip lists a WorkList as cards that scroll sideways. */}}
+{{define "work-strip"}}
+<section id="{{.ID}}" data-strip>
+    <div class="strip-head">
+        <h2>{{.Title}}</h2>
+        <div class="strip-buttons">
+            <button type="button" data-dir="-1" aria-label="Scroll back">&larr;</button>
+            <button type="button" data-dir="1" aria-label="Scroll on">&rarr;</button>
+        </div>
+    </div>
+    <ul class="strip" tabindex="0" aria-label="{{.Title}}">
+        {{range .Items}}
+        <li id="{{$.ID}}-{{.Slug}}">
+            {{template "work-preview" .}}
+            <h3>{{.Name}}</h3>
+            <p>{{.Tagline}}</p>
+            {{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener">{{.Domain}}</a>{{end}}
+        </li>
+        {{end}}
+    </ul>
+</section>
+<script>
+document.querySelectorAll('[data-strip]').forEach(root => {
+    const strip = root.querySelector('.strip');
+    const buttons = root.querySelectorAll('[data-dir]');
+    const end = () => strip.scrollWidth - strip.clientWidth;
+    const update = () => {
+        buttons[0].disabled = strip.scrollLeft < 8;
+        buttons[1].disabled = strip.scrollLeft > end() - 8;
+    };
+    buttons.forEach(b => b.addEventListener('click', () => {
+        const step = strip.children[1].offsetLeft - strip.children[0].offsetLeft;
+        strip.scrollBy({ left: Number(b.dataset.dir) * step });
+    }));
+    strip.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(strip);
+});
+</script>
+{{end}}
