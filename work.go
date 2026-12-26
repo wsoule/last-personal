@@ -41,7 +41,7 @@ func workItems() []WorkItem {
 		{
 			Name:    "Dispatch",
 			Slug:    "dispatch",
-			Tagline: "Mission control for coding agents. Tasks are markdown files in your repo; each agent runs in its own scoped worktree.",
+			Tagline: "Mission control for teams running coding agents. Everyone shares the same tasks, and each agent gets its own copy of the code.",
 			URL:     "https://dispatch.foo",
 		},
 		{
@@ -85,7 +85,7 @@ func personalApps() []WorkItem {
 		{
 			Name:    "Life",
 			Slug:    "life",
-			Tagline: "A better notes app for working the Zettelkasten way, without all the hassle.",
+			Tagline: "My second brain: tasks, notes, calendar and chat in one app.",
 		},
 		{
 			Name:    "Write",
