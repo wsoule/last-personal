@@ -49,117 +49,99 @@
     }
     </script>
 
-    <link rel="stylesheet" href="{{asset "style.css"}}">
-    <script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
-    {{template "posthog" .}}
+    {{template "head" .}}
 </head>
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            {{template "nav" .}}
+    {{template "nav" .}}
 
-            <nav class="page-toc">
-                <h3>On This Page</h3>
-                <ul>
-                    <li><a href="#about" data-section="about">About</a></li>
-                    <li><a href="#work" data-section="work">Work</a></li>
-                    <li><a href="#apps" data-section="apps">Personal apps</a></li>
-                    <li><a href="#waggoner" data-section="waggoner">Waggoner</a></li>
-                    <li><a href="#dispatch" data-section="dispatch">Dispatch</a></li>
-                    <li><a href="#loggit" data-section="loggit">Loggit</a></li>
-                    <li><a href="#rankodex" data-section="rankodex">Rankodex</a></li>
-                    <li><a href="#founder" data-section="founder">Founder</a></li>
-                    <li><a href="#writing" data-section="writing">Writing</a></li>
-                    <li><a href="#life" data-section="life">Life</a></li>
-                    <li><a href="#counter" data-section="counter">Counter</a></li>
-                    <li><a href="#quotes" data-section="quotes">Quotes</a></li>
-                </ul>
-            </nav>
-        </aside>
+    <header class="hero" id="about">
+        <h1>I'm {{.Name}}.</h1>
+        <p>I lead an engineering team at <a href="#waggoner">Waggoner Financial</a>, build <a href="#dispatch">Dispatch</a>, <a href="#loggit">Loggit</a> and <a href="#rankodex">Rankodex</a> on the side, and have co-founded <a href="#founder">two startups</a>.</p>
+        {{template "cover" .}}
+    </header>
 
-        <div class="divider"></div>
+    <main id="main">
+        <div class="wrap stack">
+        {{template "work-rows" .Work}}
+        {{template "work-strip" .Apps}}
 
-        <main class="content">
-            <section id="about" class="intro">
-                <picture>
-                    <source srcset="/static/headshot.webp 1x, /static/headshot-2x.webp 2x" type="image/webp">
-                    <source srcset="/static/headshot.jpg 1x, /static/headshot-2x.jpg 2x" type="image/jpeg">
-                    <img class="intro-photo" src="/static/headshot.jpg" alt="{{.Name}}'s headshot" width="240" height="240">
-                </picture>
-
-                <p class="intro-lede">I'm {{.Name}}. I lead an engineering team at <a href="#waggoner">Waggoner Financial</a>, build <a href="#dispatch">Dispatch</a>, <a href="#loggit">Loggit</a> and <a href="#rankodex">Rankodex</a> on the side, and have co-founded <a href="#founder">two startups</a>.</p>
-
-                <div class="contact-links">
-                    <a href="mailto:website@wyat.me">website@wyat.me</a>
-                    <a href="https://github.com/wsoule" target="_blank" rel="noopener">GitHub</a>
-                    <a href="https://linkedin.com/in/wyat-soule" target="_blank" rel="noopener">LinkedIn</a>
-                    <a href="{{asset "wyat_resume.pdf"}}" target="_blank" rel="noopener">Resume</a>
-                </div>
-            </section>
-
-            {{template "work-carousel" .Work}}
-            {{template "work-carousel" .Apps}}
-            {{template "carousel-script"}}
-
-            <section id="waggoner" class="prose">
-                <h2>Engineer at Waggoner Financial</h2>
+        <section id="waggoner" class="about">
+            <h2>Engineer at Waggoner Financial</h2>
+            <div>
                 <p>Since June 2024 I've been building fintech products at Waggoner Financial, where I lead a team of four engineers. We run a TypeScript monorepo (NestJS, GraphQL, Next.js, PostgreSQL, Redis), and I've bootstrapped more than five greenfield projects inside it.</p>
                 <p>A lot of the job is replacing spreadsheets with software. Moving legacy Excel workflows onto real APIs has given staff back more than 100 hours a month.</p>
-            </section>
+            </div>
+        </section>
 
-            <section id="dispatch" class="prose">
-                <h2>Builder of Dispatch</h2>
+        <section id="dispatch" class="about">
+            <h2>Builder of Dispatch</h2>
+            <div>
                 <p><a href="https://dispatch.foo" target="_blank" rel="noopener">Dispatch</a> is mission control for coding agents. Tasks are markdown files that live in your repo and sync through git. Each agent runs in an isolated worktree, limited to the paths its task declares, with budget caps and verify gates. It's local-first and built with Tauri, Rust, TypeScript and Bun.</p>
                 <p>We are currently in the age of "We can build anything", so I built a tool to make building easier.</p>
-            </section>
+            </div>
+        </section>
 
-            <section id="loggit" class="prose">
-                <h2>Builder of Loggit</h2>
+        <section id="loggit" class="about">
+            <h2>Builder of Loggit</h2>
+            <div>
                 <p><a href="https://useloggit.app" target="_blank" rel="noopener">Loggit</a> is one feed for everything you watch, read and play: films, TV, books, video games and board games, all on a matrix rating scale. Recommendations are scored against your taste, and you can share boards with friends. It's on the <a href="https://apps.apple.com/us/app/loggit-movies-books-games/id6766703437" target="_blank" rel="noopener">App Store</a>.</p>
                 <p>I built Loggit because all apps right now have no good way to show the quality of the media, and your personal rating. Also, no platform can help you visualize your taste across media. Loggit does both.</p>
-            </section>
+            </div>
+        </section>
 
-            <section id="rankodex" class="prose">
-                <h2>Builder of Rankodex</h2>
+        <section id="rankodex" class="about">
+            <h2>Builder of Rankodex</h2>
+            <div>
                 <p><a href="https://rankodex.com" target="_blank" rel="noopener">Rankodex</a> ranks and compares thousands of statistics about countries, US states, cities and counties. Pick any two places and get a head-to-head answer, like <a href="https://rankodex.com/vs/state/california-vs-texas" target="_blank" rel="noopener">California vs Texas</a> or <a href="https://rankodex.com/vs/country/china-vs-united-states" target="_blank" rel="noopener">China vs the USA</a>, or overlay two metrics to see how they correlate.</p>
                 <p>Population data sites are full of numbers but bad at comparing them. Rankodex is built around the comparison.</p>
-            </section>
+            </div>
+        </section>
 
-            <section id="founder" class="prose">
-                <h2>Two-time co-founder</h2>
+        <section id="founder" class="about">
+            <h2>Two-time co-founder</h2>
+            <div>
                 <p>I co-founded Hydrogen, a SaaS platform for automated PR review, and was co-CEO from January 2025 to August 2026. I built the Go backend and also handled product, sales, fundraising and hiring the founding team.</p>
                 <p>Before that I co-founded Brass Raven, where we built the Audioparrot audiobook platform. Moving generation onto async queues made it five times faster.</p>
                 <p>Other things I've shipped: <a href="https://ngmi.review" target="_blank" rel="noopener">ngmi</a> (global leaderboards for GitHub PR review time), <a href="https://github.com/brass-raven/Query" target="_blank" rel="noopener">Query</a> (a desktop SQL client), and <a href="/projects">more</a>.</p>
-            </section>
+            </div>
+        </section>
+        </div>
 
-            <section id="writing" class="prose">
-                <h2>Writer</h2>
+        <img class="trout" src="{{asset "art/trout-2400.webp"}}" srcset="{{asset "art/trout-1200.webp"}} 1200w, {{asset "art/trout-2400.webp"}} 2400w" sizes="100vw" width="2400" height="762" loading="lazy" alt="Watercolor of a brook trout leaping, mouth open, over dark water">
+
+        <div class="wrap stack">
+        <section id="writing" class="about">
+            <h2>Writer</h2>
+            <div>
                 <p>I write about software, mostly what I learn by building it. I post on <a href="https://wyatdoesathing.substack.com" target="_blank" rel="noopener">Substack</a> and on <a href="/blogs">the blog here</a>.</p>
-            </section>
+            </div>
+        </section>
 
-            <section id="life" class="prose">
-                <h2>Michigander</h2>
+        <section id="life" class="about">
+            <h2>Michigander</h2>
+            <div>
                 <p>I live in Michigan. Right now I'm reading <em>7 Habits of Highly Effective People</em>, <em>Dungeon Crawler Carl</em> and <em>The Eye of the World</em>. I like to ride dirtbikes, play airsoft, and just make things on the side. There's <a href="/life">more here</a>.</p>
-            </section>
+            </div>
+        </section>
 
-            <!-- Counter Section -->
-            <section id="counter">
-                <h2>Counter</h2>
+        <section id="counter" class="about">
+            <h2>Counter</h2>
+            <div>
                 <div id="counter-section">
                     <p class="counter-display" id="counter-value">{{.WebhookCount}}</p>
                     <div class="counter-buttons">
                         <button hx-post="/decrement" hx-target="#counter-section" hx-swap="innerHTML">-</button>
                         <button hx-post="/increment" hx-target="#counter-section" hx-swap="innerHTML">+</button>
                     </div>
-                    <p class="text-muted mt-1">Total clicks: <span id="total-clicks">{{.TotalClicks}}</span></p>
+                    <p class="soft">Total clicks: <span id="total-clicks">{{.TotalClicks}}</span></p>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <!-- Quotes Section -->
-            <section id="quotes">
-                <h2>Quotes</h2>
-
-                <form hx-post="/quote" hx-target="#quotes-list" hx-swap="afterbegin" hx-on::after-request="this.reset()">
+        <section id="quotes" class="about">
+            <h2>Quotes</h2>
+            <div>
+                <form class="quotes-form" hx-post="/quote" hx-target="#quotes-list" hx-swap="afterbegin" hx-on::after-request="this.reset()">
                     <div class="form-row">
                         <label for="name">Name</label>
                         <input type="text" id="name" name="name" placeholder="Anonymous">
@@ -171,85 +153,71 @@
                     <button type="submit">Submit</button>
                 </form>
 
-                <div id="quotes-list" class="mt-1">
+                <div id="quotes-list">
                 {{if .Quotes}}
                     {{range .Quotes}}
                         {{template "quote-item" .}}
                     {{end}}
                 {{else}}
-                    <p class="text-muted" id="no-quotes">No quotes yet.</p>
+                    <p id="no-quotes">No quotes yet.</p>
                 {{end}}
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <p class="text-muted">Page views: {{.PageViewCount}}</p>
+        </div>
 
+        <section id="contact" class="barn">
+            <picture>
+                <source srcset="/static/headshot-2x.webp" type="image/webp">
+                <img class="portrait" src="/static/headshot-2x.jpg" alt="{{.Name}}'s headshot" width="360" height="360" loading="lazy">
+            </picture>
+            <h2>Contact</h2>
+            <a class="mail" href="mailto:website@wyat.me">website@wyat.me</a>
+            <p class="links">
+                <a href="https://github.com/wsoule" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://linkedin.com/in/wyat-soule" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="{{asset "wyat_resume.pdf"}}" target="_blank" rel="noopener">Resume</a>
+            </p>
+            <p>Page views: {{.PageViewCount}}</p>
+            <img class="barn-photo" src="{{asset "art/barn-2400.webp"}}" srcset="{{asset "art/barn-1200.webp"}} 1200w, {{asset "art/barn-2400.webp"}} 2400w" sizes="(max-width: 45rem) 150vw, 100vw" width="2400" height="1906" loading="lazy" alt="A log barn in the sagebrush under the Teton mountains at sunrise">
+        </section>
+    </main>
 
-
-            {{template "footer" .}}
-        </main>
-    </div>
+    {{template "footer" .}}
 
     <script>
-        // Convert timestamps to user's local timezone
-        function convertTimestamps() {
-            document.querySelectorAll('.timestamp').forEach(function(el) {
-                const timeStr = el.getAttribute('data-time');
-                if (timeStr) {
-                    const date = new Date(timeStr);
-                    el.textContent = date.toLocaleString('en-US', {
-                        year: 'numeric', month: 'short', day: '2-digit',
-                        hour: 'numeric', minute: '2-digit', hour12: true
-                    });
-                }
-            });
-        }
-        convertTimestamps();
-        document.body.addEventListener('htmx:afterSwap', convertTimestamps);
+    // Moving between pages keeps this window, so set up only once.
+    if (!window.homeLive) {
+        window.homeLive = true;
 
-        // WebSocket for real-time updates
-        let ws;
-        function connectWebSocket() {
-            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-            ws = new WebSocket(protocol + '//' + window.location.host + '/ws');
-            ws.onmessage = function(event) {
+        // Show quote times in the visitor's own time zone.
+        window.convertTimestamps = () => {
+            document.querySelectorAll('.timestamp[data-time]').forEach(el => {
+                el.textContent = new Date(el.dataset.time).toLocaleString('en-US', {
+                    year: 'numeric', month: 'short', day: '2-digit',
+                    hour: 'numeric', minute: '2-digit', hour12: true
+                });
+            });
+        };
+        document.body.addEventListener('htmx:afterSwap', window.convertTimestamps);
+
+        // Keep the counter in step with everyone else who has the page open.
+        const connect = () => {
+            const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const ws = new WebSocket(protocol + '//' + location.host + '/ws');
+            ws.onmessage = event => {
                 const data = JSON.parse(event.data);
                 const counter = document.getElementById('counter-value');
                 const clicks = document.getElementById('total-clicks');
                 if (counter) counter.textContent = data.count;
                 if (clicks && data.totalClicks !== undefined) clicks.textContent = data.totalClicks;
             };
-            ws.onclose = function() { setTimeout(connectWebSocket, 2000); };
-        }
-        connectWebSocket();
-
-        // Scrollspy for TOC
-        function initScrollspy() {
-            const sections = document.querySelectorAll('section[id]');
-            const tocLinks = document.querySelectorAll('.page-toc a[data-section]');
-
-            if (sections.length === 0 || tocLinks.length === 0) return;
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        tocLinks.forEach(link => link.classList.remove('active'));
-                        const activeLink = document.querySelector(
-                            '.page-toc a[data-section="' + entry.target.id + '"]'
-                        );
-                        if (activeLink) {
-                            activeLink.classList.add('active');
-                        }
-                    }
-                });
-            }, {
-                rootMargin: '-20% 0px -60% 0px',
-                threshold: 0
-            });
-
-            sections.forEach(section => observer.observe(section));
-        }
-        initScrollspy();
+            ws.onclose = () => setTimeout(connect, 2000);
+        };
+        connect();
+    }
+    convertTimestamps();
     </script>
 </body>
 </html>

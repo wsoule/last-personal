@@ -1,15 +1,15 @@
 # Personal Website
 
-A minimalist personal website built with Go, MongoDB, and WebSockets. Inspired by [motherfuckingwebsite.com](https://motherfuckingwebsite.com/) and [justfuckingusehtml.com](https://justfuckingusehtml.com/).
+A personal website built with Go, MongoDB, and WebSockets, in the same look as [riffle.works](https://riffle.works).
 
 ## Features
 
 - **About Section**: Headshot, bio, and professional experience
 - **Real-time Webhook Counter**: WebSocket-powered counter with optimistic UI updates that syncs across all browsers instantly
 - **GitHub Repositories**: Auto-fetched from GitHub API
+- **Blog**: Markdown files in `blogs/`, plus the latest posts from Substack. [How to add a post](blogs/README.md)
 - **Quotes System**: User-submitted quotes with local timezone display
 - **Resume Download**: PDF resume link
-- **Navigation**: Simple table of contents for easy page navigation
 - **Rate Limiting**: Spam protection on quote submissions
 
 ## Tech Stack
@@ -25,6 +25,8 @@ A minimalist personal website built with Go, MongoDB, and WebSockets. Inspired b
 ```
 .
 ├── main.go                 # Main application setup & home handler
+├── blog.go                 # Blog list and post pages
+├── blogs/                  # One Markdown file per post
 ├── counter.go              # Webhook counter feature & handlers
 ├── quotes.go               # Quote submission feature
 ├── websocket.go            # WebSocket hub for real-time updates
@@ -114,6 +116,16 @@ Rate limiting works correctly with proxies/load balancers by checking `X-Forward
 - `go.mongodb.org/mongo-driver` - MongoDB driver
 - `github.com/gorilla/websocket` - WebSocket support
 - `golang.org/x/time/rate` - Rate limiting
+
+## Fonts and pictures
+
+Big Shoulders, Archivo and JetBrains Mono are served from `static/fonts` under the SIL Open Font License, included there.
+
+The pictures in `static/art` are public domain or CC0:
+
+- [When Mules Wear Diamonds](https://commons.wikimedia.org/wiki/File:Charles_M._Russell_%E2%80%93_When_Mules_Wear_Diamonds_(1921).jpg), Charles M. Russell, 1921
+- [Leaping Trout](https://clevelandart.org/art/1973.142), Winslow Homer, 1889, Cleveland Museum of Art
+- [Barn in the mountains](https://commons.wikimedia.org/wiki/File:Barn_in_the_mountains_(Unsplash).jpg), photograph by adrian aows
 
 ## License
 

@@ -1,5 +1,14 @@
 {{define "footer"}}
-<footer>
+<footer class="wrap">
+    {{if ne .CurrentPage "home"}}
+    <p class="links">
+        <a href="mailto:website@wyat.me">website@wyat.me</a>
+        <a href="https://github.com/wsoule" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/wyat-soule" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="{{asset "wyat_resume.pdf"}}" target="_blank" rel="noopener">Resume</a>
+    </p>
+    {{end}}
     <p>&copy; {{currentYear}} Wyat</p>
+    <p>{{if eq .CurrentPage "home"}}Paintings: <a href="https://commons.wikimedia.org/wiki/File:Charles_M._Russell_%E2%80%93_When_Mules_Wear_Diamonds_(1921).jpg" target="_blank" rel="noopener">When Mules Wear Diamonds</a> by Charles M. Russell, 1921, and <a href="https://clevelandart.org/art/1973.142" target="_blank" rel="noopener">Leaping Trout</a> by Winslow Homer, 1889, from the Cleveland Museum of Art. Photograph: <a href="https://commons.wikimedia.org/wiki/File:Barn_in_the_mountains_(Unsplash).jpg" target="_blank" rel="noopener">Barn in the mountains</a> by adrian aows, taken in Grand Teton National Park.{{else}}Painting: <a href="https://commons.wikimedia.org/wiki/File:Charles_M._Russell_%E2%80%93_When_Mules_Wear_Diamonds_(1921).jpg" target="_blank" rel="noopener">When Mules Wear Diamonds</a> by Charles M. Russell, 1921.{{end}}</p>
 </footer>
 {{end}}

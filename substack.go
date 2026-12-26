@@ -30,6 +30,15 @@ func (p SubstackPost) PublishedOn() string {
 	return p.Published.Format("Jan 02, 2006")
 }
 
+// Excerpt is the description when it says something: a post left without a
+// subtitle can come through as a stray word or two, which reads as a mistake.
+func (p SubstackPost) Excerpt() string {
+	if len(strings.Fields(p.Description)) < 3 {
+		return ""
+	}
+	return p.Description
+}
+
 // rssFeed mirrors the subset of RSS 2.0 that Substack emits.
 type rssFeed struct {
 	XMLName xml.Name `xml:"rss"`

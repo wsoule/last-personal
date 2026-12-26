@@ -1,12 +1,20 @@
 {{define "nav"}}
-<nav class="global-nav" hx-boost="true">
-    <a href="/" {{if eq .CurrentPage "home"}}class="active"{{end}}>Home</a>
-    <a href="/blogs" {{if eq .CurrentPage "blogs"}}class="active"{{end}}>Blog</a>
-    <a href="/projects" {{if eq .CurrentPage "projects"}}class="active"{{end}}>Projects</a>
-    <a href="/life" {{if eq .CurrentPage "life"}}class="active"{{end}}>Life</a>
-    <a href="/finance" {{if eq .CurrentPage "finance"}}class="active"{{end}}>Finance</a>
-    <a href="https://github.com/wsoule" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://linkedin.com/in/wyat-soule" target="_blank" rel="noopener">LinkedIn</a>
-    <a href="{{asset "wyat_resume.pdf"}}" target="_blank" rel="noopener">Resume</a>
-</nav>
+<a class="skip" href="#main">Skip to the page</a>
+<div class="bar" hx-boost="true">
+    <a class="brand" href="/">
+        <img src="/static/headshot.webp" alt="" width="40" height="40">
+        Wyat
+    </a>
+    <nav aria-label="Main">
+        <a href="/blogs" {{if eq .CurrentPage "blogs"}}aria-current="page"{{end}}>Blog</a>
+        <a href="/projects" {{if eq .CurrentPage "projects"}}aria-current="page"{{end}}>Projects</a>
+        <a href="/life" {{if eq .CurrentPage "life"}}aria-current="page"{{end}}>Life</a>
+        <a href="/finance" {{if eq .CurrentPage "finance"}}aria-current="page"{{end}}>Finance</a>
+    </nav>
+</div>
+{{end}}
+
+{{/* cover is the painting behind the top of every page. */}}
+{{define "cover"}}
+<img class="cover" src="{{asset "art/mules-2400.webp"}}" srcset="{{asset "art/mules-1200.webp"}} 1200w, {{asset "art/mules-2400.webp"}} 2400w" sizes="(max-width: 45rem) 195vw, 100vw" width="2400" height="1626" alt="" fetchpriority="high">
 {{end}}
