@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -26,11 +25,13 @@ const (
 	loggitTTL   = 15 * time.Minute // how long a good answer is kept
 	loggitRetry = time.Minute      // how soon to ask again after a bad one
 	// loggitStartWait is the longest a starting site holds the door for the
-	// first answer.
+	// first answers.
 	loggitStartWait = 2 * time.Second
 
-	loggitShown   = 6
-	loggitFetched = 50 // the API lists by last edit, so look past the ones shown
+	loggitShown = 6
+
+	// Unfinished titles come too, so look past the ones shown.
+	loggitLogsPage = "logs?limit=50"
 )
 
 var michigan = func() *time.Location {
@@ -60,72 +61,83 @@ func (l LoggitLog) FinishedOn() string {
 	return t.Format("Jan 2")
 }
 
-// parseLoggit reads a profile's public ratings, latest finished first. A
-// profile that hides its ratings gives none.
-func parseLoggit(data []byte) ([]LoggitLog, error) {
+// loggitTitle is how Loggit's public API describes a title, in both answers.
+type loggitTitle struct {
+	Title string `json:"title"`
+	URL   string `json:"url"`
+	Cover string `json:"coverImage"`
+}
+
+// link is the title's page on Loggit, or its front door if that isn't one.
+func (t loggitTitle) link() string {
+	if strings.HasPrefix(t.URL, loggitSite+"/") {
+		return t.URL
+	}
+	return loggitSite
+}
+
+// cover is the cover at the size wanted: "small" for the matrix, "medium" for
+// the shelf. Hosts with no smaller copy give the one they have.
+func (t loggitTitle) cover(size string) string {
+	if !strings.HasPrefix(t.Cover, "https://") {
+		return ""
+	}
+	if size == "small" {
+		return strings.NewReplacer("/t/p/w500/", "/t/p/w154/", "/t_cover_big/", "/t_cover_small_2x/", "-L.jpg", "-M.jpg").Replace(t.Cover)
+	}
+	return strings.Replace(t.Cover, "/t/p/w500/", "/t/p/w342/", 1)
+}
+
+// parseLogs reads a profile's public logs and keeps the finished ones. Loggit
+// sends the latest finished first.
+func parseLogs(data []byte) ([]LoggitLog, error) {
 	var answer struct {
-		RatingsHidden bool `json:"ratingsHidden"`
-		Ratings       []struct {
-			MediaID     string     `json:"mediaId"`
+		Logs []struct {
+			loggitTitle
 			Status      string     `json:"status"`
-			Rating      *float64   `json:"rating"`
+			Enjoyment   *float64   `json:"enjoyment"`
 			CompletedAt *time.Time `json:"completedAt"`
-			Media       struct {
-				Title      string `json:"title"`
-				CoverImage string `json:"coverImage"`
-			} `json:"media"`
-		} `json:"ratings"`
+		} `json:"logs"`
 	}
 	if err := json.Unmarshal(data, &answer); err != nil {
-		return nil, fmt.Errorf("parsing loggit ratings: %w", err)
-	}
-	if answer.RatingsHidden {
-		return nil, nil
+		return nil, fmt.Errorf("parsing loggit logs: %w", err)
 	}
 
 	logs := []LoggitLog{}
-	for _, r := range answer.Ratings {
-		if r.Status != "completed" || r.CompletedAt == nil || r.MediaID == "" || r.Media.Title == "" {
+	for _, r := range answer.Logs {
+		if r.Status != "completed" || r.CompletedAt == nil || r.Title == "" {
 			continue
 		}
-		l := LoggitLog{
-			Title:    r.Media.Title,
-			Link:     loggitSite + "/media/" + url.PathEscape(r.MediaID),
-			Finished: *r.CompletedAt,
+		l := LoggitLog{Title: r.Title, Link: r.link(), Cover: r.cover("medium"), Finished: *r.CompletedAt}
+		if r.Enjoyment != nil {
+			l.Rating, l.Rated = int(*r.Enjoyment+.5), true
 		}
-		if strings.HasPrefix(r.Media.CoverImage, "https://") {
-			// The covers show at about 170 pixels, so TMDB's middle size is plenty.
-			l.Cover = strings.Replace(r.Media.CoverImage, "/t/p/w500/", "/t/p/w342/", 1)
+		if logs = append(logs, l); len(logs) == loggitShown {
+			break
 		}
-		if r.Rating != nil {
-			l.Rating, l.Rated = int(*r.Rating+.5), true
-		}
-		logs = append(logs, l)
-	}
-	sort.SliceStable(logs, func(i, j int) bool { return logs[i].Finished.After(logs[j].Finished) })
-	if len(logs) > loggitShown {
-		logs = logs[:loggitShown]
 	}
 	return logs, nil
 }
 
-// loggitShelf holds the latest logs. Asking for them never waits on Loggit: a
-// stale shelf is refilled in the background, and one that can't be refilled is
-// emptied, which takes the section off the page.
-type loggitShelf struct {
+// loggitShelf holds one answer from Loggit. Asking for it never waits: a stale
+// shelf is refilled in the background, and one that can't be refilled is
+// emptied, which takes its section off the page.
+type loggitShelf[T any] struct {
 	mu      sync.Mutex
-	logs    []LoggitLog
+	value   T
 	due     time.Time
 	filling bool
 	first   chan struct{} // closed once the first answer is in, good or bad
 
 	now   func() time.Time
-	fetch func() ([]LoggitLog, error)
+	fetch func() (T, error)
 }
 
-func (s *loggitShelf) Logs() []LoggitLog {
+// Value is what's on the shelf, or T's zero value when it's empty.
+func (s *loggitShelf[T]) Value() T {
 	if s == nil {
-		return nil
+		var none T
+		return none
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -133,11 +145,11 @@ func (s *loggitShelf) Logs() []LoggitLog {
 		s.filling = true
 		go s.fill()
 	}
-	return s.logs
+	return s.value
 }
 
 // Wait returns when the first answer is in, or after limit.
-func (s *loggitShelf) Wait(limit time.Duration) {
+func (s *loggitShelf[T]) Wait(limit time.Duration) {
 	if s == nil {
 		return
 	}
@@ -147,16 +159,17 @@ func (s *loggitShelf) Wait(limit time.Duration) {
 	}
 }
 
-func (s *loggitShelf) fill() {
-	logs, err := s.fetch()
+func (s *loggitShelf[T]) fill() {
+	value, err := s.fetch()
 	wait := loggitTTL
 	if err != nil {
-		log.Println("Error refreshing Loggit logs:", err)
-		logs, wait = nil, loggitRetry
+		log.Println("Error refreshing from Loggit:", err)
+		var none T
+		value, wait = none, loggitRetry
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.logs, s.due, s.filling = logs, s.now().Add(wait), false
+	s.value, s.due, s.filling = value, s.now().Add(wait), false
 	select {
 	case <-s.first:
 	default:
@@ -164,9 +177,10 @@ func (s *loggitShelf) fill() {
 	}
 }
 
-// newLoggitShelf returns nil, an always empty shelf, when user is empty.
+// newLoggitShelf keeps what parse makes of one of user's public pages, such as
+// "matrix". It returns nil, an always empty shelf, when user is empty.
 // LOGGIT_API points a local copy of the site at a stand-in.
-func newLoggitShelf(user string) *loggitShelf {
+func newLoggitShelf[T any](user, page string, parse func([]byte) (T, error)) *loggitShelf[T] {
 	if user == "" {
 		return nil
 	}
@@ -174,14 +188,21 @@ func newLoggitShelf(user string) *loggitShelf {
 	if api == "" {
 		api = loggitAPI
 	}
-	address := fmt.Sprintf("%s/users/%s/media?limit=%d", api, url.PathEscape(user), loggitFetched)
-	return &loggitShelf{first: make(chan struct{}), now: time.Now, fetch: func() ([]LoggitLog, error) { return fetchLoggit(address) }}
+	address := api + "/v1/users/" + url.PathEscape(user) + "/" + page
+	return &loggitShelf[T]{first: make(chan struct{}), now: time.Now, fetch: func() (T, error) {
+		body, err := fetchLoggit(address)
+		if err != nil {
+			var none T
+			return none, err
+		}
+		return parse(body)
+	}}
 }
 
-func fetchLoggit(address string) ([]LoggitLog, error) {
+func fetchLoggit(address string) ([]byte, error) {
 	resp, err := (&http.Client{Timeout: 10 * time.Second}).Get(address)
 	if err != nil {
-		return nil, fmt.Errorf("fetching loggit ratings: %w", err)
+		return nil, fmt.Errorf("fetching from loggit: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
@@ -189,7 +210,7 @@ func fetchLoggit(address string) ([]LoggitLog, error) {
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 5<<20))
 	if err != nil {
-		return nil, fmt.Errorf("reading loggit ratings: %w", err)
+		return nil, fmt.Errorf("reading from loggit: %w", err)
 	}
-	return parseLoggit(body)
+	return body, nil
 }
