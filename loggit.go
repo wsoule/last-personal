@@ -21,7 +21,7 @@ const (
 
 	// loggitUser is whose public logs the home page shows. Empty means nobody's,
 	// and the section stays off the page.
-	loggitUser = ""
+	loggitUser = "turkey"
 
 	loggitTTL     = 15 * time.Minute // how long a good answer is kept
 	loggitRetry   = time.Minute      // how soon to ask again after a bad one

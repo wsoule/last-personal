@@ -37,7 +37,7 @@ A personal website built with Go, MongoDB, and WebSockets, in the same look as [
 │   └── index.html         # HTML template with WebSocket client
 ├── static/
 │   ├── headshot.jpg       # Profile photo
-│   └── resume.pdf         # Resume PDF
+│   └── wyat_resume.pdf    # Resume PDF
 ├── go.mod                 # Go dependencies
 └── README.md              # This file
 ```
@@ -109,7 +109,7 @@ Rate limiting works correctly with proxies/load balancers by checking `X-Forward
 ## Customization
 
 1. **Replace headshot**: Add your photo at `static/headshot.jpg`
-2. **Replace resume**: Add your PDF at `static/resume.pdf`
+2. **Replace resume**: Add your PDF at `static/wyat_resume.pdf`
 3. **Update experience**: Edit the About section in `templates/index.html`
 4. **Change GitHub username**: Update `wsoule` in `main.go` line 140
 
