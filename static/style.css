@@ -351,6 +351,7 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 .matrix:has([value="boardgame"]:checked) [data-kind]:not([data-kind="boardgame"]) { display: none; }
 .wrap .ends { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: .5rem; max-width: 44rem; line-height: 1.4; }
 .ends :last-child { text-align: right; }
+@media (max-width: 45rem) { .wrap .ends { grid-template-columns: auto auto auto; justify-content: space-between; font-size: .9375rem; } }
 .about .ends + .plot { margin-block: .5rem; }
 .axis { font-size: .9375rem; color: var(--soft); }
 .plot {
