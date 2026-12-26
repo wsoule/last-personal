@@ -56,7 +56,7 @@
 
     <header class="hero" id="about">
         <h1>I'm {{.Name}}.</h1>
-        <p>I lead an engineering team at <a href="#waggoner">Waggoner Financial</a>, build <a href="#dispatch">Dispatch</a>, <a href="#loggit">Loggit</a> and <a href="#rankodex">Rankodex</a> on the side, and have co-founded <a href="#founder">two startups</a>. They both died.</p>
+        <p>I lead an engineering team at <a href="#waggoner">Waggoner Financial</a>, build <a href="#dispatch">Dispatch</a>, <a href="#loggit">Loggit</a> and <a href="#rankodex">Rankodex</a> on the side, and have co-founded <a href="#founder">two startups</a>. <span class="died">They both died.</span></p>
         {{template "cover" .}}
     </header>
 
@@ -100,7 +100,7 @@
         <section id="founder" class="about">
             <h2>Two-time co-founder</h2>
             <div>
-                <p>I co-founded two startups, Hydrogen and Brass Raven. They both died.</p>
+                <p>I co-founded two startups, Hydrogen and Brass Raven. <span class="died">They both died.</span></p>
                 <p>Other things I've shipped: ngmi (global leaderboards for GitHub PR review time, now offline), <a href="https://github.com/wsoule/Query" target="_blank" rel="noopener">Query</a> (a desktop SQL client), and <a href="/projects">more</a>.</p>
             </div>
         </section>
@@ -166,7 +166,7 @@
 
         </div>
 
-        <section id="contact" class="barn">
+        <section id="contact" class="barn{{if .Night}} night{{end}}">
             <picture>
                 <source srcset="/static/headshot-2x.webp" type="image/webp">
                 <img class="portrait" src="/static/headshot-2x.jpg" alt="{{.Name}}'s headshot" width="360" height="360" loading="lazy">
@@ -179,7 +179,12 @@
                 <a href="{{asset "wyat_resume.pdf"}}" target="_blank" rel="noopener">Resume</a>
             </p>
             <p>Page views: {{.PageViewCount}}</p>
+            {{if .Night}}
+            <img class="barn-photo" src="{{asset "art/barn-night-2400.webp"}}" srcset="{{asset "art/barn-night-1200.webp"}} 1200w, {{asset "art/barn-night-2400.webp"}} 2400w" sizes="(max-width: 45rem) 150vw, 100vw" width="2400" height="1906" loading="lazy" alt="A log barn in the sagebrush under the Teton mountains and a sky full of stars">
+            {{else}}
             <img class="barn-photo" src="{{asset "art/barn-2400.webp"}}" srcset="{{asset "art/barn-1200.webp"}} 1200w, {{asset "art/barn-2400.webp"}} 2400w" sizes="(max-width: 45rem) 150vw, 100vw" width="2400" height="1906" loading="lazy" alt="A log barn in the sagebrush under the Teton mountains at sunrise">
+            {{end}}
+            <button class="barn-light" type="button" aria-pressed="false" aria-label="Barn light" data-lit="{{asset "art/barn-lit.webp"}}"></button>
         </section>
     </main>
 

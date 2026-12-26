@@ -50,6 +50,7 @@ type PageData struct {
 	Quotes        []Quote
 	Work          WorkList
 	Apps          WorkList
+	Night         bool // the sun is down in Michigan
 }
 
 // Project represents a showcase project with optional live preview
@@ -131,6 +132,8 @@ func main() {
 	http.HandleFunc("/decrement", decrementHandler)
 	http.HandleFunc("/quote", rateLimitMiddleware(quoteHandler, 5)) // 5 requests per minute
 	http.HandleFunc("/ws", wsHandler)
+	http.HandleFunc("/trout", tallyHandler(troutCaught))
+	http.HandleFunc("/respects", tallyHandler(respectsPaid))
 	http.HandleFunc("/blogs", blogsHandler)
 	http.HandleFunc("/blog/", blogHandler)
 	http.HandleFunc("/projects", projectsHandler)
@@ -177,7 +180,7 @@ func main() {
 // homeHandler renders the home page
 func homeHandler(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
-		http.NotFound(w, r)
+		notFound(w, r)
 		return
 	}
 
@@ -237,6 +240,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		Quotes:        quotes,
 		Work:          WorkList{ID: "work", Title: "Work", Items: workItems()},
 		Apps:          WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
+		Night:         isNight(time.Now()),
 	}
 
 	err = templates.ExecuteTemplate(w, "index.html", data)

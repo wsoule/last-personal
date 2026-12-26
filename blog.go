@@ -213,5 +213,5 @@ func blogHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	http.NotFound(w, r)
+	notFound(w, r)
 }

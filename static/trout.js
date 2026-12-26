@@ -4,7 +4,7 @@
 // script, the browser's own scroll bar stays.
 (() => {
     if (window.troutBar || matchMedia('(forced-colors: active)').matches) return;
-    window.troutBar = true;
+    window.troutBar = {};
 
     const root = document.documentElement;
     const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,6 +19,7 @@
     let width, length, thick, travel, range, dpr; // sizes
     let y = 0, facing = 1, beat = 0, power = 0;   // the fish: place, way it points, stroke, effort
     let last = 0, frame = 0;
+    let line = null;                              // the fishing line, while it is on one
 
     const measure = () => {
         range = root.scrollHeight - innerHeight;
@@ -33,7 +34,7 @@
         canvas.height = Math.round(length * dpr);
         canvas.style.height = length + 'px';
     };
-    const goal = () => Math.min(1, Math.max(0, scrollY / range)) * travel;
+    const goal = () => line ? line.y : Math.min(1, Math.max(0, scrollY / range)) * travel;
 
     // Draw the painting in thin slices from tail to nose. Each slice slides
     // sideways on a wave that starts small at the head and grows to the tail.
@@ -57,12 +58,13 @@
         last = now;
         const gap = goal() - y;
         y += gap * (1 - Math.exp(-dt * 7));
-        const way = Math.abs(gap) > 2 ? Math.sign(gap) : Math.sign(facing) || 1;
+        const way = line ? -1 : Math.abs(gap) > 2 ? Math.sign(gap) : Math.sign(facing) || 1;
         facing += (way - facing) * (1 - Math.exp(-dt * 11));
-        const effort = Math.min(1, Math.abs(gap) / 24);
+        const effort = line ? 1 : Math.min(1, Math.abs(gap) / 24);
         power += (Math.max(effort, 0) - power) * (1 - Math.exp(-dt * (effort > power ? 10 : 1.4)));
         beat += dt * (5 + 9 * power);
         draw();
+        if (line) line.style.height = y + length * .04 + 'px';
         const resting = power < .02 && Math.abs(gap) < .3 && 1 - Math.abs(facing) < .01;
         if (resting) { power = 0; facing = way; y = goal(); draw(); }
         frame = resting ? 0 : requestAnimationFrame(swim);
@@ -78,7 +80,7 @@
     let grab = null;
     const scrollToFish = e => scrollTo({ top: (e.clientY - grab) / travel * range, behavior: 'instant' });
     rail.addEventListener('pointerdown', e => {
-        if (e.button) return;
+        if (e.button || line) return;
         const onFish = e.clientY > y && e.clientY < y + length;
         grab = onFish ? e.clientY - goal() : length / 2;
         rail.setPointerCapture(e.pointerId);
@@ -87,6 +89,21 @@
     });
     rail.addEventListener('pointermove', e => { if (grab !== null) scrollToFish(e); });
     for (const end of ['pointerup', 'pointercancel']) rail.addEventListener(end, () => { grab = null; });
+
+    // For eggs.js: whether a point is on the fish, a start when it is touched,
+    // and a fight at the end of a line when it is caught.
+    window.troutBar.at = (x, py, reach) => !rail.hidden && !line && x > innerWidth - width - reach && py > y - reach && py < y + length + reach;
+    window.troutBar.startle = () => { if (!still.matches) { power = 1; wake(); } };
+    window.troutBar.hook = () => {
+        if (rail.hidden || line || still.matches) return;
+        const pulled = Math.min(travel, goal() * .5 + innerHeight * .12);
+        line = document.createElement('div');
+        line.className = 'trout-line';
+        line.y = pulled;
+        rail.append(line);
+        wake();
+        setTimeout(() => { line.remove(); line = null; wake(); }, 1900);
+    };
 
     fish.onload = () => {
         root.classList.add('has-trout');
