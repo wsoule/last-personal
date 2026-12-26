@@ -123,6 +123,24 @@
             </div>
         </section>
 
+        {{- if .Logs}}
+        <section id="loggit-recent">
+            <h2>Recently on Loggit</h2>
+            <ul class="logs">
+                {{- range .Logs}}
+                <li>
+                    <a href="{{.Link}}" target="_blank" rel="noopener">
+                        <span class="log-cover">{{if .Cover}}<img src="{{.Cover}}" loading="lazy" decoding="async" alt="" onerror="this.remove()">{{end}}</span>
+                        <span class="log-title">{{.Title}}</span>
+                    </a>
+                    <p class="soft">{{if .Rated}}<strong>{{.Rating}}</strong>/100<br>{{end}}{{.FinishedOn}}</p>
+                </li>
+                {{- end}}
+            </ul>
+            <p><a href="{{.LogsURL}}" target="_blank" rel="noopener">See everything I've logged</a></p>
+        </section>
+        {{- end}}
+
         <section id="counter" class="about">
             <h2>Counter</h2>
             <div>
