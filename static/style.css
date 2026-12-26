@@ -336,6 +336,41 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 .logs strong { color: var(--ink); }
 @media (min-width: 48rem) { .logs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; } }
 
+/* The taste matrix (matrix.js). Each cover sits at its two scores, on a plot
+   whose padding keeps the ones at 0 and 100 inside the frame. */
+.kinds { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+.kinds label { position: relative; padding: .5rem .9rem; border: 2px solid var(--line); border-radius: 6px; font-size: 1rem; line-height: 1.4; cursor: pointer; }
+.kinds label:hover { border-color: var(--link); }
+.kinds label:has(:checked) { border-color: var(--link); color: var(--dark-ink); background: var(--link); }
+.kinds label:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 4px; }
+.kinds input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.matrix:has([value="movie"]:checked) [data-kind]:not([data-kind="movie"]),
+.matrix:has([value="tv"]:checked) [data-kind]:not([data-kind="tv"]),
+.matrix:has([value="book"]:checked) [data-kind]:not([data-kind="book"]),
+.matrix:has([value="videogame"]:checked) [data-kind]:not([data-kind="videogame"]),
+.matrix:has([value="boardgame"]:checked) [data-kind]:not([data-kind="boardgame"]) { display: none; }
+.ends { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; max-width: none; line-height: 1.4; }
+.wrap .ends { max-width: 44rem; }
+.about .ends + .plot { margin-block: .5rem; }
+.axis { font-size: .9375rem; color: var(--soft); }
+.plot {
+    position: relative; max-width: 44rem; aspect-ratio: 1; border-radius: 6px; container-type: inline-size;
+    background:
+        linear-gradient(var(--line), var(--line)) 50% / 1px 100% no-repeat,
+        linear-gradient(var(--line), var(--line)) 50% / 100% 1px no-repeat,
+        linear-gradient(rgb(246 171 139 / .1), rgb(246 171 139 / .1)) 100% 0 / 50% 50% no-repeat,
+        var(--well);
+}
+.points { position: absolute; inset: max(17px, 4cqw) max(12px, 2.8cqw); }
+.point { position: absolute; width: clamp(16px, 4.4cqw, 30px); aspect-ratio: 2 / 3; translate: -50% -50%; border-radius: 2px; background: var(--link); box-shadow: 0 0 0 1px var(--deep); overflow: hidden; }
+.point img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.point.on { z-index: 1; scale: 1.6; outline: 1.5px solid var(--link); }
+.point-card { position: absolute; z-index: 2; width: max-content; max-width: min(17rem, 42cqw); padding: .75rem 1rem; border-radius: 6px; line-height: 1.35; color: var(--ink); background: var(--deep); box-shadow: 0 0 0 1px var(--line), 0 .5rem 1.5rem rgb(0 0 0 / .45); text-decoration: none; pointer-events: none; }
+.point-card.tap { pointer-events: auto; }
+.point-card strong { display: block; overflow-wrap: break-word; }
+.point-card span { display: block; font-size: .9375rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.matrix td + td, .matrix th + th { text-align: right; }
+
 /* The small surprises (eggs.js). The barn's button covers just the barn, and
    follows the way the photo is cropped at each width. */
 .barn-light {

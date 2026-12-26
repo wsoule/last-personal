@@ -19,7 +19,8 @@ var (
 	templates    *template.Template
 	hub          *Hub
 	substackFeed *substackCache
-	loggitLogs   *loggitShelf
+	loggitLogs   *loggitShelf[[]LoggitLog]
+	loggitMatrix *loggitShelf[*LoggitMatrix]
 )
 
 const (
@@ -53,6 +54,7 @@ type PageData struct {
 	Apps          WorkList
 	Night         bool // the sun is down in Michigan
 	Logs          []LoggitLog
+	Matrix        *LoggitMatrix
 	LogsURL       string
 }
 
@@ -128,8 +130,10 @@ func main() {
 	// unreachable feed never delays the server coming up.
 	substackFeed = newSubstackCache(substackURL+"/feed", substackFeedTTL)
 	go substackFeed.Posts()
-	loggitLogs = newLoggitShelf(loggitUser)
-	loggitLogs.Logs()
+	loggitLogs = newLoggitShelf(loggitUser, loggitLogsPage, parseLogs)
+	loggitLogs.Value()
+	loggitMatrix = newLoggitShelf(loggitUser, "matrix", parseMatrix)
+	loggitMatrix.Value()
 
 	// Routes
 	http.HandleFunc("/", homeHandler)
@@ -246,7 +250,8 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		Work:          WorkList{ID: "work", Title: "Work", Items: workItems()},
 		Apps:          WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
 		Night:         isNight(time.Now()),
-		Logs:          loggitLogs.Logs(),
+		Logs:          loggitLogs.Value(),
+		Matrix:        loggitMatrix.Value(),
 		LogsURL:       loggitSite + "/users/" + loggitUser,
 	}
 

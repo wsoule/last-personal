@@ -140,6 +140,44 @@
             <p><a href="{{.LogsURL}}" target="_blank" rel="noopener">See everything I've logged</a></p>
         </section>
         {{- end}}
+        {{- with .Matrix}}
+        <section id="matrix" class="about matrix">
+            <div>
+                <h2>Taste matrix</h2>
+                <p>Loggit asks two things about everything I log: how much I enjoyed it, and how good it is. This is all of it at once. Pick out a cover to see its scores.</p>
+                <div class="kinds" role="group" aria-label="Show">
+                    <label><input type="radio" name="kind" value="all" checked>All {{len .Points}}</label>
+                    {{- range .Kinds}}
+                    <label><input type="radio" name="kind" value="{{.Kind}}">{{.Label}} {{.Count}}</label>
+                    {{- end}}
+                </div>
+            </div>
+            <div>
+                <p class="ends"><span>{{.TopLeft}}</span><span class="axis">Quality &uarr;</span><span>{{.TopRight}}</span></p>
+                {{- /* The list below says the same to screen readers and keyboards. */}}
+                <div class="plot" aria-hidden="true">
+                    <div class="points">
+                        {{- range .Points}}
+                        <a class="point" data-kind="{{.Kind}}" data-x="{{.Enjoyment}}" data-y="{{.Quality}}" data-title="{{.Title}}" data-corner="{{.Corner}}" style="left: {{.Enjoyment}}%; top: {{.Down}}%" href="{{.Link}}" target="_blank" rel="noopener" tabindex="-1">{{if .Cover}}<img src="{{.Cover}}" loading="lazy" decoding="async" alt="" onerror="this.remove()">{{end}}</a>
+                        {{- end}}
+                    </div>
+                </div>
+                <p class="ends"><span>{{.BottomLeft}}</span><span class="axis">Enjoyment &rarr;</span><span>{{.BottomRight}}</span></p>
+                <details>
+                    <summary>See it as a list</summary>
+                    <table>
+                        <thead><tr><th scope="col">Title</th><th scope="col">Enjoyment</th><th scope="col">Quality</th></tr></thead>
+                        <tbody>
+                            {{- range .ByEnjoyment}}
+                            <tr data-kind="{{.Kind}}"><td><a href="{{.Link}}" target="_blank" rel="noopener">{{.Title}}</a></td><td>{{.Enjoyment}}</td><td>{{.Quality}}</td></tr>
+                            {{- end}}
+                        </tbody>
+                    </table>
+                </details>
+            </div>
+        </section>
+        <script src="{{asset "matrix.js"}}" defer></script>
+        {{- end}}
 
         <section id="counter" class="about">
             <h2>Counter</h2>
