@@ -23,8 +23,12 @@ const (
 	// and the section stays off the page.
 	loggitUser = "turkey"
 
-	loggitTTL     = 15 * time.Minute // how long a good answer is kept
-	loggitRetry   = time.Minute      // how soon to ask again after a bad one
+	loggitTTL   = 15 * time.Minute // how long a good answer is kept
+	loggitRetry = time.Minute      // how soon to ask again after a bad one
+	// loggitStartWait is the longest a starting site holds the door for the
+	// first answer.
+	loggitStartWait = 2 * time.Second
+
 	loggitShown   = 6
 	loggitFetched = 50 // the API lists by last edit, so look past the ones shown
 )
@@ -113,6 +117,7 @@ type loggitShelf struct {
 	logs    []LoggitLog
 	due     time.Time
 	filling bool
+	first   chan struct{} // closed once the first answer is in, good or bad
 
 	now   func() time.Time
 	fetch func() ([]LoggitLog, error)
@@ -131,6 +136,17 @@ func (s *loggitShelf) Logs() []LoggitLog {
 	return s.logs
 }
 
+// Wait returns when the first answer is in, or after limit.
+func (s *loggitShelf) Wait(limit time.Duration) {
+	if s == nil {
+		return
+	}
+	select {
+	case <-s.first:
+	case <-time.After(limit):
+	}
+}
+
 func (s *loggitShelf) fill() {
 	logs, err := s.fetch()
 	wait := loggitTTL
@@ -141,6 +157,11 @@ func (s *loggitShelf) fill() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.logs, s.due, s.filling = logs, s.now().Add(wait), false
+	select {
+	case <-s.first:
+	default:
+		close(s.first)
+	}
 }
 
 // newLoggitShelf returns nil, an always empty shelf, when user is empty.
@@ -154,7 +175,7 @@ func newLoggitShelf(user string) *loggitShelf {
 		api = loggitAPI
 	}
 	address := fmt.Sprintf("%s/users/%s/media?limit=%d", api, url.PathEscape(user), loggitFetched)
-	return &loggitShelf{now: time.Now, fetch: func() ([]LoggitLog, error) { return fetchLoggit(address) }}
+	return &loggitShelf{first: make(chan struct{}), now: time.Now, fetch: func() ([]LoggitLog, error) { return fetchLoggit(address) }}
 }
 
 func fetchLoggit(address string) ([]LoggitLog, error) {

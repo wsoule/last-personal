@@ -6,6 +6,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -81,6 +83,11 @@ type LifePageData struct {
 }
 
 func main() {
+	// The host puts an idle site to sleep, so every quiet spell ends in a fresh
+	// start. Ask Loggit first, while everything else gets going.
+	loggitLogs = newLoggitShelf(loggitUser)
+	loggitLogs.Logs()
+
 	// Get MongoDB URI from environment
 	mongoURI := os.Getenv("MONGO_URI")
 	if mongoURI == "" {
@@ -98,7 +105,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer client.Disconnect(context.Background())
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		client.Disconnect(ctx)
+	}()
 
 	// Test connection
 	err = client.Ping(context.Background(), nil)
@@ -128,8 +139,6 @@ func main() {
 	// unreachable feed never delays the server coming up.
 	substackFeed = newSubstackCache(substackURL+"/feed", substackFeedTTL)
 	go substackFeed.Posts()
-	loggitLogs = newLoggitShelf(loggitUser)
-	loggitLogs.Logs()
 
 	// Routes
 	http.HandleFunc("/", homeHandler)
@@ -178,8 +187,34 @@ func main() {
 		port = "8080"
 	}
 
+	// Give Loggit a moment, so the visitor who woke the site sees the logs too.
+	loggitLogs.Wait(loggitStartWait)
+
+	stop, done := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer done()
 	log.Printf("Server starting on port %s...", port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	if err := serve(stop, &http.Server{Addr: ":" + port}); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// serve runs the server until stop, then lets open requests finish and returns
+// nil. Without this, being put to sleep looks like a crash to the host.
+func serve(stop context.Context, server *http.Server) error {
+	failed := make(chan error, 1)
+	go func() { failed <- server.ListenAndServe() }()
+	select {
+	case err := <-failed:
+		return err
+	case <-stop.Done():
+	}
+	log.Println("Asked to stop, finishing up")
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		log.Println("Some requests were cut off:", err)
+	}
+	return nil
 }
 
 // homeHandler renders the home page

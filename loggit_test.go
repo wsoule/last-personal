@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"errors"
+	"net/http"
 	"strings"
 	"testing"
 	"time"
@@ -46,7 +48,7 @@ func TestParseLoggitKeepsHiddenRatingsOff(t *testing.T) {
 func TestLoggitShelfNeverWaitsAndEmptiesWhenLoggitIsDown(t *testing.T) {
 	clock := time.Unix(1000, 0)
 	answers := make(chan error)
-	s := &loggitShelf{now: func() time.Time { return clock }, fetch: func() ([]LoggitLog, error) {
+	s := &loggitShelf{first: make(chan struct{}), now: func() time.Time { return clock }, fetch: func() ([]LoggitLog, error) {
 		if err := <-answers; err != nil {
 			return nil, err
 		}
@@ -79,6 +81,41 @@ func TestLoggitShelfNeverWaitsAndEmptiesWhenLoggitIsDown(t *testing.T) {
 	settle(errors.New("down"))
 	if got := s.Logs(); len(got) != 0 {
 		t.Fatalf("after a failure = %v, want none", got)
+	}
+}
+
+func TestLoggitShelfWaitsForTheFirstAnswerButNotForLong(t *testing.T) {
+	answer := make(chan struct{})
+	s := &loggitShelf{first: make(chan struct{}), now: time.Now, fetch: func() ([]LoggitLog, error) {
+		<-answer
+		return []LoggitLog{{Title: "A film"}}, nil
+	}}
+	s.Logs()
+	start := time.Now()
+	s.Wait(20 * time.Millisecond)
+	if took := time.Since(start); took < 20*time.Millisecond || took > time.Second {
+		t.Fatalf("waited %v for a silent Loggit", took)
+	}
+	close(answer)
+	s.Wait(5 * time.Second)
+	if got := s.Logs(); len(got) != 1 {
+		t.Fatalf("after the first answer = %v", got)
+	}
+}
+
+func TestServeStopsCleanly(t *testing.T) {
+	stop, sleep := context.WithCancel(context.Background())
+	ended := make(chan error, 1)
+	go func() { ended <- serve(stop, &http.Server{Addr: "127.0.0.1:0"}) }()
+	time.Sleep(20 * time.Millisecond)
+	sleep()
+	select {
+	case err := <-ended:
+		if err != nil {
+			t.Errorf("stopping gave %v, want nil", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Error("still running after being asked to stop")
 	}
 }
 
