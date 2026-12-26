@@ -165,23 +165,23 @@
             </div>
         </section>
 
-        <section id="contact" class="about">
+        </div>
+
+        <section id="contact" class="barn">
             <picture>
                 <source srcset="/static/headshot-2x.webp" type="image/webp">
                 <img class="portrait" src="/static/headshot-2x.jpg" alt="{{.Name}}'s headshot" width="360" height="360" loading="lazy">
             </picture>
-            <div>
-                <h2>Contact</h2>
-                <a class="mail" href="mailto:website@wyat.me">website@wyat.me</a>
-                <p class="links">
-                    <a href="https://github.com/wsoule" target="_blank" rel="noopener">GitHub</a>
-                    <a href="https://linkedin.com/in/wyat-soule" target="_blank" rel="noopener">LinkedIn</a>
-                    <a href="{{asset "wyat_resume.pdf"}}" target="_blank" rel="noopener">Resume</a>
-                </p>
-                <p class="soft">Page views: {{.PageViewCount}}</p>
-            </div>
+            <h2>Contact</h2>
+            <a class="mail" href="mailto:website@wyat.me">website@wyat.me</a>
+            <p class="links">
+                <a href="https://github.com/wsoule" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://linkedin.com/in/wyat-soule" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="{{asset "wyat_resume.pdf"}}" target="_blank" rel="noopener">Resume</a>
+            </p>
+            <p>Page views: {{.PageViewCount}}</p>
+            <img class="barn-photo" src="{{asset "art/barn-2400.webp"}}" srcset="{{asset "art/barn-1200.webp"}} 1200w, {{asset "art/barn-2400.webp"}} 2400w" sizes="(max-width: 45rem) 150vw, 100vw" width="2400" height="1906" loading="lazy" alt="A log barn in the sagebrush under the Teton mountains at sunrise">
         </section>
-        </div>
     </main>
 
     {{template "footer" .}}

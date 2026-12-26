@@ -117,14 +117,15 @@ Rate limiting works correctly with proxies/load balancers by checking `X-Forward
 - `github.com/gorilla/websocket` - WebSocket support
 - `golang.org/x/time/rate` - Rate limiting
 
-## Fonts and paintings
+## Fonts and pictures
 
 Big Shoulders, Archivo and JetBrains Mono are served from `static/fonts` under the SIL Open Font License, included there.
 
-Both paintings in `static/art` are public domain (CC0) from the Cleveland Museum of Art:
+The pictures in `static/art` are public domain or CC0:
 
-- [A Home in the Wilderness](https://clevelandart.org/art/1970.162), Sanford Robinson Gifford, 1866
-- [Leaping Trout](https://clevelandart.org/art/1973.142), Winslow Homer, 1889
+- [When Mules Wear Diamonds](https://commons.wikimedia.org/wiki/File:Charles_M._Russell_%E2%80%93_When_Mules_Wear_Diamonds_(1921).jpg), Charles M. Russell, 1921
+- [Leaping Trout](https://clevelandart.org/art/1973.142), Winslow Homer, 1889, Cleveland Museum of Art
+- [Barn in the mountains](https://commons.wikimedia.org/wiki/File:Barn_in_the_mountains_(Unsplash).jpg), photograph by adrian aows
 
 ## License
 

@@ -17,14 +17,14 @@
     --dark-ink: #14100c;
 
     /* Ground, from under the painting to the foot of the page */
-    --field: #3b2a21;
+    --field: #3b342d;
     --water: #33372d;
     --deep: #1d211b;
     --line: rgb(241 236 230 / .18);
     --well: rgb(0 0 0 / .22);
 
     /* The painting's own sky, left to right, so it runs on above the canvas */
-    --sky: linear-gradient(90deg, #8f8e82, #9a9181 55%, #a3937e);
+    --sky: linear-gradient(90deg, #bfc0cd, #aeb7d1 50%, #a5a6bb);
 
     --gap: clamp(2rem, 6vw, 5rem);
 }
@@ -91,7 +91,7 @@ h3 a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
 .hero {
     --top: clamp(11rem, 14vw, 16rem);
     position: relative; isolation: isolate; overflow: hidden;
-    height: calc(var(--top) + 50vw);
+    height: calc(var(--top) + 62vw);
     padding-top: clamp(5.5rem, 7vw, 7.5rem);
     text-align: center;
     color: var(--dark-ink);
@@ -101,7 +101,7 @@ h3 a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
 .hero > p { margin-top: 1rem; max-width: 36rem; font-size: clamp(1.125rem, 1.6vw, 1.3rem); line-height: 1.45; text-wrap: balance; }
 .hero > p + p { margin-top: .25rem; }
 .cover {
-    --fade: linear-gradient(transparent, #000 10%, #000 68%, rgb(0 0 0 / .45) 78%, transparent 89%);
+    --fade: linear-gradient(transparent, #000 11%, #000 73%, transparent 95%);
     position: absolute; z-index: -1; top: var(--top); left: 0;
     display: block; width: 100%; height: auto;
     -webkit-mask-image: var(--fade); mask-image: var(--fade);
@@ -111,7 +111,7 @@ h3 a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
 .hero.short {
     --band: 36vw;
     height: auto;
-    padding-bottom: 27vw;
+    padding-bottom: 31vw;
     background-size: 100% calc(100% - var(--band) + 6vw);
 }
 .hero.short .cover {
@@ -170,6 +170,27 @@ h2 + .products, p + .products { margin-top: clamp(1.75rem, 4vw, 3rem); }
 
 /* Contact */
 .portrait { display: block; width: 11rem; height: 11rem; border-radius: 50%; }
+.barn {
+    --photo: 60vw;
+    --rise: clamp(9rem, 16vw, 15rem);
+    position: relative; isolation: isolate; overflow: hidden;
+    margin-top: clamp(1rem, 3vw, 3rem);
+    padding: calc(var(--rise) + 1rem) clamp(1.25rem, 5vw, 4rem) calc(var(--photo) - 1vw);
+    text-align: center;
+    color: var(--dark-ink);
+    background: linear-gradient(transparent, #d5c0bc var(--rise)) 0 0 / 100% calc(100% - .86 * var(--photo)) no-repeat;
+}
+.barn .portrait { margin: 0 auto 1.25rem; }
+.barn .links { justify-content: center; }
+.barn a { color: inherit; }
+.barn :focus-visible { outline-color: var(--dark-ink); }
+.barn-photo {
+    --fade: linear-gradient(transparent, #000 9%, #000 70%, transparent);
+    position: absolute; z-index: -1; bottom: 0; left: 0;
+    display: block; width: 100%; height: var(--photo);
+    object-fit: cover; object-position: 50% 0;
+    -webkit-mask-image: var(--fade); mask-image: var(--fade);
+}
 .mail { display: inline-block; margin-block: .5rem; font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 700; line-height: 1.2; }
 
 /* Lists of short things */
@@ -273,6 +294,7 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 .quote-item p { margin-top: 0; overflow-wrap: anywhere; }
 
 footer.wrap { padding-block: clamp(3.5rem, 8vw, 6rem) 2.5rem; color: var(--soft); font-size: 1rem; }
+main:has(> .barn) + footer.wrap { padding-top: 1rem; }
 footer p + p { margin-top: .5rem; }
 footer a { color: inherit; }
 
@@ -280,14 +302,16 @@ footer a { color: inherit; }
     h1 { font-size: clamp(2.4rem, 12.4vw, 3.1rem); }
     .hero {
         --top: 18.5rem;
-        height: calc(var(--top) + 104vw);
+        height: calc(var(--top) + 128vw);
         background-size: 100% calc(var(--top) + 20vw);
     }
-    .cover { left: -22%; width: 210%; max-width: none; }
-    .hero.short { --band: 78vw; padding-bottom: 60vw; background-size: 100% calc(100% - var(--band) + 12vw); }
-    .hero.short .cover { left: 0; width: 100%; object-position: 28% 0; }
+    .cover { left: -58%; width: 195%; max-width: none; }
+    .hero.short { --band: 78vw; padding-bottom: 69vw; background-size: 100% calc(100% - var(--band) + 12vw); }
+    .hero.short .cover { left: 0; width: 100%; object-position: 66% 30%; }
     .trout { aspect-ratio: 2 / 1; object-fit: cover; object-position: 30% 0; }
     .portrait { width: 8rem; height: 8rem; }
+    .barn { --photo: 118vw; }
+    .barn-photo { object-position: 22% 0; }
 }
 @media (max-width: 47.99rem) {
     /* Under a post, a list of its headings comes too late to help. */
