@@ -8,6 +8,7 @@ A personal website built with Go, MongoDB, and WebSockets, in the same look as [
 - **Real-time Webhook Counter**: WebSocket-powered counter with optimistic UI updates that syncs across all browsers instantly
 - **GitHub Repositories**: A short hand-picked list, kept in `goodRepos` in `main.go`
 - **Recently on Loggit**: The latest public logs of `loggitUser` in `loggit.go`, refreshed in the background. It hides itself when Loggit can't be reached
+- **Taste matrix**: Everything `loggitUser` has placed on Loggit by enjoyment and quality (`matrix.go`, `static/matrix.js`). It hides itself the same way
 - **Blog**: Markdown files in `blogs/`, plus the latest posts from Substack. [How to add a post](blogs/README.md)
 - **Small surprises**: A few things to find by poking around, in `static/eggs.js`, `static/pond.js` and `eggs.go`
 - **Quotes System**: User-submitted quotes with local timezone display
