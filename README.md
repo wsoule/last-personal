@@ -119,12 +119,12 @@ Rate limiting works correctly with proxies/load balancers by checking `X-Forward
 
 ## Fonts and pictures
 
-Big Shoulders, Archivo and JetBrains Mono are served from `static/fonts` under the SIL Open Font License, included there.
+Young Serif (headings), Literata (text) and JetBrains Mono (code) are served from `static/fonts` under the SIL Open Font License, included there. Big Shoulders and Archivo are kept as the backup pair: the values to go back are beside the font settings at the top of `static/style.css`.
 
 The pictures in `static/art` are public domain or CC0:
 
 - [When Mules Wear Diamonds](https://commons.wikimedia.org/wiki/File:Charles_M._Russell_%E2%80%93_When_Mules_Wear_Diamonds_(1921).jpg), Charles M. Russell, 1921
-- [Leaping Trout](https://clevelandart.org/art/1973.142), Winslow Homer, 1889, Cleveland Museum of Art
+- [Leaping Trout](https://clevelandart.org/art/1973.142), Winslow Homer, 1889, Cleveland Museum of Art. The trout that swims down the side as you scroll (`static/trout.js`) is cut out of it
 - [Barn in the mountains](https://commons.wikimedia.org/wiki/File:Barn_in_the_mountains_(Unsplash).jpg), photograph by adrian aows
 
 ## License
