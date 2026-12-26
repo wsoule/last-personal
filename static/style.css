@@ -3,13 +3,13 @@
 
 /* Fonts, all under the Open Font License (see static/fonts). The browser only
    downloads the ones in use, so the backup pair costs nothing. */
-@font-face { font-family: "Young Serif"; src: url("/static/fonts/young-serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Literata"; src: url("/static/fonts/literata.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
-@font-face { font-family: "Literata"; src: url("/static/fonts/literata-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
-@font-face { font-family: "Big Shoulders"; src: url("/static/fonts/big-shoulders.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Archivo"; src: url("/static/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Archivo"; src: url("/static/fonts/archivo-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("/static/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "Young Serif"; src: url("../static/fonts/young-serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("../static/fonts/literata.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("../static/fonts/literata-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Big Shoulders"; src: url("../static/fonts/big-shoulders.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("../static/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("../static/fonts/archivo-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../static/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
 :root {
     color-scheme: dark;
