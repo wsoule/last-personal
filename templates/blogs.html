@@ -15,12 +15,14 @@
             {{template "nav" .}}
 
             <nav class="page-toc">
+                {{if .Blogs}}
                 <h3>Posts</h3>
                 <ul>
                     {{range .Blogs}}
                     <li><a href="/blog/{{.Filename}}">{{.Title}}</a></li>
                     {{end}}
                 </ul>
+                {{end}}
 
                 <h3>Subscribe</h3>
                 <ul>
@@ -34,18 +36,18 @@
         <main class="content">
             <h1>Blog</h1>
 
+            {{if .Blogs}}
             <section id="posts">
                 <h2>Posts</h2>
-                {{if .Blogs}}
-                    {{range .Blogs}}
-                    <div class="repo-item">
-                        <a href="/blog/{{.Filename}}">{{.Title}}</a>
-                    </div>
-                    {{end}}
-                {{else}}
-                    <p class="text-secondary">No blog posts yet.</p>
+                {{range .Blogs}}
+                <div class="repo-item">
+                    <a href="/blog/{{.Filename}}">{{.Title}}</a>
+                </div>
                 {{end}}
             </section>
+            {{else if not .SubstackPosts}}
+            <p class="text-secondary">No blog posts yet.</p>
+            {{end}}
 
             {{if .SubstackPosts}}
             <section id="substack">

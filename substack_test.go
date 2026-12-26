@@ -308,7 +308,7 @@ func TestBlogsHandlerRendersSubstackPosts(t *testing.T) {
 	}
 }
 
-func TestBlogsHandlerStillRendersLocalPostsWhenSubstackIsDown(t *testing.T) {
+func TestBlogsHandlerRendersEmptyStateWhenSubstackIsDown(t *testing.T) {
 	parseSiteTemplates(t)
 	stubSubstack(nil, errors.New("substack is down"))
 
@@ -319,8 +319,9 @@ func TestBlogsHandlerStillRendersLocalPostsWhenSubstackIsDown(t *testing.T) {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	body := rec.Body.String()
-	if !strings.Contains(body, "Posts") {
-		t.Error("body missing the local Posts section")
+	// blogs/ holds no posts and the feed is down, so the page says so.
+	if !strings.Contains(body, "No blog posts yet.") {
+		t.Error("body missing the empty state")
 	}
 	if strings.Contains(body, "From Substack") {
 		t.Error("body should omit the Substack section entirely when there are no posts")
