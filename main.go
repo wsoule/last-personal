@@ -28,6 +28,9 @@ const (
 	substackURL = "https://wyatdoesathing.substack.com"
 	// substackFeedTTL bounds how often the live feed is refetched.
 	substackFeedTTL = 30 * time.Minute
+	// homeDataTimeout bounds all the home page's MongoDB calls together, so a
+	// database outage costs a visitor seconds instead of 30s per call.
+	homeDataTimeout = 2 * time.Second
 )
 
 // GitHubRepo represents a GitHub repository
@@ -187,7 +190,10 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := context.Background()
+	// One deadline for everything below: calls that miss it leave their part
+	// of the page empty.
+	ctx, cancel := context.WithTimeout(context.Background(), homeDataTimeout)
+	defer cancel()
 
 	// Increment page view counter
 	countersCollection := db.Collection("counters")
