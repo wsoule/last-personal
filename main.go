@@ -21,6 +21,7 @@ var (
 	templates    *template.Template
 	hub          *Hub
 	substackFeed *substackCache
+	githubRepos  *repoCache
 )
 
 const (
@@ -133,6 +134,10 @@ func main() {
 	// unreachable feed never delays the server coming up.
 	substackFeed = newSubstackCache(substackURL+"/feed", substackFeedTTL)
 	go substackFeed.Posts()
+
+	// Same for the GitHub repo list on the projects page.
+	githubRepos = newRepoCache(githubReposURL)
+	go githubRepos.Repos()
 
 	// Routes
 	http.HandleFunc("/", homeHandler)
@@ -257,14 +262,11 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// getGitHubRepos fetches repositories for a given GitHub username
-func getGitHubRepos(username string) []GitHubRepo {
-	url := fmt.Sprintf("https://api.github.com/users/%s/repos?sort=updated&per_page=100", username)
-
+// fetchGitHubRepos fetches the unarchived repositories listed at url
+func fetchGitHubRepos(url string) ([]GitHubRepo, error) {
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
-		log.Println("Error creating GitHub request:", err)
-		return []GitHubRepo{}
+		return nil, fmt.Errorf("creating GitHub request: %w", err)
 	}
 
 	req.Header.Set("Accept", "application/vnd.github.v3+json")
@@ -272,21 +274,18 @@ func getGitHubRepos(username string) []GitHubRepo {
 	client := &http.Client{Timeout: 10 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
-		log.Println("Error fetching GitHub repos:", err)
-		return []GitHubRepo{}
+		return nil, fmt.Errorf("fetching GitHub repos: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		log.Printf("GitHub API returned status %d\n", resp.StatusCode)
-		return []GitHubRepo{}
+		return nil, fmt.Errorf("GitHub API returned status %d", resp.StatusCode)
 	}
 
 	var allRepos []GitHubRepo
 	err = json.NewDecoder(resp.Body).Decode(&allRepos)
 	if err != nil {
-		log.Println("Error decoding GitHub response:", err)
-		return []GitHubRepo{}
+		return nil, fmt.Errorf("decoding GitHub response: %w", err)
 	}
 
 	// Filter out archived repositories
@@ -297,7 +296,7 @@ func getGitHubRepos(username string) []GitHubRepo {
 		}
 	}
 
-	return repos
+	return repos, nil
 }
 
 // showcaseProjects returns the hand-curated project list, newest first.
@@ -365,7 +364,7 @@ func projectsHandler(w http.ResponseWriter, r *http.Request) {
 	data := ProjectsPageData{
 		BasePageData: BasePageData{CurrentPage: "projects"},
 		Projects:     showcaseProjects(),
-		GitHubRepos:  getGitHubRepos("wsoule"),
+		GitHubRepos:  githubRepos.Repos(),
 	}
 
 	err := templates.ExecuteTemplate(w, "projects.html", data)
