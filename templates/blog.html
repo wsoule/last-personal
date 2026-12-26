@@ -4,85 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Title}} - Wyat</title>
-    <meta name="description" content="{{.Title}} - Blog post by Wyat">
-    <link rel="stylesheet" href="{{asset "style.css"}}">
-    <script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
-    {{template "posthog" .}}
+    <meta name="description" content="{{or .Summary .Title}}">
+    {{template "head" .}}
 </head>
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            {{template "nav" .}}
+    {{template "nav" .}}
 
-            <nav class="page-toc">
-                <h3>Contents</h3>
-                <ul id="toc-list"></ul>
-            </nav>
-        </aside>
+    <header class="hero short">
+        <h1>{{.Title}}</h1>
+        {{if .PublishedOn}}<p>{{.PublishedOn}}</p>{{end}}
+        {{template "cover" .}}
+    </header>
 
-        <div class="divider"></div>
+    <main id="main" class="wrap beside">
+        <article>
+            {{.Content}}
+        </article>
 
-        <main class="content">
-            <p class="text-muted"><a href="/blogs">&larr; Back to Blog</a></p>
+        <nav class="aside" aria-label="This post">
+            {{if .Headings}}
+            <div class="contents">
+                <h2>Contents</h2>
+                <ul>
+                    {{range .Headings}}
+                    <li{{if eq .Level 3}} class="sub"{{end}}><a href="#{{.ID}}">{{.Text}}</a></li>
+                    {{end}}
+                </ul>
+            </div>
+            {{end}}
+            <p hx-boost="true"><a href="/blogs">All posts</a></p>
+        </nav>
+    </main>
 
-            <article>
-                {{.Content}}
-            </article>
-
-
-
-            {{template "footer" .}}
-        </main>
-    </div>
-
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const article = document.querySelector('article');
-        const tocList = document.getElementById('toc-list');
-        const headings = article.querySelectorAll('h2, h3');
-
-        headings.forEach((heading, index) => {
-            if (!heading.id) {
-                heading.id = 'section-' + index;
-            }
-
-            const li = document.createElement('li');
-            if (heading.tagName === 'H3') {
-                li.classList.add('toc-h3');
-            }
-
-            const a = document.createElement('a');
-            a.href = '#' + heading.id;
-            a.textContent = heading.textContent;
-            a.dataset.section = heading.id;
-
-            li.appendChild(a);
-            tocList.appendChild(li);
-        });
-
-        // Scrollspy
-        const tocLinks = document.querySelectorAll('.page-toc a[data-section]');
-        if (headings.length > 0 && tocLinks.length > 0) {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        tocLinks.forEach(link => link.classList.remove('active'));
-                        const activeLink = document.querySelector(
-                            '.page-toc a[data-section="' + entry.target.id + '"]'
-                        );
-                        if (activeLink) {
-                            activeLink.classList.add('active');
-                        }
-                    }
-                });
-            }, {
-                rootMargin: '-20% 0px -60% 0px',
-                threshold: 0
-            });
-
-            headings.forEach(heading => observer.observe(heading));
-        }
-    });
-    </script>
+    {{template "footer" .}}
 </body>
 </html>

@@ -5,75 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Finance Calculators - Wyat</title>
     <meta name="description" content="Free finance calculators for savings goals, investments, FIRE, loans, and more.">
-    <link rel="stylesheet" href="{{asset "style.css"}}">
-    <script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
-    {{template "posthog" .}}
+    {{template "head" .}}
 </head>
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            {{template "nav" .}}
+    {{template "nav" .}}
 
-            <nav class="page-toc">
-                <h3>Calculators</h3>
-                <ul>
-                    <li><a href="/finance/savings-goal">Savings Goal</a></li>
-                    <li><a href="/finance/contribution-growth">Contribution Growth</a></li>
-                    <li><a href="/finance/investment">Investment</a></li>
-                    <li><a href="/finance/return">Return</a></li>
-                    <li><a href="/finance/loan">Loan</a></li>
-                    <li><a href="/finance/fire">FIRE</a></li>
-                    <li><a href="/finance/inflation">Inflation</a></li>
-                    <li><a href="/finance/debt">Debt</a></li>
-                </ul>
-            </nav>
-        </aside>
+    <header class="hero short">
+        <h1>Finance Calculators</h1>
+        <p>Tools to help you plan and understand your finances.</p>
+        {{template "cover" .}}
+    </header>
 
-        <div class="divider"></div>
+    <main id="main" class="wrap">
+        <ul class="products">
+            <li>
+                <h3><a href="/finance/savings-goal">Savings Goal</a></h3>
+                <p>How much to save monthly</p>
+            </li>
+            <li>
+                <h3><a href="/finance/contribution-growth">Contribution Growth</a></h3>
+                <p>Project recurring contributions</p>
+            </li>
+            <li>
+                <h3><a href="/finance/investment">Investment</a></h3>
+                <p>Recurring stock investments</p>
+            </li>
+            <li>
+                <h3><a href="/finance/return">Return</a></h3>
+                <p>Total and annualized returns</p>
+            </li>
+            <li>
+                <h3><a href="/finance/loan">Loan</a></h3>
+                <p>Loan vs investing comparison</p>
+            </li>
+            <li>
+                <h3><a href="/finance/fire">FIRE</a></h3>
+                <p>When can you retire?</p>
+            </li>
+            <li>
+                <h3><a href="/finance/inflation">Inflation</a></h3>
+                <p>Future purchasing power</p>
+            </li>
+            <li>
+                <h3><a href="/finance/debt">Debt</a></h3>
+                <p>Debt payoff calculator</p>
+            </li>
+        </ul>
+    </main>
 
-        <main class="content">
-            <h1>Finance Calculators</h1>
-            <p class="text-secondary">Tools to help you plan and understand your finances.</p>
-
-            <section>
-                <div class="repo-item">
-                    <a href="/finance/savings-goal">Savings Goal</a>
-                    <span class="text-muted">How much to save monthly</span>
-                </div>
-                <div class="repo-item">
-                    <a href="/finance/contribution-growth">Contribution Growth</a>
-                    <span class="text-muted">Project recurring contributions</span>
-                </div>
-                <div class="repo-item">
-                    <a href="/finance/investment">Investment</a>
-                    <span class="text-muted">Recurring stock investments</span>
-                </div>
-                <div class="repo-item">
-                    <a href="/finance/return">Return</a>
-                    <span class="text-muted">Total and annualized returns</span>
-                </div>
-                <div class="repo-item">
-                    <a href="/finance/loan">Loan</a>
-                    <span class="text-muted">Loan vs investing comparison</span>
-                </div>
-                <div class="repo-item">
-                    <a href="/finance/fire">FIRE</a>
-                    <span class="text-muted">When can you retire?</span>
-                </div>
-                <div class="repo-item">
-                    <a href="/finance/inflation">Inflation</a>
-                    <span class="text-muted">Future purchasing power</span>
-                </div>
-                <div class="repo-item">
-                    <a href="/finance/debt">Debt</a>
-                    <span class="text-muted">Debt payoff calculator</span>
-                </div>
-            </section>
-
-
-
-            {{template "footer" .}}
-        </main>
-    </div>
+    {{template "footer" .}}
 </body>
 </html>

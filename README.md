@@ -1,15 +1,15 @@
 # Personal Website
 
-A minimalist personal website built with Go, MongoDB, and WebSockets. Inspired by [motherfuckingwebsite.com](https://motherfuckingwebsite.com/) and [justfuckingusehtml.com](https://justfuckingusehtml.com/).
+A personal website built with Go, MongoDB, and WebSockets, in the same look as [riffle.works](https://riffle.works).
 
 ## Features
 
 - **About Section**: Headshot, bio, and professional experience
 - **Real-time Webhook Counter**: WebSocket-powered counter with optimistic UI updates that syncs across all browsers instantly
 - **GitHub Repositories**: Auto-fetched from GitHub API
+- **Blog**: Markdown files in `blogs/`, plus the latest posts from Substack. [How to add a post](blogs/README.md)
 - **Quotes System**: User-submitted quotes with local timezone display
 - **Resume Download**: PDF resume link
-- **Navigation**: Simple table of contents for easy page navigation
 - **Rate Limiting**: Spam protection on quote submissions
 
 ## Tech Stack
@@ -25,6 +25,8 @@ A minimalist personal website built with Go, MongoDB, and WebSockets. Inspired b
 ```
 .
 ├── main.go                 # Main application setup & home handler
+├── blog.go                 # Blog list and post pages
+├── blogs/                  # One Markdown file per post
 ├── counter.go              # Webhook counter feature & handlers
 ├── quotes.go               # Quote submission feature
 ├── websocket.go            # WebSocket hub for real-time updates
@@ -114,6 +116,15 @@ Rate limiting works correctly with proxies/load balancers by checking `X-Forward
 - `go.mongodb.org/mongo-driver` - MongoDB driver
 - `github.com/gorilla/websocket` - WebSocket support
 - `golang.org/x/time/rate` - Rate limiting
+
+## Fonts and paintings
+
+Big Shoulders, Archivo and JetBrains Mono are served from `static/fonts` under the SIL Open Font License, included there.
+
+Both paintings in `static/art` are public domain (CC0) from the Cleveland Museum of Art:
+
+- [A Home in the Wilderness](https://clevelandart.org/art/1970.162), Sanford Robinson Gifford, 1866
+- [Mount Starr King, Yosemite](https://clevelandart.org/art/1922.684), Albert Bierstadt, 1866
 
 ## License
 
