@@ -124,7 +124,7 @@ Big Shoulders, Archivo and JetBrains Mono are served from `static/fonts` under t
 Both paintings in `static/art` are public domain (CC0) from the Cleveland Museum of Art:
 
 - [A Home in the Wilderness](https://clevelandart.org/art/1970.162), Sanford Robinson Gifford, 1866
-- [Mount Starr King, Yosemite](https://clevelandart.org/art/1922.684), Albert Bierstadt, 1866
+- [Leaping Trout](https://clevelandart.org/art/1973.142), Winslow Homer, 1889
 
 ## License
 

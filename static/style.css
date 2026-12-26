@@ -18,8 +18,8 @@
 
     /* Ground, from under the painting to the foot of the page */
     --field: #3b2a21;
-    --water: #33302a;
-    --deep: #1d1c19;
+    --water: #33372d;
+    --deep: #1d211b;
     --line: rgb(241 236 230 / .18);
     --well: rgb(0 0 0 / .22);
 
@@ -69,7 +69,7 @@ h3 a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
 }
 .wrap { padding-top: clamp(3.5rem, 8vw, 6.5rem); }
 .wrap p { max-width: 38em; }
-.hero + .wrap, .hero + main > .wrap:first-child, .river + .wrap { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
+.hero + .wrap, .hero + main > .wrap:first-child, .trout + .wrap { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(3.5rem, 8vw, 6.5rem); }
 [id] { scroll-margin-top: 1.5rem; }
 
@@ -119,8 +119,8 @@ h3 a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
     top: auto; bottom: 0; height: var(--band); object-fit: cover; object-position: 50% 0;
 }
 
-.river {
-    --fade: linear-gradient(transparent, #000 18%, #000 72%, transparent);
+.trout {
+    --fade: linear-gradient(transparent, #000 14%, #000 72%, transparent);
     display: block; width: 100%; height: auto;
     margin-top: clamp(2rem, 5vw, 4rem);
     -webkit-mask-image: var(--fade); mask-image: var(--fade);
@@ -286,7 +286,7 @@ footer a { color: inherit; }
     .cover { left: -22%; width: 210%; max-width: none; }
     .hero.short { --band: 78vw; padding-bottom: 60vw; background-size: 100% calc(100% - var(--band) + 12vw); }
     .hero.short .cover { left: 0; width: 100%; object-position: 28% 0; }
-    .river { aspect-ratio: 3 / 2; object-fit: cover; object-position: 78% 0; }
+    .trout { aspect-ratio: 2 / 1; object-fit: cover; object-position: 30% 0; }
     .portrait { width: 8rem; height: 8rem; }
 }
 @media (max-width: 47.99rem) {
