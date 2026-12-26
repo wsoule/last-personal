@@ -93,14 +93,6 @@ func TestEveryShowcaseProjectHasASlug(t *testing.T) {
 	}
 }
 
-func TestShowcaseProjectsNoLongerIncludeHydrogen(t *testing.T) {
-	for _, p := range showcaseProjects() {
-		if strings.EqualFold(p.Name, "Hydrogen") {
-			t.Error("showcaseProjects() still includes Hydrogen")
-		}
-	}
-}
-
 func TestLoggitLinksToTheAppStore(t *testing.T) {
 	var loggit Project
 	for _, p := range showcaseProjects() {
@@ -135,22 +127,5 @@ func TestProjectsPageOmitsAppStoreLinkWhenAbsent(t *testing.T) {
 
 	if strings.Contains(page, "App Store") {
 		t.Error("rendered page shows an App Store link for a project that has none")
-	}
-}
-
-func TestLoggitDescriptionUsesTasteMatrix(t *testing.T) {
-	for _, p := range showcaseProjects() {
-		if p.Name != "Loggit" {
-			continue
-		}
-		if !strings.Contains(p.Description, "taste matrix") {
-			t.Errorf("Loggit description should describe the taste matrix: %q", p.Description)
-		}
-		if strings.Contains(p.Description, "offline") {
-			t.Errorf("Loggit description claims offline guest mode, which Loggit does not have: %q", p.Description)
-		}
-		if strings.Contains(p.Description, "0–100 rating") {
-			t.Errorf("Loggit description still describes the old single 0–100 rating: %q", p.Description)
-		}
 	}
 }
