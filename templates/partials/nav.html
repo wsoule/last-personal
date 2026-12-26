@@ -1,6 +1,7 @@
 {{define "nav"}}
 <nav class="global-nav" hx-boost="true">
     <a href="/" {{if eq .CurrentPage "home"}}class="active"{{end}}>Home</a>
+    <a href="/blogs" {{if eq .CurrentPage "blogs"}}class="active"{{end}}>Blog</a>
     <a href="/projects" {{if eq .CurrentPage "projects"}}class="active"{{end}}>Projects</a>
     <a href="/life" {{if eq .CurrentPage "life"}}class="active"{{end}}>Life</a>
     <a href="/finance" {{if eq .CurrentPage "finance"}}class="active"{{end}}>Finance</a>

@@ -153,6 +153,11 @@ body {
     font-weight: 500;
 }
 
+/* Nested TOC items */
+.page-toc .toc-h3 {
+    padding-left: 1rem;
+}
+
 /* =============================================================================
    Typography
    ============================================================================= */
@@ -449,6 +454,41 @@ footer a {
 
 footer a:hover {
     color: var(--text-primary);
+}
+
+/* =============================================================================
+   Blog Styles
+   ============================================================================= */
+
+article {
+    max-width: 70ch;
+}
+
+article h2:first-child {
+    margin-top: 0;
+}
+
+/* Code blocks */
+pre, code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg-secondary);
+    border-radius: 4px;
+}
+
+code {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.875em;
+}
+
+pre {
+    padding: 1.25rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+}
+
+pre code {
+    padding: 0;
+    background: none;
 }
 
 /* Horizontal rule */

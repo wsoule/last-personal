@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - Wyat</title>
+    <meta name="description" content="Blog posts by Wyat, a Full Stack Developer.">
+    <link rel="stylesheet" href="{{asset "style.css"}}">
+    <script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
+    {{template "posthog" .}}
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            {{template "nav" .}}
+
+            <nav class="page-toc">
+                <h3>Posts</h3>
+                <ul>
+                    {{range .Blogs}}
+                    <li><a href="/blog/{{.Filename}}">{{.Title}}</a></li>
+                    {{end}}
+                </ul>
+
+                <h3>Subscribe</h3>
+                <ul>
+                    <li><a href="{{.SubstackURL}}" target="_blank" rel="noopener">Substack &#8599;</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <div class="divider"></div>
+
+        <main class="content">
+            <h1>Blog</h1>
+
+            <section id="posts">
+                <h2>Posts</h2>
+                {{if .Blogs}}
+                    {{range .Blogs}}
+                    <div class="repo-item">
+                        <a href="/blog/{{.Filename}}">{{.Title}}</a>
+                    </div>
+                    {{end}}
+                {{else}}
+                    <p class="text-secondary">No blog posts yet.</p>
+                {{end}}
+            </section>
+
+            {{if .SubstackPosts}}
+            <section id="substack">
+                <h2>From Substack</h2>
+                <p class="text-secondary">Longer pieces, delivered by email. <a href="{{.SubstackURL}}" target="_blank" rel="noopener">Subscribe &#8599;</a></p>
+                {{range .SubstackPosts}}
+                <div class="repo-item">
+                    <div>
+                        <a href="{{.Link}}" target="_blank" rel="noopener">{{.Title}}</a>
+                        {{if .Description}}<span class="text-muted"> - {{.Description}}</span>{{end}}
+                    </div>
+                    <div class="repo-meta">{{.PublishedOn}}</div>
+                </div>
+                {{end}}
+            </section>
+            {{end}}
+
+
+
+            {{template "footer" .}}
+        </main>
+    </div>
+</body>
+</html>
