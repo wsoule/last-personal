@@ -45,6 +45,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
 
 html {
+    touch-action: manipulation; /* quick taps don't zoom; pinching still does */
     background: var(--deep);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
@@ -97,9 +98,10 @@ h3 a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
 .trout-rail { position: fixed; z-index: 8; inset: 0 0 0 auto; width: var(--rail); cursor: grab; touch-action: none; user-select: none; }
 .trout-rail:active { cursor: grabbing; }
 .trout-rail canvas { display: block; width: 100%; will-change: transform; }
+.trout-line { position: absolute; top: 0; left: 50%; width: 1px; background: rgb(255 255 255 / .75); }
 /* A finger on the edge should scroll the page, not catch the fish. */
 @media (pointer: coarse) { .trout-rail { pointer-events: none; } }
-@media print { .trout-rail { display: none; } }
+@media print { .trout-rail, .note, .graves, .mule { display: none; } }
 
 /* Top bar, over the sky */
 .bar {
@@ -313,13 +315,76 @@ details { margin-top: 1.5rem; }
 summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: pointer; }
 
 /* Counter and quotes */
-.counter-display { font-size: calc(var(--head-size) * clamp(4rem, 9vw, 6.5rem)); }
+.counter-display { width: fit-content; font-size: calc(var(--head-size) * clamp(4rem, 9vw, 6.5rem)); }
 .counter-buttons { display: flex; gap: .75rem; margin-block: 1rem; }
 .counter-buttons button { width: 56px; height: 56px; padding: 0; font-size: 1.6rem; }
 .quotes-form { max-width: 32rem; }
 #quotes-list { margin-top: 2.5rem; }
 .quote-item + .quote-item { margin-top: 1.5rem; }
 .quote-item p { margin-top: 0; overflow-wrap: anywhere; }
+
+.night { color: var(--ink); background-image: linear-gradient(transparent, #12192d var(--rise)); }
+.night :focus-visible { outline-color: var(--link); }
+
+/* The small surprises (eggs.js). The barn's button covers just the barn, and
+   follows the way the photo is cropped at each width. */
+.barn-light {
+    position: absolute; left: 9vw; bottom: 3.5vw; width: 35vw; height: 15.5vw; min-height: 0;
+    padding: 0; border-radius: 0; background: none;
+    cursor: default; -webkit-tap-highlight-color: transparent;
+}
+.barn-light:hover { background: none; }
+.barn-light::before { content: ""; position: absolute; inset: 0; background: var(--lit, none) center / 100% 100% no-repeat; opacity: 0; transition: opacity .5s; }
+.barn-light[aria-pressed="true"]::before { opacity: 1; animation: lantern .6s steps(1); }
+@keyframes lantern { 0% { opacity: .2; } 20% { opacity: .75; } 35% { opacity: .15; } 60% { opacity: 1; } }
+
+.note {
+    position: fixed; z-index: 7; left: 50%; bottom: max(1.25rem, env(safe-area-inset-bottom)); translate: -50% 0;
+    width: max-content; max-width: calc(100% - 2 * var(--rail) - 1rem);
+    padding: 1rem 1.5rem; border-radius: 6px; text-align: center; line-height: 1.4;
+    color: var(--ink); background: var(--deep); box-shadow: 0 0 0 1px var(--line), 0 .75rem 2.5rem rgb(0 0 0 / .45);
+    animation: rise .35s ease-out;
+}
+.note:empty { display: none; }
+.note img { display: block; height: auto; margin: 0 auto .5rem; }
+.note strong { display: block; font: var(--head-weight) calc(var(--head-size) * 1.7rem)/1.2 var(--head); }
+.note small { display: block; margin-top: .25rem; font-size: 1rem; color: var(--soft); }
+@keyframes rise { from { opacity: 0; transform: translateY(1rem); } }
+
+.graves {
+    --stone: clamp(7.5rem, 34vw, 11rem);
+    position: fixed; z-index: 7; inset: auto 0 0; text-align: center;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, rgb(12 13 10 / .82) 45%);
+}
+.stones { display: flex; justify-content: center; gap: clamp(1rem, 5vw, 3.5rem); overflow: hidden; padding: 4rem 1rem 0; }
+.stones p {
+    display: grid; place-items: center; width: var(--stone); height: calc(var(--stone) * 1.12);
+    margin: 0 0 -1rem; padding: 0 .5rem 1.5rem; border-radius: 50% 50% 0 0 / 42% 42% 0 0;
+    font: var(--head-weight) calc(var(--head-size) * clamp(1.6rem, 6.6vw, 2.2rem))/1.1 var(--head);
+    color: #23211e; text-shadow: 0 1px 0 rgb(255 255 255 / .35);
+    background: center / cover; box-shadow: inset .5rem .5rem 1rem rgb(255 255 255 / .22), inset -.6rem -.3rem 1.2rem rgb(0 0 0 / .5);
+    animation: from-below 1.1s cubic-bezier(.2, .7, .3, 1) both;
+}
+.stones p + p { animation-delay: .25s; }
+@keyframes from-below { from { transform: translateY(105%); } }
+.turf { position: relative; height: 5rem; margin-top: -1.2rem; background: 50% 0 / auto 160% repeat-x; --fade: linear-gradient(transparent, #000 22%, #000 60%, transparent); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+.graves strong { display: block; font: var(--head-weight) calc(var(--head-size) * 1.9rem)/1.2 var(--head); }
+.graves-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem 1rem; margin-top: .6rem; padding-inline: calc(var(--rail) + .5rem); }
+.graves .soft { flex-basis: 100%; }
+.graves .btn-link { min-height: 44px; }
+.paid { position: absolute; left: 50%; bottom: 7rem; font: 400 2.4rem/1 var(--head); color: var(--link); pointer-events: none; animation: paid 1.4s ease-out both; }
+@keyframes paid { from { opacity: 1; } to { opacity: 0; transform: translateY(-9rem); } }
+
+.mule { position: fixed; z-index: 6; left: 0; bottom: 0; width: clamp(8.5rem, 16vw, 13rem); pointer-events: none; filter: drop-shadow(0 0 1px rgb(255 240 220 / .5)); }
+
+.leaper { position: absolute; z-index: 6; pointer-events: none; }
+
+/* Fishing on the page for bad links (pond.js) */
+.pond { position: relative; margin-top: clamp(2rem, 5vw, 3.5rem); background-position: center; background-size: cover; }
+.pond canvas { display: block; width: 100%; height: clamp(20rem, 42vw, 32rem); cursor: crosshair; }
+.pond > .wrap { position: absolute; inset: auto 0 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: 0; pointer-events: none; }
+.pond > .wrap > * { pointer-events: auto; }
 
 footer.wrap { padding-block: clamp(3.5rem, 8vw, 6rem) 2.5rem; color: var(--soft); font-size: 1rem; }
 main:has(> .barn) + footer.wrap { padding-top: 1rem; }
@@ -341,6 +406,7 @@ footer a { color: inherit; }
     .portrait { width: 8rem; height: 8rem; }
     .barn { --photo: 118vw; }
     .barn-photo { object-position: 22% 0; }
+    .barn-light { left: 2.68vw; bottom: 34.05vw; width: 52vw; height: 23.03vw; }
 }
 @media (max-width: 47.99rem) {
     /* Under a post, a list of its headings comes too late to help. */
@@ -365,4 +431,6 @@ footer a { color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
     html, .strip { scroll-behavior: auto; }
+    .note, .stones p, .barn-light::before { animation: none !important; transition: none; }
+    .paid { display: none; }
 }

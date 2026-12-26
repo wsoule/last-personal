@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nothing biting here – Wyat</title>
+    <meta name="robots" content="noindex">
+    {{template "head" .}}
+    <script src="{{asset "pond.js"}}" defer></script>
+</head>
+<body>
+    {{template "nav" .}}
+
+    <header class="hero short">
+        <h1>Nothing biting here.</h1>
+        <p>There's no page at this address.</p>
+        {{template "cover" .}}
+    </header>
+
+    <main id="main">
+        <div class="wrap">
+            <p class="links" hx-boost="true">
+                <a href="/">Home</a>
+                <a href="/blogs">Blog</a>
+                <a href="/projects">Projects</a>
+            </p>
+        </div>
+        <div class="pond" style="background-image: url({{asset "art/pond.webp"}})">
+            <canvas aria-hidden="true"></canvas>
+            <div class="wrap">
+                <button type="button" hidden>Cast a line</button>
+                <p role="status"></p>
+            </div>
+        </div>
+    </main>
+
+    {{template "footer" .}}
+</body>
+</html>
