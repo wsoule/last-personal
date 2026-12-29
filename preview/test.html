@@ -40,13 +40,14 @@ f.onload = async () => { try {
   say(Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) * area.offsetWidth < 3, 'the spot under the fingers stays put', `${(Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) * area.offsetWidth).toFixed(1)}px off`);
   say(!touch('touchmove', [[cx, cy - 40]]) && plot.scrollHeight > plot.clientHeight, 'zoomed: one finger drags by plain scrolling'); touch('touchend', []);
   await wait(400);
-  const img = pts.map(p => p.querySelector('img[srcset]')).find(i => i && i.currentSrc.includes('w342'));
-  say(!!img, 'zoomed: covers get sharper pictures', pts[0].offsetWidth + 'px wide');
   touch('touchstart', [[cx - 100, cy], [cx + 100, cy]]); touch('touchmove', [[cx - 5, cy], [cx + 5, cy]]); touch('touchend', []);
   say(z() === 1 && plot.scrollLeft === 0 && plot.scrollTop === 0, 'pinch in stops at the whole view');
 
   for (let i = 0; i < 40; i++) wheel(-120, true, cx, cy);
   say(z() === 8, 'Ctrl and scroll zooms in and stops at 8x', z());
+  await wait(400);
+  const img = pts.map(p => p.querySelector('img[srcset]')).find(i => i && i.currentSrc.includes('w342'));
+  say(!!img, 'zoomed: covers get sharper pictures', pts[0].offsetWidth + 'px wide');
   say(!wheel(100, false, cx, cy) && z() === 8, 'zoomed: a plain scroll moves the view, never zooms');
   for (let i = 0; i < 40; i++) wheel(120, true, cx, cy);
   say(z() === 1, 'and back out');
