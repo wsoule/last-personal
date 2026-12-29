@@ -1,0 +1,46 @@
+{{/* matrix is everything placed on Loggit. matrix.js adds the zoom and the title card. */}}
+{{define "matrix"}}
+<section id="matrix" class="about matrix">
+    <div>
+        <h2>Taste matrix</h2>
+        <p>Loggit asks two things about everything I log: how much I enjoyed it, and how good it is. This is everything I've placed so far. Pick out a cover to see its scores.</p>
+        <div class="kinds" role="group" aria-label="Show">
+            <label><input type="radio" name="kind" value="all" checked>All {{len .Points}}</label>
+            {{- range .Kinds}}
+            <label><input type="radio" name="kind" value="{{.Kind}}">{{.Label}} {{.Count}}</label>
+            {{- end}}
+        </div>
+    </div>
+    <div>
+        <p class="ends"><span>{{.TopLeft}}</span><span class="axis">Quality &uarr;</span><span>{{.TopRight}}</span></p>
+        <div class="plot" tabindex="0" role="group" aria-label="Taste matrix. Plus and minus zoom, the arrow keys move around, and 0 shows it all. The list below has every score.">
+            <div class="world">
+                <div class="points" aria-hidden="true">
+                    {{- range .Points}}
+                    <a class="point" data-kind="{{.Kind}}" data-x="{{.Enjoyment}}" data-y="{{.Quality}}" data-title="{{.Title}}" data-corner="{{.Corner}}" style="left: {{.Enjoyment}}%; top: {{.Down}}%" href="{{.Link}}" target="_blank" rel="noopener" tabindex="-1">{{if .Cover}}<img src="{{.Cover}}"{{if ne .Cover .BigCover}} srcset="{{.Cover}} 92w, {{.BigCover}} 342w" sizes="30px"{{end}} loading="lazy" decoding="async" alt="" onerror="this.remove()">{{end}}</a>
+                    {{- end}}
+                </div>
+            </div>
+        </div>
+        <p class="ends"><span>{{.BottomLeft}}</span><span class="axis">Enjoyment &rarr;</span><span>{{.BottomRight}}</span></p>
+        <div class="zoom strip-buttons" hidden>
+            <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
+            <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+            <button type="button" data-zoom="all">Whole matrix</button>
+            <span class="soft"></span>
+        </div>
+        <details>
+            <summary>See it as a list</summary>
+            <table>
+                <thead><tr><th scope="col">Title</th><th scope="col">Enjoyment</th><th scope="col">Quality</th></tr></thead>
+                <tbody>
+                    {{- range .ByEnjoyment}}
+                    <tr data-kind="{{.Kind}}"><td><a href="{{.Link}}" target="_blank" rel="noopener">{{.Title}}</a></td><td>{{.Enjoyment}}</td><td>{{.Quality}}</td></tr>
+                    {{- end}}
+                </tbody>
+            </table>
+        </details>
+    </div>
+</section>
+<script src="{{asset "matrix.js"}}" defer></script>
+{{end}}

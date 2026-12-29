@@ -32,7 +32,7 @@ type WorkList struct {
 	Items []WorkItem
 }
 
-// previewDir holds one screenshot per project, named <slug>.jpg.
+// previewDir holds one screenshot per project, named <slug>.webp.
 const previewDir = "previews"
 
 // workItems returns the main projects in display order.
@@ -132,7 +132,7 @@ func personalApps() []WorkItem {
 // withPreviews sets Image on each project whose screenshot exists.
 func withPreviews(items []WorkItem) []WorkItem {
 	for i := range items {
-		rel := filepath.ToSlash(filepath.Join(previewDir, items[i].Slug+".jpg"))
+		rel := filepath.ToSlash(filepath.Join(previewDir, items[i].Slug+".webp"))
 		if _, err := os.Stat(filepath.Join("static", rel)); err == nil {
 			items[i].Image = rel
 		}

@@ -6,9 +6,10 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
-	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -19,8 +20,7 @@ var (
 	templates    *template.Template
 	hub          *Hub
 	substackFeed *substackCache
-	loggitLogs   *loggitShelf[[]LoggitLog]
-	loggitMatrix *loggitShelf[*LoggitMatrix]
+	loggitMatrix *loggitShelf
 )
 
 const (
@@ -45,17 +45,13 @@ type BasePageData struct {
 // PageData represents the data passed to the home page template
 type PageData struct {
 	BasePageData
-	Name          string
-	WebhookCount  int
-	PageViewCount int
-	TotalClicks   int
-	Quotes        []Quote
-	Work          WorkList
-	Apps          WorkList
-	Night         bool // the sun is down in Michigan
-	Logs          []LoggitLog
-	Matrix        *LoggitMatrix
-	LogsURL       string
+	Name        string
+	Numbers     *HomeNumbers // nil when the database is slow; they follow later
+	Work        WorkList
+	Apps        WorkList
+	Night       bool // the sun is down in Michigan
+	Matrix      *LoggitMatrix
+	MatrixLater bool // Loggit hasn't answered yet, so the page asks again
 }
 
 // Project represents a showcase project with optional live preview
@@ -83,6 +79,12 @@ type LifePageData struct {
 }
 
 func main() {
+	// The host puts an idle site to sleep, so every quiet spell ends in a fresh
+	// start with a visitor waiting. Nothing here waits for the database or for
+	// Loggit: the page goes out first and fills in as they answer.
+	loggitMatrix = newLoggitShelf(loggitUser)
+	loggitMatrix.Matrix()
+
 	// Get MongoDB URI from environment
 	mongoURI := os.Getenv("MONGO_URI")
 	if mongoURI == "" {
@@ -100,18 +102,16 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer client.Disconnect(context.Background())
-
-	// Test connection
-	err = client.Ping(context.Background(), nil)
-	if err != nil {
-		log.Fatal("Could not connect to MongoDB:", err)
-	}
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		client.Disconnect(ctx)
+	}()
 
 	db = client.Database("personal_website")
 
 	// Initialize counters if they don't exist
-	initializeCounters()
+	go initializeCounters()
 
 	// Parse templates (main templates, partials, and finance)
 	funcMap := template.FuncMap{
@@ -130,13 +130,11 @@ func main() {
 	// unreachable feed never delays the server coming up.
 	substackFeed = newSubstackCache(substackURL+"/feed", substackFeedTTL)
 	go substackFeed.Posts()
-	loggitLogs = newLoggitShelf(loggitUser, loggitLogsPage, parseLogs)
-	loggitLogs.Value()
-	loggitMatrix = newLoggitShelf(loggitUser, "matrix", parseMatrix)
-	loggitMatrix.Value()
 
 	// Routes
 	http.HandleFunc("/", homeHandler)
+	http.HandleFunc("/numbers", numbersHandler)
+	http.HandleFunc("/matrix", matrixHandler)
 	http.HandleFunc("/increment", incrementHandler)
 	http.HandleFunc("/decrement", decrementHandler)
 	http.HandleFunc("/quote", rateLimitMiddleware(quoteHandler, 5)) // 5 requests per minute
@@ -174,7 +172,7 @@ func main() {
 	http.HandleFunc("/sitemap.xml", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "static/sitemap.xml")
 	})
-	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	http.Handle("/static/", staticFiles())
 
 	// Get port from environment or use default
 	port := os.Getenv("PORT")
@@ -182,8 +180,31 @@ func main() {
 		port = "8080"
 	}
 
+	stop, done := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer done()
 	log.Printf("Server starting on port %s...", port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	if err := serve(stop, &http.Server{Addr: ":" + port, Handler: compressed(http.DefaultServeMux)}); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// serve runs the server until stop, then lets open requests finish and returns
+// nil. Without this, being put to sleep looks like a crash to the host.
+func serve(stop context.Context, server *http.Server) error {
+	failed := make(chan error, 1)
+	go func() { failed <- server.ListenAndServe() }()
+	select {
+	case err := <-failed:
+		return err
+	case <-stop.Done():
+	}
+	log.Println("Asked to stop, finishing up")
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		log.Println("Some requests were cut off:", err)
+	}
+	return nil
 }
 
 // homeHandler renders the home page
@@ -193,69 +214,19 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := context.Background()
-
-	// Increment page view counter
-	countersCollection := db.Collection("counters")
-	_, err := countersCollection.UpdateOne(
-		ctx,
-		bson.M{"_id": "pageviews"},
-		bson.M{"$inc": bson.M{"count": 1}},
-	)
-	if err != nil {
-		log.Println("Error incrementing page views:", err)
-	}
-
-	// Get webhook counter
-	var webhookCounter Counter
-	err = countersCollection.FindOne(ctx, bson.M{"_id": "webhook"}).Decode(&webhookCounter)
-	if err != nil {
-		log.Println("Error getting webhook counter:", err)
-		webhookCounter.Count = 0
-	}
-
-	// Get page view counter
-	var pageViewCounter Counter
-	err = countersCollection.FindOne(ctx, bson.M{"_id": "pageviews"}).Decode(&pageViewCounter)
-	if err != nil {
-		log.Println("Error getting page view counter:", err)
-		pageViewCounter.Count = 0
-	}
-
-	// Get total clicks counter
-	var totalClicksCounter Counter
-	err = countersCollection.FindOne(ctx, bson.M{"_id": "totalClicks"}).Decode(&totalClicksCounter)
-	if err != nil {
-		log.Println("Error getting total clicks counter:", err)
-		totalClicksCounter.Count = 0
-	}
-
-	// Get quotes
-	quotesCollection := db.Collection("quotes")
-	cursor, err := quotesCollection.Find(ctx, bson.M{}, options.Find().SetSort(bson.D{{Key: "timestamp", Value: -1}}))
-	quotes := []Quote{}
-	if err == nil {
-		defer cursor.Close(ctx)
-		cursor.All(ctx, &quotes)
-	}
-
 	// Render template
 	data := PageData{
-		BasePageData:  BasePageData{CurrentPage: "home"},
-		Name:          "Wyat",
-		WebhookCount:  webhookCounter.Count,
-		PageViewCount: pageViewCounter.Count,
-		TotalClicks:   totalClicksCounter.Count,
-		Quotes:        quotes,
-		Work:          WorkList{ID: "work", Title: "Work", Items: workItems()},
-		Apps:          WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
-		Night:         isNight(time.Now()),
-		Logs:          loggitLogs.Value(),
-		Matrix:        loggitMatrix.Value(),
-		LogsURL:       loggitSite + "/users/" + loggitUser,
+		BasePageData: BasePageData{CurrentPage: "home"},
+		Name:         "Wyat",
+		Numbers:      numbersNow(),
+		Work:         WorkList{ID: "work", Title: "Work", Items: workItems()},
+		Apps:         WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
+		Night:        isNight(time.Now()),
+		Matrix:       loggitMatrix.Matrix(),
+		MatrixLater:  !loggitMatrix.Answered(),
 	}
 
-	err = templates.ExecuteTemplate(w, "index.html", data)
+	err := templates.ExecuteTemplate(w, "index.html", data)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}

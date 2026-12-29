@@ -30,8 +30,10 @@
         length = thick * fish.naturalWidth / fish.naturalHeight;
         travel = rail.clientHeight - length;
         dpr = Math.min(devicePixelRatio || 1, 3);
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(length * dpr);
+        // Setting a size wipes the canvas, so only when it changes: a phone's
+        // address bar fires resize over and over while the page scrolls.
+        const w = Math.round(width * dpr), h = Math.round(length * dpr);
+        if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
         canvas.style.height = length + 'px';
     };
     const goal = () => line ? line.y : Math.min(1, Math.max(0, scrollY / range)) * travel;

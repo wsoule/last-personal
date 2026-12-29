@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"log"
+	"net/http"
 	"sort"
 )
 
@@ -20,7 +22,8 @@ type LoggitMatrix struct {
 type MatrixPoint struct {
 	Title     string
 	Link      string
-	Cover     string
+	Cover     string // small, for the whole matrix
+	BigCover  string // for zooming in; the same one when the host has one size
 	Kind      string
 	Corner    string
 	Enjoyment int
@@ -87,10 +90,12 @@ func parseMatrix(data []byte) (*LoggitMatrix, error) {
 		if p.Title == "" {
 			continue
 		}
+		small, big := p.covers()
 		m.Points = append(m.Points, MatrixPoint{
 			Title:     p.Title,
 			Link:      p.link(),
-			Cover:     p.cover("small"),
+			Cover:     small,
+			BigCover:  big,
 			Kind:      p.Type,
 			Corner:    answer.Corners[p.Corner],
 			Enjoyment: matrixScore(p.Enjoyment),
@@ -110,3 +115,15 @@ func parseMatrix(data []byte) (*LoggitMatrix, error) {
 }
 
 func matrixScore(score float64) int { return int(min(max(score, 0), 100) + .5) }
+
+// matrixHandler answers a home page that went out before Loggit did. With no
+// matrix to show, the answer is empty and so is its place on the page.
+func matrixHandler(w http.ResponseWriter, r *http.Request) {
+	loggitMatrix.Wait(loggitPatience)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if m := loggitMatrix.Matrix(); m != nil {
+		if err := templates.ExecuteTemplate(w, "matrix", m); err != nil {
+			log.Println("Error rendering the matrix:", err)
+		}
+	}
+}

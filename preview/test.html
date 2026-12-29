@@ -1,0 +1,97 @@
+<!doctype html><meta name="robots" content="noindex"><title>Zoom checks</title>
+<body style="margin:12px;background:#fff;color:#000;font:14px/1.5 monospace"><pre id="out">running</pre>
+<iframe id="f" style="border:0;height:800px"></iframe>
+<script>
+const out = document.getElementById('out'), f = document.getElementById('f'), log = [];
+const wide = +(new URLSearchParams(location.search).get('w') || 390);
+f.style.width = wide + 'px'; f.src = 'index.html';
+const say = (ok, name, extra = '') => { log.push(`${ok ? 'PASS' : 'FAIL'} ${name} ${extra}`); out.textContent = `width ${wide}\n` + log.join('\n'); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+f.onload = async () => { try {
+  const w = f.contentWindow, d = w.document; await wait(500);
+  d.documentElement.style.scrollBehavior = 'auto';
+  const plot = d.querySelector('.plot'), area = plot.querySelector('.points'), pts = [...area.querySelectorAll('.point')];
+  plot.scrollIntoView({ block: 'center' }); await wait(300);
+  const z = () => +getComputedStyle(plot).getPropertyValue('--z');
+  const opened = []; w.open = u => { opened.push(u); };
+  const touch = (type, spots) => {
+    const ts = spots.map(([x, y], i) => new w.Touch({ identifier: i, target: plot, clientX: x, clientY: y }));
+    const e = new w.TouchEvent(type, { bubbles: true, cancelable: true, touches: ts, targetTouches: ts, changedTouches: ts });
+    plot.dispatchEvent(e); return e.defaultPrevented;
+  };
+  const wheel = (dy, ctrl, x, y) => { const e = new w.WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: dy, ctrlKey: ctrl, clientX: x, clientY: y }); plot.dispatchEvent(e); return e.defaultPrevented; };
+  const ptr = (type, x, y, kind = 'mouse', el = plot) => el.dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerType: kind, pointerId: 1, isPrimary: true, clientX: x, clientY: y, button: 0 }));
+  const box = () => plot.getBoundingClientRect();
+  const spot = (x, y) => { const b = area.getBoundingClientRect(); return [(x - b.left) / b.width, (y - b.top) / b.height]; };
+  let b = box(), cx = b.left + b.width * .7, cy = b.top + b.height * .3;
+  plot.setPointerCapture = () => {};
+
+  say(d.documentElement.scrollWidth <= w.innerWidth, 'page has no sideways overflow', `${d.documentElement.scrollWidth}/${w.innerWidth}`);
+  say(plot.scrollHeight <= plot.clientHeight && plot.scrollWidth <= plot.clientWidth, 'whole view: nothing inside to scroll, so the page moves', `${plot.scrollWidth}x${plot.scrollHeight} in ${plot.clientWidth}x${plot.clientHeight}`);
+  say(!wheel(100, false, cx, cy) && z() === 1, 'whole view: a plain scroll is left to the page');
+  say(!touch('touchstart', [[cx, cy]]) && !touch('touchmove', [[cx, cy - 80]]) && z() === 1, 'whole view: one finger is left to the page'); touch('touchend', []);
+
+  const s0 = spot(cx, cy);
+  const p1 = touch('touchstart', [[cx - 20, cy], [cx + 20, cy]]);
+  let p2 = true; for (let i = 1; i <= 20; i++) p2 = touch('touchmove', [[cx - 20 - 2 * i, cy], [cx + 20 + 2 * i, cy]]) && p2;
+  touch('touchend', []);
+  const s1 = spot(cx, cy);
+  say(p1 && p2 && Math.abs(z() - 3) < .05, 'pinch out x3', `zoom ${z().toFixed(2)}`);
+  say(Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) * area.offsetWidth < 3, 'the spot under the fingers stays put', `${(Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) * area.offsetWidth).toFixed(1)}px off`);
+  say(!touch('touchmove', [[cx, cy - 40]]) && plot.scrollHeight > plot.clientHeight, 'zoomed: one finger drags by plain scrolling'); touch('touchend', []);
+  await wait(400);
+  const img = pts.map(p => p.querySelector('img[srcset]')).find(i => i && i.currentSrc.includes('w342'));
+  say(!!img, 'zoomed: covers get sharper pictures', pts[0].offsetWidth + 'px wide');
+  touch('touchstart', [[cx - 100, cy], [cx + 100, cy]]); touch('touchmove', [[cx - 5, cy], [cx + 5, cy]]); touch('touchend', []);
+  say(z() === 1 && plot.scrollLeft === 0 && plot.scrollTop === 0, 'pinch in stops at the whole view');
+
+  for (let i = 0; i < 40; i++) wheel(-120, true, cx, cy);
+  say(z() === 8, 'Ctrl and scroll zooms in and stops at 8x', z());
+  say(!wheel(100, false, cx, cy) && z() === 8, 'zoomed: a plain scroll moves the view, never zooms');
+  for (let i = 0; i < 40; i++) wheel(120, true, cx, cy);
+  say(z() === 1, 'and back out');
+
+  const btn = n => d.querySelector(`[data-zoom="${n}"]`);
+  say(btn('out').disabled && btn('all').disabled && !btn('in').disabled, 'buttons: only + works in the whole view');
+  btn('in').click(); await wait(400); btn('in').click(); await wait(400);
+  say(Math.abs(z() - 4) < .01, 'button + twice', z());
+  btn('all').click(); await wait(400); say(z() === 1, 'Whole matrix button');
+  const key = k => plot.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  plot.focus({ preventScroll: true }); key('+'); await wait(400); const zk = z(); key('-'); await wait(400); const zo = z(); key('+'); await wait(400); key('0'); await wait(400);
+  say(Math.abs(zk - 2) < .01 && zo === 1 && z() === 1, 'keys + - 0', `${zk} ${zo} ${z()}`);
+
+  let worst = 0, missed = 0, clipped = 0;
+  for (const zoom of [1, 2, 8]) {
+    while (z() < zoom - .01) { btn('in').click(); await wait(260); }
+    for (const p of pts) {
+      plot.scrollLeft = 1e6; plot.scrollTop = 1e6;
+      const r0 = p.getBoundingClientRect(); b = box();
+      plot.scrollLeft += r0.left + r0.width / 2 - (b.left + b.width / 2); plot.scrollTop += r0.top + r0.height / 2 - (b.top + b.height / 2);
+      const r = p.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const a = area.parentElement.getBoundingClientRect();
+      if (r.left < a.left - 1 || r.right > a.right + 1 || r.top < a.top - 1 || r.bottom > a.bottom + 1) clipped++;
+      ptr('pointerdown', b.left + 1, b.top + 1, 'touch'); ptr('pointerdown', x, y, 'touch'); plot.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+      const card = plot.querySelector('.point-card');
+      if (!card) { missed++; continue; }
+      const c = card.getBoundingClientRect(); worst = Math.max(worst, b.left - c.left, c.right - b.right, b.top - c.top, c.bottom - b.bottom);
+      d.body.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true }));
+    }
+  }
+  say(!missed && worst < 1, `a tap on each of ${pts.length} covers at 1x, 2x and 8x shows a card inside the plot`, `missed ${missed}, sticks out ${worst.toFixed(0)}px`);
+  say(!clipped, 'no cover is cut off at the edges', clipped);
+  say(!opened.length, 'a first tap opens nothing', opened.length);
+
+  plot.scrollLeft = 500; plot.scrollTop = 500; b = box(); const l0 = plot.scrollLeft;
+  ptr('pointerdown', b.left + 200, b.top + 200); for (let i = 1; i < 12; i++) ptr('pointermove', b.left + 200 - 8 * i, b.top + 200); ptr('pointerup', b.left + 112, b.top + 200);
+  plot.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, clientX: b.left + 112, clientY: b.top + 200 }));
+  say(Math.abs(plot.scrollLeft - l0 - 88) < 2 && !opened.length, 'mouse drag moves the view and opens nothing', plot.scrollLeft - l0);
+  d.querySelector('[value="videogame"]').click(); say(pts.filter(p => p.offsetParent).length === 5, 'the Games filter still shows 5');
+  d.querySelector('[value="all"]').click(); btn('all').click(); await wait(400);
+
+  // How long a frame takes while the whole page scrolls past.
+  const times = []; let last = performance.now(), y = 0; const end = d.documentElement.scrollHeight - w.innerHeight;
+  await new Promise(done => { const step = now => { times.push(now - last); last = now; y += 40; w.scrollTo(0, y); y < end ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); });
+  times.sort((a, b) => a - b); log.push(`scroll: ${times.length} frames, middle ${times[times.length >> 1].toFixed(1)} ms, slowest 5% over ${times[Math.floor(times.length * .95)].toFixed(1)} ms`);
+  log.push('done ' + log.filter(l => l.startsWith('FAIL')).length + ' failed'); out.textContent = `width ${wide}\n` + log.join('\n');
+} catch (e) { say(false, 'stopped', e.stack); } };
+</script>

@@ -3,13 +3,13 @@
 
 /* Fonts, all under the Open Font License (see static/fonts). The browser only
    downloads the ones in use, so the backup pair costs nothing. */
-@font-face { font-family: "Young Serif"; src: url("../static/fonts/young-serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Literata"; src: url("../static/fonts/literata.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
-@font-face { font-family: "Literata"; src: url("../static/fonts/literata-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
-@font-face { font-family: "Big Shoulders"; src: url("../static/fonts/big-shoulders.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Archivo"; src: url("../static/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Archivo"; src: url("../static/fonts/archivo-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("../static/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "Young Serif"; src: url("/static/fonts/young-serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("/static/fonts/literata.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("/static/fonts/literata-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Big Shoulders"; src: url("/static/fonts/big-shoulders.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("/static/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("/static/fonts/archivo-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/static/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
 :root {
     color-scheme: dark;
@@ -326,16 +326,6 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 .night { color: var(--ink); background-image: linear-gradient(transparent, #12192d var(--rise)); }
 .night :focus-visible { outline-color: var(--link); }
 
-/* Recently on Loggit */
-.logs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem 1rem; margin-block: 1.75rem; padding: 0; list-style: none; }
-.logs a { display: block; }
-.log-cover { display: block; aspect-ratio: 2 / 3; margin-bottom: .75rem; border-radius: 4px; background: var(--well); overflow: hidden; }
-.log-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.log-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.35; overflow-wrap: break-word; }
-.logs .soft { margin-top: .25rem; font-size: .9375rem; line-height: 1.45; }
-.logs strong { color: var(--ink); }
-@media (min-width: 48rem) { .logs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; } }
-
 /* The taste matrix (matrix.js). Each cover sits at its two scores, on a plot
    whose padding keeps the ones at 0 and 100 inside the frame. */
 .kinds { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
@@ -354,22 +344,42 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 @media (max-width: 45rem) { .wrap .ends { grid-template-columns: auto auto auto; justify-content: space-between; font-size: .9375rem; } }
 .about .ends + .plot { margin-block: .5rem; }
 .axis { font-size: .9375rem; color: var(--soft); }
+/* Zooming (matrix.js sets --z) makes the world bigger than the plot, which then
+   scrolls like any other box and hands the page back at its edges. The covers
+   grow more slowly than the space between them, so a crowd comes apart. */
 .plot {
+    --z: 1; --grow: 1; --cover: clamp(16px, 4.4cqw, 30px);
     position: relative; max-width: 44rem; aspect-ratio: 1; border-radius: 6px; container-type: inline-size;
+    overflow: auto; scrollbar-width: none; touch-action: pan-x pan-y; background: var(--well);
+}
+.plot::-webkit-scrollbar { display: none; }
+.plot.zoomed { cursor: grab; }
+.plot.dragging { cursor: grabbing; user-select: none; }
+.plot.dragging a { pointer-events: none; }
+.world {
+    position: relative; width: calc(100% * var(--z)); aspect-ratio: 1; overflow: clip;
     background:
         linear-gradient(var(--line), var(--line)) 50% / 1px 100% no-repeat,
         linear-gradient(var(--line), var(--line)) 50% / 100% 1px no-repeat,
-        linear-gradient(rgb(246 171 139 / .1), rgb(246 171 139 / .1)) 100% 0 / 50% 50% no-repeat,
-        var(--well);
+        linear-gradient(rgb(246 171 139 / .1), rgb(246 171 139 / .1)) 100% 0 / 50% 50% no-repeat;
 }
-.points { position: absolute; inset: max(17px, 4cqw) max(12px, 2.8cqw); }
-.point { position: absolute; width: clamp(16px, 4.4cqw, 30px); aspect-ratio: 2 / 3; translate: -50% -50%; border-radius: 2px; background: var(--link); box-shadow: 0 0 0 1px var(--deep); overflow: hidden; }
+.points { position: absolute; inset: calc(max(17px, 4cqw) * var(--grow)) calc(max(12px, 2.8cqw) * var(--grow)); }
+.point { position: absolute; width: calc(var(--cover) * var(--grow)); aspect-ratio: 2 / 3; translate: -50% -50%; border-radius: 2px; background: var(--link); box-shadow: 0 0 0 1px var(--deep); overflow: hidden; }
 .point img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.point.on { z-index: 1; scale: 1.6; outline: 1.5px solid var(--link); }
-.point-card { position: absolute; z-index: 2; width: max-content; max-width: min(17rem, 42cqw); padding: .75rem 1rem; border-radius: 6px; line-height: 1.35; color: var(--ink); background: var(--deep); box-shadow: 0 0 0 1px var(--line), 0 .5rem 1.5rem rgb(0 0 0 / .45); text-decoration: none; pointer-events: none; }
+.point.on { z-index: 1; scale: calc(1 + .6 / var(--grow)); outline: 1.5px solid var(--link); }
+.point-card { --clear: calc(var(--cover) * (var(--grow) + .6) / 2 + .4rem); position: absolute; z-index: 2; width: max-content; max-width: min(17rem, 42cqw); padding: .75rem 1rem; border-radius: 6px; line-height: 1.35; color: var(--ink); background: var(--deep); box-shadow: 0 0 0 1px var(--line), 0 .5rem 1.5rem rgb(0 0 0 / .45); text-decoration: none; pointer-events: none; }
 .point-card.tap { pointer-events: auto; }
 .point-card strong { display: block; overflow-wrap: break-word; }
 .point-card span { display: block; font-size: .9375rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.point-card.left { translate: calc(-100% - var(--clear)) -1rem; }
+.point-card.right { translate: var(--clear) -1rem; }
+.point-card.low { translate: var(--clear) calc(-100% + 1rem); }
+.point-card.left.low { translate: calc(-100% - var(--clear)) calc(-100% + 1rem); }
+.zoom { flex-wrap: wrap; align-items: center; margin-top: 1rem; }
+.zoom[hidden] { display: none; }
+.zoom button { font-size: 1.25rem; }
+.zoom [data-zoom="all"] { width: auto; padding-inline: 1rem; font-size: 1rem; }
+.zoom .soft { margin-left: .5rem; font-size: .9375rem; }
 .matrix table { display: table; }
 .matrix td:first-child { white-space: normal; }
 .matrix td + td, .matrix th + th { text-align: right; }
