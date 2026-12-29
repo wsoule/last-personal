@@ -84,22 +84,25 @@
         }, 200);
     };
 
-    // Buttons and keys glide around the middle of what's showing.
-    let glide = 0;
+    // Buttons and keys glide around the middle of what's showing. Quick presses
+    // add up: each one counts from where the last was heading.
+    let glide = 0, heading = 0;
+    const stop = () => { cancelAnimationFrame(glide); heading = 0; };
     const glideTo = to => {
-        cancelAnimationFrame(glide);
+        stop();
         const middle = () => { const box = plot.getBoundingClientRect(); return [box.left + box.width / 2, box.top + box.height / 2]; };
         const from = zoom, spot = spotAt(...middle()), start = performance.now();
         const long = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220;
-        to = Math.min(most, Math.max(1, to));
+        heading = to = Math.min(most, Math.max(1, to));
         const step = now => {
             const t = long ? Math.min(1, Math.max(0, now - start) / long) : 1;
             setZoom(from * (to / from) ** (1 - (1 - t) ** 3), spot, ...middle());
             if (t < 1) glide = requestAnimationFrame(step);
+            else heading = 0;
         };
         step(start);
     };
-    const does = { in: () => glideTo(zoom * 2), out: () => glideTo(zoom / 2), all: () => glideTo(1) };
+    const does = { in: () => glideTo((heading || zoom) * 2), out: () => glideTo((heading || zoom) / 2), all: () => glideTo(1) };
     for (const name in does) button[name].addEventListener('click', does[name]);
     const keys = { '+': 'in', '=': 'in', '-': 'out', _: 'out', 0: 'all', Escape: 'all' };
     plot.addEventListener('keydown', e => {
@@ -117,7 +120,7 @@
     plot.addEventListener('touchstart', e => {
         if (e.targetTouches.length !== 2) return;
         if (e.cancelable) e.preventDefault();
-        cancelAnimationFrame(glide);
+        stop();
         const at = fingers(e);
         pinch = { spot: spotAt(at.x, at.y), zoom, apart: at.apart };
     }, { passive: false });
@@ -134,7 +137,7 @@
     plot.addEventListener('wheel', e => {
         if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
-        cancelAnimationFrame(glide);
+        stop();
         const turn = Math.min(50, Math.max(-50, e.deltaMode ? e.deltaY * 20 : e.deltaY));
         setZoom(zoom * Math.exp(-turn / 100), spotAt(e.clientX, e.clientY), e.clientX, e.clientY);
     }, { passive: false });

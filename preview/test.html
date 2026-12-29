@@ -39,13 +39,13 @@ f.onload = async () => { try {
   say(p1 && p2 && Math.abs(z() - 3) < .05, 'pinch out x3', `zoom ${z().toFixed(2)}`);
   say(Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) * area.offsetWidth < 3, 'the spot under the fingers stays put', `${(Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) * area.offsetWidth).toFixed(1)}px off`);
   say(!touch('touchmove', [[cx, cy - 40]]) && plot.scrollHeight > plot.clientHeight, 'zoomed: one finger drags by plain scrolling'); touch('touchend', []);
-  await wait(400);
+  await wait(600);
   touch('touchstart', [[cx - 100, cy], [cx + 100, cy]]); touch('touchmove', [[cx - 5, cy], [cx + 5, cy]]); touch('touchend', []);
   say(z() === 1 && plot.scrollLeft === 0 && plot.scrollTop === 0, 'pinch in stops at the whole view');
 
   for (let i = 0; i < 40; i++) wheel(-120, true, cx, cy);
   say(z() === 8, 'Ctrl and scroll zooms in and stops at 8x', z());
-  await wait(400);
+  await wait(600);
   const img = pts.map(p => p.querySelector('img[srcset]')).find(i => i && i.currentSrc.includes('w342') || pts[0].offsetWidth * w.devicePixelRatio <= 92);
   say(!!img, 'zoomed: covers get sharper pictures', pts[0].offsetWidth + 'px wide');
   say(!wheel(100, false, cx, cy) && z() === 8, 'zoomed: a plain scroll moves the view, never zooms');
@@ -54,16 +54,20 @@ f.onload = async () => { try {
 
   const btn = n => d.querySelector(`[data-zoom="${n}"]`);
   say(btn('out').disabled && btn('all').disabled && !btn('in').disabled, 'buttons: only + works in the whole view');
-  btn('in').click(); await wait(400); btn('in').click(); await wait(400);
+  btn('in').click(); await wait(600); btn('in').click(); await wait(600);
   say(Math.abs(z() - 4) < .01, 'button + twice', z());
-  btn('all').click(); await wait(400); say(z() === 1, 'Whole matrix button');
+  let fr = [], prev = 0, go = true; const tick = n => { if (prev) fr.push(n - prev); prev = n; if (go) w.requestAnimationFrame(tick); }; w.requestAnimationFrame(tick);
+  btn('all').click(); await wait(600); say(z() === 1, 'Whole matrix button'); btn('in').click(); btn('in').click(); btn('in').click(); await wait(600); go = false;
+  say(z() === 8, 'three quick clicks on + add up', z());
+  log.push(`glide frames ${fr.length}, worst ${Math.max(...fr).toFixed(0)} ms, middle ${fr.sort((a, b) => a - b)[fr.length >> 1].toFixed(0)} ms`);
+  btn('all').click(); await wait(600);
   const key = k => plot.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-  plot.focus({ preventScroll: true }); key('+'); await wait(400); const zk = z(); key('-'); await wait(400); const zo = z(); key('+'); await wait(400); key('0'); await wait(400);
+  plot.focus({ preventScroll: true }); key('+'); await wait(600); const zk = z(); key('-'); await wait(600); const zo = z(); key('+'); await wait(600); key('0'); await wait(600);
   say(Math.abs(zk - 2) < .01 && zo === 1 && z() === 1, 'keys + - 0', `${zk} ${zo} ${z()}`);
 
   let worst = 0, missed = 0, clipped = 0;
   for (const zoom of [1, 2, 8]) {
-    while (z() < zoom - .01) { btn('in').click(); await wait(260); }
+    while (z() < zoom - .01) { btn('in').click(); await wait(450); }
     for (const p of pts) {
       plot.scrollLeft = 1e6; plot.scrollTop = 1e6;
       const r0 = p.getBoundingClientRect(); b = box();
@@ -87,7 +91,7 @@ f.onload = async () => { try {
   plot.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, clientX: b.left + 112, clientY: b.top + 200 }));
   say(Math.abs(plot.scrollLeft - l0 - 88) < 2 && !opened.length, 'mouse drag moves the view and opens nothing', plot.scrollLeft - l0);
   d.querySelector('[value="videogame"]').click(); say(pts.filter(p => p.offsetParent).length === 5, 'the Games filter still shows 5');
-  d.querySelector('[value="all"]').click(); btn('all').click(); await wait(400);
+  d.querySelector('[value="all"]').click(); btn('all').click(); await wait(600);
 
   // How long a frame takes while the whole page scrolls past.
   const times = []; let last = performance.now(), y = 0; const end = d.documentElement.scrollHeight - w.innerHeight;
