@@ -28,8 +28,12 @@ func TestParseMatrix(t *testing.T) {
 	if latest.Down() != 85 || latest.Corner != "Guilty pleasure" {
 		t.Errorf("latest = %+v", latest)
 	}
-	if game.Link != loggitSite || !strings.Contains(game.Cover, "/t_cover_small_2x/") || !strings.Contains(latest.Cover, "/w154/") {
-		t.Errorf("links and small covers: %+v, %+v", game, latest)
+	if game.Link != loggitSite {
+		t.Errorf("link = %q, want only Loggit's own", game.Link)
+	}
+	if !strings.Contains(game.Cover, "/t_cover_small/") || !strings.Contains(game.BigCover, "/t_cover_big/") ||
+		!strings.Contains(latest.Cover, "/w92/") || !strings.Contains(latest.BigCover, "/w342/") {
+		t.Errorf("covers for far and near: %+v, %+v", game, latest)
 	}
 	if len(m.Kinds) != 2 || m.Kinds[0] != (MatrixKind{"movie", "Films", 2}) || m.Kinds[1].Label != "Games" {
 		t.Errorf("kinds = %+v; want only the ones there", m.Kinds)
@@ -66,7 +70,7 @@ func TestHomeShowsTheMatrixOnlyWhenThereIsOne(t *testing.T) {
 	}
 	page := render(m)
 	for _, want := range []string{
-		`style="left: 86%; top: 85%"`, `data-title="Latest &lt;film&gt;"`, `>Films 2</label>`,
+		`style="left: 86%; top: 85%"`, `/w92/a.jpg 92w, https://image.tmdb.org/t/p/w342/a.jpg 342w"`, `data-title="Latest &lt;film&gt;"`, `>Films 2</label>`,
 		`<span>Hot take</span>`, `<td>86</td><td>15</td>`, `/static/matrix.js`,
 	} {
 		if !strings.Contains(page, want) {
