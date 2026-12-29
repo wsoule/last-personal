@@ -10,7 +10,6 @@ import (
 	"syscall"
 	"time"
 
-	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -29,9 +28,6 @@ const (
 	substackURL = "https://wyatdoesathing.substack.com"
 	// substackFeedTTL bounds how often the live feed is refetched.
 	substackFeedTTL = 30 * time.Minute
-	// homeDataTimeout bounds all the home page's MongoDB calls together, so a
-	// database outage costs a visitor seconds instead of 30s per call.
-	homeDataTimeout = 2 * time.Second
 )
 
 // Repo is one hand-picked GitHub repository on the projects page.
@@ -49,15 +45,13 @@ type BasePageData struct {
 // PageData represents the data passed to the home page template
 type PageData struct {
 	BasePageData
-	Name          string
-	WebhookCount  int
-	PageViewCount int
-	TotalClicks   int
-	Quotes        []Quote
-	Work          WorkList
-	Apps          WorkList
-	Night         bool // the sun is down in Michigan
-	Matrix        *LoggitMatrix
+	Name        string
+	Numbers     *HomeNumbers // nil when the database is slow; they follow later
+	Work        WorkList
+	Apps        WorkList
+	Night       bool // the sun is down in Michigan
+	Matrix      *LoggitMatrix
+	MatrixLater bool // Loggit hasn't answered yet, so the page asks again
 }
 
 // Project represents a showcase project with optional live preview
@@ -86,7 +80,8 @@ type LifePageData struct {
 
 func main() {
 	// The host puts an idle site to sleep, so every quiet spell ends in a fresh
-	// start. Ask Loggit first, while everything else gets going.
+	// start with a visitor waiting. Nothing here waits for the database or for
+	// Loggit: the page goes out first and fills in as they answer.
 	loggitMatrix = newLoggitShelf(loggitUser)
 	loggitMatrix.Matrix()
 
@@ -113,16 +108,10 @@ func main() {
 		client.Disconnect(ctx)
 	}()
 
-	// Test connection
-	err = client.Ping(context.Background(), nil)
-	if err != nil {
-		log.Fatal("Could not connect to MongoDB:", err)
-	}
-
 	db = client.Database("personal_website")
 
 	// Initialize counters if they don't exist
-	initializeCounters()
+	go initializeCounters()
 
 	// Parse templates (main templates, partials, and finance)
 	funcMap := template.FuncMap{
@@ -144,6 +133,8 @@ func main() {
 
 	// Routes
 	http.HandleFunc("/", homeHandler)
+	http.HandleFunc("/numbers", numbersHandler)
+	http.HandleFunc("/matrix", matrixHandler)
 	http.HandleFunc("/increment", incrementHandler)
 	http.HandleFunc("/decrement", decrementHandler)
 	http.HandleFunc("/quote", rateLimitMiddleware(quoteHandler, 5)) // 5 requests per minute
@@ -181,7 +172,7 @@ func main() {
 	http.HandleFunc("/sitemap.xml", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "static/sitemap.xml")
 	})
-	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	http.Handle("/static/", staticFiles())
 
 	// Get port from environment or use default
 	port := os.Getenv("PORT")
@@ -189,13 +180,10 @@ func main() {
 		port = "8080"
 	}
 
-	// Give Loggit a moment, so the visitor who woke the site sees the matrix too.
-	loggitMatrix.Wait(loggitStartWait)
-
 	stop, done := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer done()
 	log.Printf("Server starting on port %s...", port)
-	if err := serve(stop, &http.Server{Addr: ":" + port}); err != nil {
+	if err := serve(stop, &http.Server{Addr: ":" + port, Handler: compressed(http.DefaultServeMux)}); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -226,70 +214,19 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// One deadline for everything below: calls that miss it leave their part
-	// of the page empty.
-	ctx, cancel := context.WithTimeout(context.Background(), homeDataTimeout)
-	defer cancel()
-
-	// Increment page view counter
-	countersCollection := db.Collection("counters")
-	_, err := countersCollection.UpdateOne(
-		ctx,
-		bson.M{"_id": "pageviews"},
-		bson.M{"$inc": bson.M{"count": 1}},
-	)
-	if err != nil {
-		log.Println("Error incrementing page views:", err)
-	}
-
-	// Get webhook counter
-	var webhookCounter Counter
-	err = countersCollection.FindOne(ctx, bson.M{"_id": "webhook"}).Decode(&webhookCounter)
-	if err != nil {
-		log.Println("Error getting webhook counter:", err)
-		webhookCounter.Count = 0
-	}
-
-	// Get page view counter
-	var pageViewCounter Counter
-	err = countersCollection.FindOne(ctx, bson.M{"_id": "pageviews"}).Decode(&pageViewCounter)
-	if err != nil {
-		log.Println("Error getting page view counter:", err)
-		pageViewCounter.Count = 0
-	}
-
-	// Get total clicks counter
-	var totalClicksCounter Counter
-	err = countersCollection.FindOne(ctx, bson.M{"_id": "totalClicks"}).Decode(&totalClicksCounter)
-	if err != nil {
-		log.Println("Error getting total clicks counter:", err)
-		totalClicksCounter.Count = 0
-	}
-
-	// Get quotes
-	quotesCollection := db.Collection("quotes")
-	cursor, err := quotesCollection.Find(ctx, bson.M{}, options.Find().SetSort(bson.D{{Key: "timestamp", Value: -1}}))
-	quotes := []Quote{}
-	if err == nil {
-		defer cursor.Close(ctx)
-		cursor.All(ctx, &quotes)
-	}
-
 	// Render template
 	data := PageData{
-		BasePageData:  BasePageData{CurrentPage: "home"},
-		Name:          "Wyat",
-		WebhookCount:  webhookCounter.Count,
-		PageViewCount: pageViewCounter.Count,
-		TotalClicks:   totalClicksCounter.Count,
-		Quotes:        quotes,
-		Work:          WorkList{ID: "work", Title: "Work", Items: workItems()},
-		Apps:          WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
-		Night:         isNight(time.Now()),
-		Matrix:        loggitMatrix.Matrix(),
+		BasePageData: BasePageData{CurrentPage: "home"},
+		Name:         "Wyat",
+		Numbers:      numbersNow(),
+		Work:         WorkList{ID: "work", Title: "Work", Items: workItems()},
+		Apps:         WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
+		Night:        isNight(time.Now()),
+		Matrix:       loggitMatrix.Matrix(),
+		MatrixLater:  !loggitMatrix.Answered(),
 	}
 
-	err = templates.ExecuteTemplate(w, "index.html", data)
+	err := templates.ExecuteTemplate(w, "index.html", data)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}

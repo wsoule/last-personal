@@ -106,7 +106,7 @@
         </section>
         </div>
 
-        <img class="trout" src="{{asset "art/trout-2400.webp"}}" srcset="{{asset "art/trout-1200.webp"}} 1200w, {{asset "art/trout-2400.webp"}} 2400w" sizes="100vw" width="2400" height="762" loading="lazy" alt="Watercolor of a brook trout leaping, mouth open, over dark water">
+        <img class="trout" src="{{asset "art/trout-2400.webp"}}" srcset="{{asset "art/trout-1200.webp"}} 1200w, {{asset "art/trout-1600.webp"}} 1600w, {{asset "art/trout-2400.webp"}} 2400w" sizes="100vw" width="2400" height="762" loading="lazy" alt="Watercolor of a brook trout leaping, mouth open, over dark water">
 
         <div class="wrap stack">
         <section id="writing" class="about">
@@ -123,18 +123,13 @@
             </div>
         </section>
 
-        {{with .Matrix}}{{template "matrix" .}}{{end}}
+        {{if .Matrix}}{{template "matrix" .Matrix}}{{else if .MatrixLater}}<div hx-get="/matrix" hx-trigger="load" hx-swap="outerHTML"></div>{{end}}
 
         <section id="counter" class="about">
             <h2>Counter</h2>
             <div>
                 <div id="counter-section">
-                    <p class="counter-display" id="counter-value">{{.WebhookCount}}</p>
-                    <div class="counter-buttons">
-                        <button hx-post="/decrement" hx-target="#counter-section" hx-swap="innerHTML">-</button>
-                        <button hx-post="/increment" hx-target="#counter-section" hx-swap="innerHTML">+</button>
-                    </div>
-                    <p class="soft">Total clicks: <span id="total-clicks">{{.TotalClicks}}</span></p>
+                    {{template "counter" .Numbers}}
                 </div>
             </div>
         </section>
@@ -155,13 +150,7 @@
                 </form>
 
                 <div id="quotes-list">
-                {{if .Quotes}}
-                    {{range .Quotes}}
-                        {{template "quote-item" .}}
-                    {{end}}
-                {{else}}
-                    <p id="no-quotes">No quotes yet.</p>
-                {{end}}
+                {{with .Numbers}}{{template "quotes" .Quotes}}{{end}}
                 </div>
             </div>
         </section>
@@ -170,7 +159,7 @@
 
         <section id="contact" class="barn{{if .Night}} night{{end}}">
             <picture>
-                <source srcset="/static/headshot-2x.webp" type="image/webp">
+                <source srcset="{{asset "headshot-2x.webp"}}" type="image/webp">
                 <img class="portrait" src="/static/headshot-2x.jpg" alt="{{.Name}}'s headshot" width="360" height="360" loading="lazy">
             </picture>
             <h2>Contact</h2>
@@ -180,17 +169,18 @@
                 <a href="https://linkedin.com/in/wyat-soule" target="_blank" rel="noopener">LinkedIn</a>
                 <a href="{{asset "wyat_resume.pdf"}}" target="_blank" rel="noopener">Resume</a>
             </p>
-            <p>Page views: {{.PageViewCount}}</p>
+            <p>Page views: <span id="page-views">{{with .Numbers}}{{.PageViews}}{{end}}</span></p>
             {{if .Night}}
             <img class="barn-photo" src="{{asset "art/barn-night-2400.webp"}}" srcset="{{asset "art/barn-night-1200.webp"}} 1200w, {{asset "art/barn-night-2400.webp"}} 2400w" sizes="(max-width: 45rem) 150vw, 100vw" width="2400" height="1906" loading="lazy" alt="A log barn in the sagebrush under the Teton mountains and a sky full of stars">
             {{else}}
-            <img class="barn-photo" src="{{asset "art/barn-2400.webp"}}" srcset="{{asset "art/barn-1200.webp"}} 1200w, {{asset "art/barn-2400.webp"}} 2400w" sizes="(max-width: 45rem) 150vw, 100vw" width="2400" height="1906" loading="lazy" alt="A log barn in the sagebrush under the Teton mountains at sunrise">
+            <img class="barn-photo" src="{{asset "art/barn-2400.webp"}}" srcset="{{asset "art/barn-1200.webp"}} 1200w, {{asset "art/barn-1600.webp"}} 1600w, {{asset "art/barn-2400.webp"}} 2400w" sizes="(max-width: 45rem) 120vw, 100vw" width="2400" height="1906" loading="lazy" alt="A log barn in the sagebrush under the Teton mountains at sunrise">
             {{end}}
             <button class="barn-light" type="button" aria-pressed="false" aria-label="Barn light" data-lit="{{asset "art/barn-lit.webp"}}"></button>
         </section>
     </main>
 
     {{template "footer" .}}
+    {{if not .Numbers}}<div hx-get="/numbers" hx-trigger="load" hx-swap="none"></div>{{end}}
 
     <script>
     // Moving between pages keeps this window, so set up only once.
@@ -207,6 +197,7 @@
             });
         };
         document.body.addEventListener('htmx:afterSwap', window.convertTimestamps);
+        document.body.addEventListener('htmx:oobAfterSwap', window.convertTimestamps);
 
         // Keep the counter in step with everyone else who has the page open.
         const connect = () => {

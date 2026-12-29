@@ -34,10 +34,10 @@ func TestWorkItemsCoverRequestedProjects(t *testing.T) {
 func TestWorkListsRenderImageOrNameAndLink(t *testing.T) {
 	for _, name := range []string{"work-rows", "work-strip"} {
 		page := renderWorkList(t, name, []WorkItem{
-			{Name: "Shot", Slug: "shot", URL: "https://a.example/", Image: "previews/shot.jpg"},
+			{Name: "Shot", Slug: "shot", URL: "https://a.example/", Image: "previews/shot.webp"},
 			{Name: "NoShot", Slug: "noshot"},
 		})
-		if !strings.Contains(page, `src="/static/previews/shot.jpg`) {
+		if !strings.Contains(page, `src="/static/previews/shot.webp`) {
 			t.Errorf("%s: project with an image does not render it", name)
 		}
 		if !strings.Contains(page, `<span class="preview-name" aria-hidden="true">NoShot</span>`) {
@@ -54,8 +54,8 @@ func TestWorkListsRenderImageOrNameAndLink(t *testing.T) {
 
 func TestWorkImageOnlySetWhenFileExists(t *testing.T) {
 	for _, w := range workItems() {
-		if w.Image != "" && w.Image != "previews/"+w.Slug+".jpg" {
-			t.Errorf("%s: Image = %q, want previews/%s.jpg", w.Name, w.Image, w.Slug)
+		if w.Image != "" && w.Image != "previews/"+w.Slug+".webp" {
+			t.Errorf("%s: Image = %q, want previews/%s.webp", w.Name, w.Image, w.Slug)
 		}
 	}
 }

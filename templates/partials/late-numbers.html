@@ -1,0 +1,6 @@
+{{/* late-numbers fills in a home page that didn't wait for the database. */}}
+{{define "late-numbers"}}
+<div id="counter-section" hx-swap-oob="innerHTML">{{template "counter" .}}</div>
+<div id="quotes-list" hx-swap-oob="innerHTML">{{template "quotes" .Quotes}}</div>
+<span id="page-views" hx-swap-oob="innerHTML">{{.PageViews}}</span>
+{{end}}

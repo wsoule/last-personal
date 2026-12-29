@@ -2,8 +2,10 @@ package main
 
 import (
 	"bytes"
+	"net/http"
 	"strings"
 	"testing"
+	"time"
 )
 
 const sampleMatrix = `{"corners":{"respect-not-love":"Hot take","instant-classic":"Cinema","not-for-me":"Pain","guilty-pleasure":"Guilty pleasure"},
@@ -79,5 +81,28 @@ func TestHomeShowsTheMatrixOnlyWhenThereIsOne(t *testing.T) {
 	}
 	if strings.Contains(page, "javascript:") || strings.Contains(page, "ZgotmplZ") {
 		t.Error("the page carries an unsafe or refused value")
+	}
+}
+
+func TestTheMatrixCanFollowThePage(t *testing.T) {
+	parseSiteTemplates(t)
+	answer := make(chan struct{})
+	loggitMatrix = &loggitShelf{first: make(chan struct{}), now: time.Now, fetch: func() (*LoggitMatrix, error) {
+		<-answer
+		return parseMatrix([]byte(sampleMatrix))
+	}}
+	t.Cleanup(func() { loggitMatrix = nil })
+	f := startFakeMongo(t, "127.0.0.1:0")
+	useMongo(t, f.addr)
+
+	if page := viewHome(t, time.Second); !strings.Contains(page, `hx-get="/matrix"`) || strings.Contains(page, `id="matrix"`) {
+		t.Error("before Loggit answers, the page should ask for the matrix")
+	}
+	close(answer)
+	if late := get(http.HandlerFunc(matrixHandler), "/matrix"); late.StatusCode != http.StatusOK {
+		t.Errorf("late matrix: status %d", late.StatusCode)
+	}
+	if page := viewHome(t, time.Second); strings.Contains(page, `hx-get="/matrix"`) || !strings.Contains(page, `id="matrix"`) {
+		t.Error("after Loggit answers, the page should hold the matrix itself")
 	}
 }

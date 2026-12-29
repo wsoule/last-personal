@@ -37,9 +37,22 @@ func viewHome(t *testing.T, limit time.Duration) string {
 }
 
 const (
-	stubViews  = "Page views: 7<"
+	stubViews  = `Page views: <span id="page-views">7<`
 	stubCount  = `id="counter-value">7<`
 	stubClicks = `id="total-clicks">7<`
+)
+
+// lateNumbers fetches what a page without its numbers asks for next.
+func lateNumbers(t *testing.T) *httptest.ResponseRecorder {
+	t.Helper()
+	w := httptest.NewRecorder()
+	numbersHandler(w, httptest.NewRequest("GET", "/numbers", nil))
+	return w
+}
+
+const (
+	asksForNumbers = `hx-get="/numbers"`
+	pageLimit      = numbersPatience + 500*time.Millisecond
 )
 
 func TestHomeHealthyShowsEverything(t *testing.T) {
@@ -53,23 +66,32 @@ func TestHomeHealthyShowsEverything(t *testing.T) {
 			t.Errorf("home page missing %q", want)
 		}
 	}
-	if got := f.ops.Load(); got != 5 {
-		t.Errorf("home page sent %d commands, want 5", got)
+	if strings.Contains(page, asksForNumbers) {
+		t.Error("a complete page still asks for its numbers")
+	}
+	if got := f.ops.Load(); got != 4 {
+		t.Errorf("home page sent %d commands, want 4", got)
 	}
 }
 
-func TestHomeSlowMongoShowsWhatArrivedInTime(t *testing.T) {
+func TestHomeGoesOutFirstAndTheNumbersFollow(t *testing.T) {
 	parseSiteTemplates(t)
 	f := startFakeMongo(t, "127.0.0.1:0")
 	useMongo(t, f.addr)
-	f.delay.Store(int64(homeDataTimeout * 2 / 5)) // two of the five answers fit
+	f.delay.Store(int64(2 * numbersPatience))
 
-	page := viewHome(t, homeDataTimeout+time.Second)
-	if !strings.Contains(page, stubCount) {
-		t.Error("home page dropped the counter that arrived in time")
+	page := viewHome(t, pageLimit)
+	if !strings.Contains(page, asksForNumbers) {
+		t.Error("the page doesn't ask for the numbers it went out without")
 	}
-	if strings.Contains(page, "stub quote") {
-		t.Error("home page has the quotes, so the deadline is not shared")
+	if strings.Contains(page, `id="counter-value">0<`) || strings.Contains(page, "No quotes yet") {
+		t.Error("the page claims zero instead of leaving a gap")
+	}
+	late := lateNumbers(t).Body.String()
+	for _, want := range []string{`id="page-views" hx-swap-oob="innerHTML">7<`, stubCount, stubClicks, "stub quote"} {
+		if !strings.Contains(late, want) {
+			t.Errorf("the late numbers miss %q", want)
+		}
 	}
 }
 
@@ -77,11 +99,11 @@ func TestHomeRendersWhenMongoRefusesThenRecovers(t *testing.T) {
 	parseSiteTemplates(t)
 	addr := refusedAddr(t)
 	useMongo(t, addr)
-	viewHome(t, homeDataTimeout+time.Second)
+	viewHome(t, pageLimit)
 
 	startFakeMongo(t, addr)
-	if page := viewHome(t, homeDataTimeout+time.Second); !strings.Contains(page, stubViews) {
-		t.Error("page views missing once MongoDB is back")
+	if late := lateNumbers(t).Body.String(); !strings.Contains(late, stubCount) {
+		t.Error("the counter is missing once MongoDB is back")
 	}
 }
 
@@ -92,11 +114,19 @@ func TestHomeRendersWhenMongoHangsThenRecovers(t *testing.T) {
 	viewHome(t, time.Second)
 
 	f.hang.Store(true)
-	viewHome(t, homeDataTimeout+time.Second)
+	viewHome(t, pageLimit)
 
 	f.hang.Store(false)
-	if page := viewHome(t, homeDataTimeout+time.Second); !strings.Contains(page, stubViews) {
-		t.Error("page views missing once MongoDB answers again")
+	if late := lateNumbers(t).Body.String(); !strings.Contains(late, stubCount) {
+		t.Error("the counter is missing once MongoDB answers again")
+	}
+}
+
+func TestLateNumbersAreAnErrorWhenMongoIsDown(t *testing.T) {
+	parseSiteTemplates(t)
+	useMongo(t, refusedAddr(t), options.Client().SetServerSelectionTimeout(100*time.Millisecond))
+	if w := lateNumbers(t); w.Code != http.StatusServiceUnavailable {
+		t.Errorf("status = %d, want 503 so the page keeps its gaps", w.Code)
 	}
 }
 

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log"
 	"net/http"
 	"sync"
@@ -93,13 +94,18 @@ func wsHandler(w http.ResponseWriter, r *http.Request) {
 	var webhookCounter Counter
 	var totalClicksCounter Counter
 
-	countersCollection.FindOne(ctx, bson.M{"_id": "webhook"}).Decode(&webhookCounter)
-	countersCollection.FindOne(ctx, bson.M{"_id": "totalClicks"}).Decode(&totalClicksCounter)
-
-	conn.WriteJSON(CounterUpdate{
-		Count:       webhookCounter.Count,
-		TotalClicks: totalClicksCounter.Count,
-	})
+	err = errors.Join(
+		countersCollection.FindOne(ctx, bson.M{"_id": "webhook"}).Decode(&webhookCounter),
+		countersCollection.FindOne(ctx, bson.M{"_id": "totalClicks"}).Decode(&totalClicksCounter),
+	)
+	if err != nil {
+		log.Println("Error reading the counters for a new client:", err)
+	} else {
+		conn.WriteJSON(CounterUpdate{
+			Count:       webhookCounter.Count,
+			TotalClicks: totalClicksCounter.Count,
+		})
+	}
 
 	// Keep connection alive and handle cleanup
 	defer func() {

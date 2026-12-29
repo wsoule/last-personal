@@ -20,11 +20,9 @@ const (
 	// and the section stays off the page.
 	loggitUser = "turkey"
 
-	loggitTTL   = 15 * time.Minute // how long a good answer is kept
-	loggitRetry = time.Minute      // how soon to ask again after a bad one
-	// loggitStartWait is the longest a starting site holds the door for the
-	// first answer.
-	loggitStartWait = 2 * time.Second
+	loggitTTL      = 15 * time.Minute // how long a good answer is kept
+	loggitRetry    = time.Minute      // how soon to ask again after a bad one
+	loggitPatience = 12 * time.Second // the longest a late matrix is waited for
 )
 
 // loggitTitle is how Loggit's public API describes a title.
@@ -78,6 +76,19 @@ func (s *loggitShelf) Matrix() *LoggitMatrix {
 		go s.fill()
 	}
 	return s.matrix
+}
+
+// Answered reports whether the first answer is in.
+func (s *loggitShelf) Answered() bool {
+	if s == nil {
+		return true
+	}
+	select {
+	case <-s.first:
+		return true
+	default:
+		return false
+	}
 }
 
 // Wait returns when the first answer is in, or after limit.
