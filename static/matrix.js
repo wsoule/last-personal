@@ -47,7 +47,11 @@
         card.className = `point-card ${across > seen.width / 2 ? 'left' : 'right'}${down > seen.height / 2 ? ' low' : ''}${touch ? ' tap' : ''}`;
         card.style.left = `${x}%`;
         card.style.top = `${100 - y}%`;
+        card.style.marginTop = 0;
         area.append(card);
+        // A long title can make it taller than the room it has, so nudge it back in.
+        const sits = card.getBoundingClientRect();
+        card.style.marginTop = `${Math.max(0, seen.top + 4 - sits.top) || Math.min(0, seen.bottom - 4 - sits.bottom)}px`;
     };
 
     /* Zoom. A spot is a place on the matrix, 0 to 1 each way, so it stays under
