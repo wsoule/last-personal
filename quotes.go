@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"slices"
 	"time"
 )
 
@@ -12,6 +13,24 @@ type Quote struct {
 	Name      string    `bson:"name" json:"name"`
 	Quote     string    `bson:"quote" json:"quote"`
 	Timestamp time.Time `bson:"timestamp" json:"timestamp"`
+}
+
+// takenDown lists stretches of time whose quotes stay in the database but off
+// the page. Delete a line to bring its quotes back.
+var takenDown = []struct{ from, until time.Time }{
+	{time.Date(2026, 12, 29, 20, 46, 0, 0, time.UTC), time.Date(2026, 12, 29, 20, 48, 0, 0, time.UTC)}, // three quotes
+}
+
+// showing drops the quotes that were taken down.
+func showing(quotes []Quote) []Quote {
+	return slices.DeleteFunc(quotes, func(q Quote) bool {
+		for _, t := range takenDown {
+			if !q.Timestamp.Before(t.from) && q.Timestamp.Before(t.until) {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 // quoteHandler handles quote submission requests

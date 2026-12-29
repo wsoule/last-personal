@@ -53,7 +53,9 @@ func readNumbers(ctx context.Context, views int) (*HomeNumbers, error) {
 			if err != nil {
 				return err
 			}
-			return cursor.All(ctx, &n.Quotes)
+			err = cursor.All(ctx, &n.Quotes)
+			n.Quotes = showing(n.Quotes)
+			return err
 		},
 	}
 	errs := make([]error, len(reads))
