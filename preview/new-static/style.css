@@ -180,7 +180,7 @@ h2 + .products, p + .products { margin-top: clamp(1.75rem, 4vw, 3rem); }
 .strip-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .strip-buttons { display: flex; gap: .5rem; }
 .strip-buttons button { width: 44px; height: 44px; padding: 0; background: none; border: 2px solid var(--line); color: var(--ink); }
-.strip-buttons button:hover { border-color: var(--link); color: var(--link); }
+.strip-buttons button:hover { background: none; border-color: var(--link); color: var(--link); }
 .strip-buttons button:disabled { opacity: .35; border-color: var(--line); color: var(--ink); cursor: default; }
 .strip {
     --edge: max(clamp(1.25rem, 5vw, 4rem), (100vw - 72rem) / 2);
@@ -379,7 +379,7 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 .zoom[hidden] { display: none; }
 .zoom button { font-size: 1.25rem; }
 .zoom [data-zoom="all"] { width: auto; padding-inline: 1rem; font-size: 1rem; }
-.zoom .soft { margin-left: .5rem; font-size: .9375rem; }
+.zoom .soft { font-size: .9375rem; }
 .matrix table { display: table; }
 .matrix td:first-child { white-space: normal; }
 .matrix td + td, .matrix th + th { text-align: right; }
