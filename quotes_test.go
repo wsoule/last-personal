@@ -14,6 +14,9 @@ func TestTakenDownQuotesStayOffThePage(t *testing.T) {
 		return Quote{Quote: s, Timestamp: when}
 	}
 	got := showing([]Quote{
+		at("2026-12-29T21:31:00Z"),
+		at("2026-12-29T21:30:20Z"),
+		at("2026-12-29T21:29:59Z"),
 		at("2026-12-29T20:48:00Z"),
 		at("2026-12-29T20:47:17Z"),
 		at("2026-12-29T15:47:05-05:00"),
@@ -21,7 +24,7 @@ func TestTakenDownQuotesStayOffThePage(t *testing.T) {
 		at("2026-12-29T20:45:59Z"),
 		at("2026-11-10T13:34:00Z"),
 	})
-	want := []string{"2026-12-29T20:48:00Z", "2026-12-29T20:45:59Z", "2026-11-10T13:34:00Z"}
+	want := []string{"2026-12-29T21:31:00Z", "2026-12-29T21:29:59Z", "2026-12-29T20:48:00Z", "2026-12-29T20:45:59Z", "2026-11-10T13:34:00Z"}
 	if len(got) != len(want) {
 		t.Fatalf("showing %d quotes, want %d: %v", len(got), len(want), got)
 	}

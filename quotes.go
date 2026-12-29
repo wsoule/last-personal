@@ -19,6 +19,7 @@ type Quote struct {
 // the page. Delete a line to bring its quotes back.
 var takenDown = []struct{ from, until time.Time }{
 	{time.Date(2026, 12, 29, 20, 46, 0, 0, time.UTC), time.Date(2026, 12, 29, 20, 48, 0, 0, time.UTC)}, // three quotes
+	{time.Date(2026, 12, 29, 21, 30, 0, 0, time.UTC), time.Date(2026, 12, 29, 21, 31, 0, 0, time.UTC)}, // one quote
 }
 
 // showing drops the quotes that were taken down.
