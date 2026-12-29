@@ -21,8 +21,7 @@ var (
 	templates    *template.Template
 	hub          *Hub
 	substackFeed *substackCache
-	loggitLogs   *loggitShelf[[]LoggitLog]
-	loggitMatrix *loggitShelf[*LoggitMatrix]
+	loggitMatrix *loggitShelf
 )
 
 const (
@@ -58,9 +57,7 @@ type PageData struct {
 	Work          WorkList
 	Apps          WorkList
 	Night         bool // the sun is down in Michigan
-	Logs          []LoggitLog
 	Matrix        *LoggitMatrix
-	LogsURL       string
 }
 
 // Project represents a showcase project with optional live preview
@@ -90,10 +87,8 @@ type LifePageData struct {
 func main() {
 	// The host puts an idle site to sleep, so every quiet spell ends in a fresh
 	// start. Ask Loggit first, while everything else gets going.
-	loggitLogs = newLoggitShelf(loggitUser, loggitLogsPage, parseLogs)
-	loggitLogs.Value()
-	loggitMatrix = newLoggitShelf(loggitUser, "matrix", parseMatrix)
-	loggitMatrix.Value()
+	loggitMatrix = newLoggitShelf(loggitUser)
+	loggitMatrix.Matrix()
 
 	// Get MongoDB URI from environment
 	mongoURI := os.Getenv("MONGO_URI")
@@ -194,10 +189,8 @@ func main() {
 		port = "8080"
 	}
 
-	// Give Loggit a moment, so the visitor who woke the site sees its sections too.
-	deadline := time.Now().Add(loggitStartWait)
-	loggitLogs.Wait(time.Until(deadline))
-	loggitMatrix.Wait(time.Until(deadline))
+	// Give Loggit a moment, so the visitor who woke the site sees the matrix too.
+	loggitMatrix.Wait(loggitStartWait)
 
 	stop, done := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer done()
@@ -293,9 +286,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		Work:          WorkList{ID: "work", Title: "Work", Items: workItems()},
 		Apps:          WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
 		Night:         isNight(time.Now()),
-		Logs:          loggitLogs.Value(),
-		Matrix:        loggitMatrix.Value(),
-		LogsURL:       loggitSite + "/users/" + loggitUser,
+		Matrix:        loggitMatrix.Matrix(),
 	}
 
 	err = templates.ExecuteTemplate(w, "index.html", data)
