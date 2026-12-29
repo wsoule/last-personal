@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"log"
+	"net/http"
 	"sort"
 )
 
@@ -113,3 +115,15 @@ func parseMatrix(data []byte) (*LoggitMatrix, error) {
 }
 
 func matrixScore(score float64) int { return int(min(max(score, 0), 100) + .5) }
+
+// matrixHandler answers a home page that went out before Loggit did. With no
+// matrix to show, the answer is empty and so is its place on the page.
+func matrixHandler(w http.ResponseWriter, r *http.Request) {
+	loggitMatrix.Wait(loggitPatience)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if m := loggitMatrix.Matrix(); m != nil {
+		if err := templates.ExecuteTemplate(w, "matrix", m); err != nil {
+			log.Println("Error rendering the matrix:", err)
+		}
+	}
+}

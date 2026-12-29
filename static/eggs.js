@@ -197,6 +197,7 @@
         const el = document.getElementById('counter-value');
         if (!el || el.textContent === '101010') return;
         const n = el.textContent.trim();
+        if (!n) return; // still on its way
         if (n !== counted) {
             const first = counted === null, box = el.getBoundingClientRect();
             counted = n;

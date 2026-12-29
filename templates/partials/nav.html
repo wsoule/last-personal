@@ -2,7 +2,7 @@
 <a class="skip" href="#main">Skip to the page</a>
 <div class="bar" hx-boost="true">
     <a class="brand" href="/">
-        <img src="/static/headshot.webp" alt="" width="40" height="40">
+        <img src="{{asset "headshot.webp"}}" alt="" width="40" height="40">
         Wyat
     </a>
     <nav aria-label="Main">
@@ -14,7 +14,9 @@
 </div>
 {{end}}
 
-{{/* cover is the painting behind the top of every page. */}}
+{{/* cover is the painting behind the top of every page. On a phone it is wider
+     than the screen, and sizes says less than that on purpose: 1600 pixels look
+     the same there and weigh half as much. */}}
 {{define "cover"}}
-<img class="cover" src="{{asset "art/mules-2400.webp"}}" srcset="{{asset "art/mules-1200.webp"}} 1200w, {{asset "art/mules-2400.webp"}} 2400w" sizes="(max-width: 45rem) 195vw, 100vw" width="2400" height="1626" alt="" fetchpriority="high">
+<img class="cover" src="{{asset "art/mules-2400.webp"}}" srcset="{{asset "art/mules-1200.webp"}} 1200w, {{asset "art/mules-1600.webp"}} 1600w, {{asset "art/mules-2400.webp"}} 2400w" sizes="(max-width: 45rem) 120vw, 100vw" width="2400" height="1626" alt="" fetchpriority="high">
 {{end}}

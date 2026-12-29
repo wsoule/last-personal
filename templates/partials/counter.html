@@ -1,8 +1,9 @@
+{{/* counter takes nil while the numbers are on their way. */}}
 {{define "counter"}}
-<p class="counter-display" id="counter-value">{{.Count}}</p>
+<p class="counter-display" id="counter-value">{{if .}}{{.Count}}{{else}}&nbsp;{{end}}</p>
 <div class="counter-buttons">
     <button hx-post="/decrement" hx-target="#counter-section" hx-swap="innerHTML">-</button>
     <button hx-post="/increment" hx-target="#counter-section" hx-swap="innerHTML">+</button>
 </div>
-<p class="soft">Total clicks: <span id="total-clicks">{{.TotalClicks}}</span></p>
+<p class="soft">Total clicks: <span id="total-clicks">{{if .}}{{.TotalClicks}}{{end}}</span></p>
 {{end}}

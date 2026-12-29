@@ -1,7 +1,8 @@
-// Captures the home page previews into static/previews/<slug>.jpg.
+// Captures the home page previews into static/previews/<slug>.webp.
 // Usage: node scripts/screenshot-previews.js [slug ...]
-// Needs Playwright (npm i -D playwright).
+// Needs Playwright (npm i -D playwright) and cwebp.
 const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -30,7 +31,9 @@ const SITES = {
     try {
       await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
       await page.waitForTimeout(1000);
-      await page.screenshot({ path: path.join(outDir, `${slug}.jpg`), type: 'jpeg', quality: 80 });
+      const shot = path.join(require('os').tmpdir(), `${slug}.png`);
+      await page.screenshot({ path: shot });
+      execFileSync('cwebp', ['-quiet', '-q', '80', shot, '-o', path.join(outDir, `${slug}.webp`)]);
       console.log(`ok   ${slug}`);
     } catch (e) {
       console.log(`fail ${slug}: ${e.message.split('\n')[0]}`);
