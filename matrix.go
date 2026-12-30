@@ -15,7 +15,6 @@ type LoggitMatrix struct {
 	Kinds  []MatrixKind  // the kinds of title in it, for the filter
 
 	// What Loggit calls each corner.
-	TopLeft, TopRight, BottomLeft, BottomRight string
 }
 
 // MatrixPoint is one title and its two scores, 0 to 100.
@@ -78,12 +77,7 @@ func parseMatrix(data []byte) (*LoggitMatrix, error) {
 		return nil, fmt.Errorf("parsing loggit matrix: %w", err)
 	}
 
-	m := &LoggitMatrix{
-		TopLeft:     answer.Corners["respect-not-love"],
-		TopRight:    answer.Corners["instant-classic"],
-		BottomLeft:  answer.Corners["not-for-me"],
-		BottomRight: answer.Corners["guilty-pleasure"],
-	}
+	m := &LoggitMatrix{}
 	counts := map[string]int{}
 	for i := len(answer.Points) - 1; i >= 0; i-- { // Loggit sends the latest first
 		p := answer.Points[i]

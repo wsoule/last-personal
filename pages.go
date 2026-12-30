@@ -34,9 +34,8 @@ type EntryGroup struct {
 }
 
 const (
-	groupWork    = "Work"
-	groupApps    = "Personal apps"
-	groupRetired = "Retired"
+	groupWork = "Work"
+	groupApps = "Personal apps"
 )
 
 // lines holds the words beside each name.
@@ -56,23 +55,21 @@ var lines = map[string]string{
 	"devsweep":       "Cleans up after my coding agents",
 	"jev-downloads":  "Asks an AI where each download should go",
 	"query":          "A desktop SQL client",
-	"ngmi":           "Leaderboards for GitHub review time",
-	"audioparrot":    "Brass Raven's audiobook platform",
 }
 
-// writeUps are the longer words that used to sit on the home page.
+// writeUps replace the text on a project's page where there's more to say.
 var writeUps = map[string][]template.HTML{
 	"dispatch": {
-		`Dispatch is mission control for teams running coding agents. Everyone shares the same tasks, and each agent gets its own copy of the code. Agents are limited to the paths their task declares, with budget caps and verify gates.`,
+		`Everyone shares the same tasks, and each agent gets its own copy of the code.`,
 		`We are currently in the age of "We can build anything", so I built a tool to make building easier.`,
 	},
 	"loggit": {
-		`Loggit is one feed for everything you watch, read and play: films, TV, books, video games and board games, all on a matrix rating scale. Recommendations are scored against your taste, and you can share boards with friends. <a href="/#matrix">Here's my matrix</a>.`,
 		`I built Loggit because all apps right now have no good way to show the quality of the media, and your personal rating. Also, no platform can help you visualize your taste across media. Loggit does both.`,
+		`<a href="/#matrix">Here's my matrix</a>.`,
 	},
 	"rankodex": {
-		`Rankodex ranks and compares thousands of statistics about countries, US states, cities and counties. Pick any two places and get a head-to-head answer, like <a href="https://rankodex.com/vs/state/california-vs-texas" target="_blank" rel="noopener">California vs Texas</a> or <a href="https://rankodex.com/vs/country/china-vs-united-states" target="_blank" rel="noopener">China vs the USA</a>, or overlay two metrics to see how they correlate.`,
 		`Population data sites are full of numbers but bad at comparing them. Rankodex is built around the comparison.`,
+		`Try <a href="https://rankodex.com/vs/state/california-vs-texas" target="_blank" rel="noopener">California vs Texas</a> or <a href="https://rankodex.com/vs/country/china-vs-united-states" target="_blank" rel="noopener">China vs the USA</a>.`,
 	},
 }
 
@@ -83,7 +80,7 @@ func allEntries() []*Entry {
 	bySlug := map[string]*Entry{}
 	add := func(group string, items []WorkItem) {
 		for _, w := range items {
-			e := &Entry{Name: w.Name, Slug: w.Slug, Group: group, Live: w.URL, Image: w.Image, Text: []template.HTML{template.HTML(template.HTMLEscapeString(w.Tagline))}}
+			e := &Entry{Name: w.Name, Slug: w.Slug, Group: group, Live: w.URL, Image: w.Image, Text: words(w.Tagline)}
 			if strings.HasPrefix(w.URL, "https://github.com/") {
 				e.Live, e.Source = "", w.URL
 			}
@@ -95,11 +92,7 @@ func allEntries() []*Entry {
 	for _, p := range showcaseProjects() {
 		e := bySlug[p.Slug]
 		if e == nil {
-			group := groupApps
-			if p.LiveURL == "" && p.GitHubURL == "" {
-				group = groupRetired
-			}
-			e = &Entry{Name: p.Name, Slug: p.Slug, Group: group, Live: p.LiveURL, Text: []template.HTML{template.HTML(template.HTMLEscapeString(p.Description))}}
+			e = &Entry{Name: p.Name, Slug: p.Slug, Group: groupApps, Live: p.LiveURL, Text: words(p.Description)}
 			all = append(all, e)
 		}
 		e.Tech, e.AppStore, e.Source = p.Tech, p.AppStoreURL, p.GitHubURL
@@ -108,8 +101,8 @@ func allEntries() []*Entry {
 		if line, ok := lines[e.Slug]; ok {
 			e.Line = line
 		}
-		if words, ok := writeUps[e.Slug]; ok {
-			e.Text = words
+		if more, ok := writeUps[e.Slug]; ok {
+			e.Text = more
 		}
 		if i > 0 {
 			e.Prev, all[i-1].Next = all[i-1], e
@@ -118,11 +111,19 @@ func allEntries() []*Entry {
 	return all
 }
 
+// words is plain text as a page's one paragraph, or none.
+func words(text string) []template.HTML {
+	if text == "" {
+		return nil
+	}
+	return []template.HTML{template.HTML(template.HTMLEscapeString(text))}
+}
+
 // grouped splits entries under their titles, keeping only those made with tag
 // when one is given.
 func grouped(all []*Entry, tag string) []EntryGroup {
 	var groups []EntryGroup
-	for _, title := range []string{groupWork, groupApps, groupRetired} {
+	for _, title := range []string{groupWork, groupApps} {
 		g := EntryGroup{Title: title}
 		for _, e := range all {
 			if e.Group == title && (tag == "" || slices.ContainsFunc(e.Tech, func(t string) bool { return tagSlug(t) == tag })) {

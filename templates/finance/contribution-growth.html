@@ -12,21 +12,19 @@
 
     {{template "band" .}}
     <header class="wrap title">
-        <h1>Contribution Growth Calculator</h1>
-        <p>Project recurring contributions over time and optionally highlight a target amount.</p>
+        <h1>Contribution Growth</h1>
     </header>
 
     <main id="main" class="wrap beside">
         <div>
             <section id="calculator">
-                <h2>Input</h2>
                 <form hx-post="/api/contribution-growth" hx-target="#result" hx-indicator="#loading">
                     <div class="form-row">
                         <label>Contribution Amount ($)</label>
                         <input type="number" name="contributionAmount" placeholder="500" min="0.01" step="0.01" required>
                     </div>
                     <div class="form-row">
-                        <label>Target Amount ($) Optional</label>
+                        <label>Target ($), if any</label>
                         <input type="number" name="targetAmount" placeholder="100000" min="0" step="0.01">
                     </div>
                     <div class="form-row">
@@ -56,7 +54,6 @@
         </div>
 
         <nav class="aside" aria-label="Other calculators">
-            <h2>Other calculators</h2>
             <ul>
                 <li><a href="/finance/savings-goal">Savings Goal</a></li>
                 <li><a href="/finance/investment">Investment</a></li>

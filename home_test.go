@@ -37,7 +37,7 @@ func viewHome(t *testing.T, limit time.Duration) string {
 }
 
 const (
-	stubViews  = `Page views: <span id="page-views">7<`
+	stubViews  = `id="page-views">7<`
 	stubCount  = `id="counter-value">7<`
 	stubClicks = `id="total-clicks">7<`
 )

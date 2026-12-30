@@ -13,9 +13,8 @@
 
     <main id="main" class="wrap rows">
         <header class="row">
-            <h1>{{if .Tag}}Made with {{.Tag}}{{else}}Projects{{end}}</h1>
-            {{if .Tag}}<p class="more" hx-boost="true"><a href="/projects">&larr; All projects</a></p>
-            {{else}}<p>Things I've built. Some are live, some are in progress, and a couple are retired.</p>{{end}}
+            <h1>{{if .Tag}}{{.Tag}}{{else}}Projects{{end}}</h1>
+            {{if .Tag}}<p class="more" hx-boost="true"><a href="/projects">&larr; Projects</a></p>{{end}}
         </header>
 
         {{range .Groups}}

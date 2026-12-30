@@ -52,8 +52,15 @@ func TestEveryProjectHasALineAndAPageThatLeadsOn(t *testing.T) {
 }
 
 func TestTagsOnlyShowWhatExists(t *testing.T) {
+	for _, e := range allEntries() {
+		for _, tag := range e.Tech {
+			if len(projectsPage(tagSlug(tag)).Groups) == 0 {
+				t.Errorf("%s's tag %q leads nowhere", e.Slug, tag)
+			}
+		}
+	}
 	page := renderProjectsPage(t, "rust")
-	if !strings.Contains(page, "Made with Rust") || !strings.Contains(page, "/projects/dispatch") || strings.Contains(page, "/projects/loggit") {
+	if !strings.Contains(page, "<h1>Rust</h1>") || !strings.Contains(page, "/projects/dispatch") || strings.Contains(page, "/projects/loggit") {
 		t.Error("the Rust page should list Dispatch and not Loggit")
 	}
 	for _, path := range []string{"/projects/nope", "/projects/../main.go"} {
@@ -138,8 +145,8 @@ func TestProjectPageLinksToTheAppStoreOnlyWhenThereIsOne(t *testing.T) {
 	if page := getProject(t, "loggit").Body.String(); !strings.Contains(page, `href="https://apps.apple.com/us/app/loggit-movies-books-games/id6766703437"`) {
 		t.Error("Loggit's page is missing the App Store link")
 	}
-	if page := getProject(t, "ngmi").Body.String(); strings.Contains(page, "App Store") {
-		t.Error("ngmi's page shows an App Store link")
+	if page := getProject(t, "life").Body.String(); strings.Contains(page, "App Store") {
+		t.Error("Life's page shows an App Store link")
 	}
 }
 
