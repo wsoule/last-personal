@@ -14,32 +14,20 @@
     <main id="main" class="wrap rows">
         <header class="row">
             <h1>Blog</h1>
-            <p><a href="{{.SubstackURL}}" target="_blank" rel="noopener">Get it by email</a></p>
+            <p><a href="{{.SubscribeURL}}" target="_blank" rel="noopener">Get it by email</a></p>
         </header>
 
-        {{if .Posts}}
         <section id="posts" class="row">
-            <h2>Posts</h2>
+            {{if .Posts}}
             <ul class="lines dated" hx-boost="true">
                 {{range .Posts}}
-                <li><a href="/blog/{{.Slug}}"><span>{{.PublishedOn}}</span> <b>{{.Title}}</b></a></li>
+                <li><a href="/blog/{{.Slug}}"><span>{{.PublishedOn}}</span> <b>{{.Title}}</b>{{with .Summary}} <span>{{.}}</span>{{end}}</a></li>
                 {{end}}
             </ul>
+            {{else}}
+            <p>Nothing yet.</p>
+            {{end}}
         </section>
-        {{else if not .SubstackPosts}}
-        <p class="row">Nothing yet.</p>
-        {{end}}
-
-        {{if .SubstackPosts}}
-        <section id="substack" class="row">
-            <h2>Substack</h2>
-            <ul class="lines dated">
-                {{range .SubstackPosts}}
-                <li><a href="{{.Link}}" target="_blank" rel="noopener"><span>{{.PublishedOn}}</span> <b>{{.Title}}</b>{{with .Excerpt}} <span>{{.}}</span>{{end}}</a></li>
-                {{end}}
-            </ul>
-        </section>
-        {{end}}
     </main>
 
     {{template "footer" .}}

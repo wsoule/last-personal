@@ -79,7 +79,8 @@ func TestParsePostWithoutTitleOrDate(t *testing.T) {
 
 func TestBlogHandlerOnlyServesPosts(t *testing.T) {
 	parseSiteTemplates(t)
-	for _, path := range []string{"/blog/", "/blog/README", "/blog/no-such-post", "/blog/../README"} {
+	stubSubstack(nil, nil)
+	for _, path := range []string{"/blog/README", "/blog/no-such-post", "/blog/../README"} {
 		rec := httptest.NewRecorder()
 		blogHandler(rec, httptest.NewRequest(http.MethodGet, path, nil))
 		if rec.Code != http.StatusNotFound {

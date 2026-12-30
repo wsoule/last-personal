@@ -279,52 +279,105 @@ func stubSubstack(posts []SubstackPost, err error) {
 	}
 }
 
-func TestBlogsHandlerRendersSubstackPosts(t *testing.T) {
-	parseSiteTemplates(t)
-	stubSubstack([]SubstackPost{{
-		Title:       "Shipping beats planning",
-		Link:        "https://wyatdoesathing.substack.com/p/shipping",
-		Published:   time.Date(2026, time.August, 12, 0, 0, 0, 0, time.UTC),
-		Description: "A short note on specs.",
-	}}, nil)
-
+func getPage(t *testing.T, h http.HandlerFunc, path string) *httptest.ResponseRecorder {
+	t.Helper()
 	rec := httptest.NewRecorder()
-	blogsHandler(rec, httptest.NewRequest(http.MethodGet, "/blogs", nil))
+	h(rec, httptest.NewRequest(http.MethodGet, path, nil))
+	return rec
+}
 
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
+// twoPosts is a feed answer: a post that uses h1 inside, and an older one.
+func twoPosts(t *testing.T) []SubstackPost {
+	t.Helper()
+	posts, err := parseSubstackFeed([]byte(`<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+	<item><title><![CDATA[Newer post]]></title><link>https://wyatdoesathing.substack.com/p/newer-post</link>
+	<description><![CDATA[What the newer one is about.]]></description><pubDate>Sun, 23 Aug 2026 19:23:01 GMT</pubDate>
+	<content:encoded><![CDATA[<h1>Intro</h1><p>It&#8217;s <em>fine</em>.</p><h2><strong>Claude</strong></h2><p>Two</p><p></p>
+	<div class="captioned-image-container"><figure><a href="https://substackcdn.com/image/fetch/x.png"><div><picture><source srcset="x"><img src="https://substackcdn.com/image/fetch/x.png" width="10" height="5" onerror="alert(1)" alt=""></picture><div class="image-link-expand"><button><svg><path d="M0 0"></path></svg></button></div></div></a></figure></div>
+	<div class="subscription-widget-wrap-editor"><p class="cta-caption">okay bye.</p><form><input type="email"></form></div>
+	<p class="button-wrapper"><a class="button" href="https://x.com"><span>Share</span></a></p><a href="javascript:alert(1)">bad</a><script>alert(1)</script>]]></content:encoded></item>
+	<item><title><![CDATA[Older post]]></title><link>https://wyatdoesathing.substack.com/p/older-post</link>
+	<description><![CDATA[Pt. ]]></description><pubDate>Sun, 12 Apr 2026 18:31:35 GMT</pubDate>
+	<content:encoded><![CDATA[<h2><strong>Pt. 1</strong></h2><p>Run ` + "`git push`" + ` by calling ` + "`Exists" + ` on it.</p><pre class="shiki"><code class="language-go">if a &lt; b {
+	return "` + "`x`" + `"
+}</code></pre><p>---</p>]]></content:encoded></item>
+	</channel></rss>`))
+	if err != nil {
+		t.Fatal(err)
 	}
-	body := rec.Body.String()
-	for _, want := range []string{
-		`id="substack"`,
-		"Shipping beats planning",
-		"https://wyatdoesathing.substack.com/p/shipping",
-		"A short note on specs.",
-		"Aug 12, 2026",
-	} {
-		if !strings.Contains(body, want) {
-			t.Errorf("body missing %q", want)
+	return posts
+}
+
+func TestBlogListsPostsThatOpenHere(t *testing.T) {
+	parseSiteTemplates(t)
+	stubSubstack(twoPosts(t), nil)
+	substackFeed.Posts()
+
+	page := getPage(t, blogsHandler, "/blogs").Body.String()
+	for _, want := range []string{`href="/blog/newer-post"`, `href="/blog/older-post"`, "Aug 23, 2026", "What the newer one is about.", subscribeURL} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the list is missing %q", want)
 		}
+	}
+	if strings.Contains(page, "Pt.") || strings.Contains(page, "/p/") {
+		t.Error("the list shows a stray excerpt or still sends people to Substack")
+	}
+}
+
+func TestSubstackPostReadsHereInFull(t *testing.T) {
+	parseSiteTemplates(t)
+	stubSubstack(twoPosts(t), nil)
+
+	page := getPage(t, blogHandler, "/blog/newer-post").Body.String()
+	for _, want := range []string{
+		`<link rel="canonical" href="https://wyatdoesathing.substack.com/p/newer-post">`,
+		`<h2 id="intro">Intro</h2><p>It’s <em>fine</em>.</p><h3 id="claude"><strong>Claude</strong></h3>`,
+		`<a href="#intro">Intro</a>`,
+		`<img src="https://substackcdn.com/image/fetch/x.png" width="10" height="5"`,
+		`<p><a href="` + subscribeURL + `">okay bye.</a></p>`,
+		`href="/blog/older-post"`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the post is missing %q", want)
+		}
+	}
+	for _, bad := range []string{"alert(1)", "onerror", "Share", "image-link", "<p></p>"} {
+		if strings.Contains(page, bad) {
+			t.Errorf("the post still holds %q", bad)
+		}
+	}
+
+	page = getPage(t, blogHandler, "/blog/older-post").Body.String()
+	for _, want := range []string{
+		"<code>git push</code> by calling `Exists on it.",
+		"<pre><code>if a &lt; b {\n\treturn &#34;`x`&#34;\n}</code></pre><hr/>",
+		`href="/blog/newer-post"`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the older post is missing %q", want)
+		}
+	}
+}
+
+func TestPostGoesToSubstackWhenItsFeedIsDown(t *testing.T) {
+	parseSiteTemplates(t)
+	substackFeed = newSubstackCache("", time.Hour)
+	substackFeed.fetch = func() ([]SubstackPost, error) { return nil, errors.New("substack is down") }
+
+	rec := getPage(t, blogHandler, "/blog/git-is-just-a-key-value-store")
+	if rec.Code != http.StatusFound || rec.Header().Get("Location") != firstPosts[1].Link {
+		t.Errorf("got %d to %q", rec.Code, rec.Header().Get("Location"))
+	}
+	if rec := getPage(t, blogHandler, "/blog/first-post"); rec.Code != http.StatusNotFound {
+		t.Errorf("a post that was taken down answers %d", rec.Code)
 	}
 }
 
 func TestBlogsHandlerRendersEmptyStateWhenSubstackIsDown(t *testing.T) {
 	parseSiteTemplates(t)
 	stubSubstack(nil, errors.New("substack is down"))
-
-	rec := httptest.NewRecorder()
-	blogsHandler(rec, httptest.NewRequest(http.MethodGet, "/blogs", nil))
-
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
-	}
-	body := rec.Body.String()
-	// blogs/ holds no posts and the feed is down, so the page says so.
-	if !strings.Contains(body, "Nothing yet.") {
+	if page := getPage(t, blogsHandler, "/blogs").Body.String(); !strings.Contains(page, "Nothing yet.") {
 		t.Error("body missing the empty state")
-	}
-	if strings.Contains(body, `id="substack"`) {
-		t.Error("body should omit the Substack section entirely when there are no posts")
 	}
 }
 

@@ -16,9 +16,9 @@
 
 {{/* posts lists writing by date. */}}
 {{define "posts"}}
-<ul class="lines dated">
+<ul class="lines dated" hx-boost="true">
     {{range .}}
-    <li><a href="{{.Link}}" target="_blank" rel="noopener"><span>{{.PublishedOn}}</span> <b>{{.Title}}</b></a></li>
+    <li><a href="/blog/{{.Slug}}"><span>{{.PublishedOn}}</span> <b>{{.Title}}</b></a></li>
     {{end}}
 </ul>
 {{end}}

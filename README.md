@@ -8,7 +8,7 @@ A personal website built with Go, MongoDB, and WebSockets, in the same look as [
 - **Real-time Webhook Counter**: WebSocket-powered counter with optimistic UI updates that syncs across all browsers instantly
 - **GitHub Repositories**: A short hand-picked list, kept in `goodRepos` in `main.go`
 - **Taste matrix**: Everything `loggitUser` (in `loggit.go`) has placed on Loggit by enjoyment and quality, with zoom (`matrix.go`, `static/matrix.js`). It refreshes in the background and hides itself when Loggit can't be reached
-- **Blog**: Markdown files in `blogs/`, plus the latest posts from Substack. [How to add a post](blogs/README.md)
+- **Blog**: Markdown files in `blogs/`, plus every Substack post, readable here. [How to add a post](blogs/README.md)
 - **Small surprises**: A few things to find by poking around, in `static/eggs.js`, `static/pond.js` and `eggs.go`
 - **Quick to wake**: The page never waits for MongoDB or Loggit. If either is still waking, the counters, quotes and matrix fill themselves in a moment later (`numbers.go`, `matrixHandler`). Text goes out gzipped and versioned files are cached for a year (`delivery.go`)
 - **Quotes System**: User-submitted quotes with local timezone display. [Jev](https://docs.typesafe.ai) checks each one before it shows (`jev.go`). Denied, unsure and unchecked quotes stay in the database, hidden: set a quote's `status` to `approved` to show it
