@@ -3,28 +3,43 @@
     <div class="result-section">
         <div class="result-highlight">
             <div class="result-row">
-                <span class="result-label">Difference</span>
-                <span class="result-value">${{printf "%.2f" .Difference}} {{if gt .Difference 0.0}}(investing wins){{else}}(loan payoff wins){{end}}</span>
+                <span class="result-label">{{if .Winner}}{{.Winner}} wins by{{else}}Even{{end}}</span>
+                <span class="result-value">${{printf "%.2f" .Difference}}</span>
             </div>
         </div>
-    </div>
-    <div class="result-section">
-        <div class="result-section-header">Summary</div>
         <div class="result-row">
             <span class="result-label">Monthly Payment</span>
             <span class="result-value">${{printf "%.2f" .MonthlyPayment}}</span>
         </div>
+    </div>
+    <div class="result-section">
+        <div class="result-section-header">Pay Extra, Then Invest</div>
         <div class="result-row">
-            <span class="result-label">Total Paid</span>
-            <span class="result-value">${{printf "%.2f" .TotalPaid}}</span>
+            <span class="result-label">Loan Paid Off</span>
+            <span class="result-value">{{.PayoffMonths}} months</span>
         </div>
         <div class="result-row">
             <span class="result-label">Total Interest</span>
-            <span class="result-value">${{printf "%.2f" .TotalInterest}}</span>
+            <span class="result-value">${{printf "%.2f" .PayExtraInterest}}</span>
         </div>
         <div class="result-row">
             <span class="result-label">Final Investment Value</span>
-            <span class="result-value">${{printf "%.2f" .FinalInvestValue}}</span>
+            <span class="result-value">${{printf "%.2f" .PayExtraValue}}</span>
+        </div>
+    </div>
+    <div class="result-section">
+        <div class="result-section-header">Invest the Extra</div>
+        <div class="result-row">
+            <span class="result-label">Loan Paid Off</span>
+            <span class="result-value">{{len .Schedule}} months</span>
+        </div>
+        <div class="result-row">
+            <span class="result-label">Total Interest</span>
+            <span class="result-value">${{printf "%.2f" .InvestInterest}}</span>
+        </div>
+        <div class="result-row">
+            <span class="result-label">Final Investment Value</span>
+            <span class="result-value">${{printf "%.2f" .InvestValue}}</span>
         </div>
     </div>
 
@@ -33,11 +48,14 @@
         <table>
             <thead>
                 <tr>
-                    <th>Month</th>
-                    <th>Payment</th>
-                    <th>Principal</th>
-                    <th>Interest</th>
-                    <th>Balance</th>
+                    <th rowspan="2">Month</th>
+                    <th colspan="2" scope="colgroup">Pay extra</th>
+                    <th colspan="2" scope="colgroup">Invest</th>
+                </tr>
+                <tr>
+                    <th>Owed</th>
+                    <th>Invested</th>
+                    <th>Owed</th>
                     <th>Invested</th>
                 </tr>
             </thead>
@@ -45,11 +63,10 @@
                 {{range .Schedule}}
                 <tr>
                     <td>{{.Month}}</td>
-                    <td>${{printf "%.2f" .Payment}}</td>
-                    <td>${{printf "%.2f" .Principal}}</td>
-                    <td>${{printf "%.2f" .Interest}}</td>
-                    <td>${{printf "%.2f" .RemainingBalance}}</td>
-                    <td>${{printf "%.2f" .InvestmentValue}}</td>
+                    <td>${{printf "%.2f" .PayExtra.Balance}}</td>
+                    <td>${{printf "%.2f" .PayExtra.Invested}}</td>
+                    <td>${{printf "%.2f" .Invest.Balance}}</td>
+                    <td>${{printf "%.2f" .Invest.Invested}}</td>
                 </tr>
                 {{end}}
             </tbody>

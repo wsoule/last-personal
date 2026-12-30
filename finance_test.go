@@ -82,8 +82,8 @@ func TestCalculatorsAnswerWithoutErrors(t *testing.T) {
 		sent, answer string
 	}{
 		{returnCalcHandler, "initialInvestment=1000&finalValue=2000&years=5", "Percent Return"},
-		{loanComparisonHandler, "loanAmount=20000&interestRate=6&termMonths=60&investmentReturnRate=7", "investing wins"},
-		{loanComparisonHandler, "loanAmount=20000&interestRate=9&termMonths=60&investmentReturnRate=0", "loan payoff wins"},
+		{loanComparisonHandler, "loanAmount=20000&interestRate=6&termMonths=60&extraPayment=100&investmentReturnRate=7", "Investing wins by"},
+		{loanComparisonHandler, "loanAmount=20000&interestRate=9&termMonths=60&extraPayment=100&investmentReturnRate=0", "Paying extra wins by"},
 		{savingsGoalHandler, "goalAmount=100000&currentAge=30&targetAge=50&currentSavings=1000&annualReturn=7", "Interest Earned"},
 		{contributionGrowthHandler, "contributionAmount=100&targetAmount=5000&startingAmount=0&annualReturn=7&frequency=monthly", "Target reached"},
 		{fireCalcHandler, "currentAge=30&annualIncome=100000&annualExpenses=40000&currentSavings=10000&annualReturn=7&withdrawalRate=4", "Portfolio at FIRE"},
@@ -99,5 +99,49 @@ func TestCalculatorsAnswerWithoutErrors(t *testing.T) {
 		if page := w.Body.String(); strings.Contains(page, "error") || !strings.Contains(page, c.answer) {
 			t.Errorf("%s: missing %q in %q", c.sent, c.answer, page)
 		}
+	}
+}
+
+// Both plans put the loan payment plus $100 a month toward a $20,000 loan over 60
+// months. The amounts were worked out separately from the code.
+func TestLoanComparisonSpendsTheSameCashBothWays(t *testing.T) {
+	for _, c := range []struct {
+		name             string
+		loan, invest     float64
+		winner           string
+		payExtra, invval float64
+	}{
+		{"investing earns more", 6, 9, "Investing", 7091.36, 7542.41},
+		{"the loan costs more", 9, 5, "Paying extra", 7380.03, 6800.61},
+		{"near break-even", 6, 6.05, "Investing", 6978.89, 6985.98},
+		{"same rate", 6, 6, "", 6977.00, 6977.00},
+	} {
+		got := calculateLoanComparison(LoanComparisonRequest{
+			LoanAmount: 20000, InterestRate: c.loan, TermMonths: 60,
+			InvestmentReturnRate: c.invest, ExtraPayment: 100,
+		})
+		if got.Winner != c.winner {
+			t.Errorf("%s: winner = %q, want %q", c.name, got.Winner, c.winner)
+		}
+		if math.Abs(got.PayExtraValue-c.payExtra) > 0.01 || math.Abs(got.InvestValue-c.invval) > 0.01 {
+			t.Errorf("%s: ended with %.2f and %.2f, want %.2f and %.2f",
+				c.name, got.PayExtraValue, got.InvestValue, c.payExtra, c.invval)
+		}
+	}
+}
+
+func TestLoanComparisonEdges(t *testing.T) {
+	// No interest either way: both plans are left with the same extra cash.
+	even := calculateLoanComparison(LoanComparisonRequest{LoanAmount: 1200, TermMonths: 12, ExtraPayment: 100})
+	if even.Winner != "" || even.PayoffMonths != 6 || !almostEqual(even.InvestValue, 1200) {
+		t.Errorf("free loan: %q after %d months with %.2f", even.Winner, even.PayoffMonths, even.InvestValue)
+	}
+	// Enough extra to clear the loan at once still counts the leftover cash.
+	big := calculateLoanComparison(LoanComparisonRequest{LoanAmount: 1000, InterestRate: 12, TermMonths: 12, ExtraPayment: 5000, InvestmentReturnRate: 5})
+	if big.PayoffMonths != 1 || big.Winner != "Paying extra" {
+		t.Errorf("big extra: %q after %d months", big.Winner, big.PayoffMonths)
+	}
+	if last := big.Schedule[len(big.Schedule)-1]; last.Invest.Balance != 0 || last.PayExtra.Balance != 0 {
+		t.Errorf("the loan is still owed at the end: %+v", last)
 	}
 }

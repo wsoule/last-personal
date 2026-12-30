@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Loan vs Investing - Wyat</title>
-    <meta name="description" content="Compare paying off a loan early vs investing the difference.">
+    <meta name="description" content="Pay extra on a loan or invest it? Same cash every month, compared fairly.">
     {{template "head" .}}
 </head>
 <body>
@@ -30,6 +30,10 @@
                     <div class="form-row">
                         <label>Term (Months)</label>
                         <input type="number" name="termMonths" placeholder="60" min="1" max="600" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Extra Each Month ($)</label>
+                        <input type="number" name="extraPayment" placeholder="100" min="1" step="0.01" required>
                     </div>
                     <div class="form-row">
                         <label>Investment Return (%)</label>
