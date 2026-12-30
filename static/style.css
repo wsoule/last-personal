@@ -442,7 +442,7 @@ footer p + p { margin-top: .35rem; }
     .write { display: none !important; }
     .row { row-gap: .5rem; }
     .row.matrix { row-gap: 1.25rem; }
-    .hero { --top: 28rem; height: calc(var(--top) + 96vw); }
+    .hero { --top: 28rem; height: calc(var(--top) + 96vw); background-size: 100% calc(var(--top) + 14vw); }
     .hero > .wrap { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1.75rem; }
     .cover { height: 112vw; object-position: 72% 0; }
     .slim .cover { height: 8rem; object-position: 68% 27%; }
