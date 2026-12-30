@@ -55,7 +55,7 @@
             for (const file of ['matrix', 'pond']) {
                 if (!document.querySelector({ matrix: '.plot', pond: '.pond' }[file])) continue;
                 const s = document.createElement('script');
-                s.src = `static/${file}.js`;
+                s.src = document.querySelector('script[src*="trout.js"]').src.replace('trout.js', file + '.js');
                 document.body.append(s);
             }
             document.body.dispatchEvent(new CustomEvent('htmx:afterSettle', { bubbles: true, detail: { boosted: true } }));
