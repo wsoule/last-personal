@@ -24,14 +24,6 @@ func (w WorkItem) Domain() string {
 	return strings.TrimSuffix(address, "/")
 }
 
-// WorkList is one home page section of projects. ID is the section's element
-// id and prefixes each project's id, so it must be unique on the page.
-type WorkList struct {
-	ID    string
-	Title string
-	Items []WorkItem
-}
-
 // previewDir holds one screenshot per project, named <slug>.webp.
 const previewDir = "previews"
 

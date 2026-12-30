@@ -265,7 +265,7 @@ func TestParseSubstackFeedKeepsShortDescriptionIntact(t *testing.T) {
 // parseSiteTemplates loads the real templates the way main() does.
 func parseSiteTemplates(t *testing.T) {
 	t.Helper()
-	funcMap := template.FuncMap{"currentYear": func() int { return 2026 }, "asset": assetURL}
+	funcMap := template.FuncMap{"currentYear": func() int { return 2026 }, "asset": assetURL, "tagSlug": tagSlug}
 	templates = template.Must(template.New("").Funcs(funcMap).ParseGlob("templates/*.html"))
 	template.Must(templates.ParseGlob("templates/partials/*.html"))
 	template.Must(templates.ParseGlob("templates/finance/*.html"))
@@ -325,5 +325,19 @@ func TestBlogsHandlerRendersEmptyStateWhenSubstackIsDown(t *testing.T) {
 	}
 	if strings.Contains(body, "From Substack") {
 		t.Error("body should omit the Substack section entirely when there are no posts")
+	}
+}
+
+func TestNowNeverWaitsAndAlwaysHasPosts(t *testing.T) {
+	c := newSubstackCache("", time.Minute)
+	slow, news := make(chan struct{}), []SubstackPost{{Title: "New"}}
+	c.fetch = func() ([]SubstackPost, error) { <-slow; return news, nil }
+	if got := c.Now(); len(got) != len(firstPosts) {
+		t.Fatalf("before Substack answers: %d posts, want %d", len(got), len(firstPosts))
+	}
+	close(slow)
+	c.Posts()
+	if got := c.Now(); len(got) != 1 || got[0].Title != "New" {
+		t.Errorf("after Substack answers: %v", got)
 	}
 }

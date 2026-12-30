@@ -3,70 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Projects – Wyat</title>
+    <title>{{with .Tag}}{{.}} – {{end}}Projects – Wyat</title>
     <meta name="description" content="Projects built by Wyat: Dispatch, Loggit, Rankodex and more.">
     {{template "head" .}}
 </head>
 <body>
     {{template "nav" .}}
+    {{template "band" .}}
 
-    <header class="hero short">
-        <h1>Projects</h1>
-        <p>Things I've built. Some are live, some are in progress, and a couple are retired.</p>
-        {{template "cover" .}}
-    </header>
+    <main id="main" class="wrap rows">
+        <header class="row">
+            <h1>{{if .Tag}}Made with {{.Tag}}{{else}}Projects{{end}}</h1>
+            {{if .Tag}}<p class="more" hx-boost="true"><a href="/projects">&larr; All projects</a></p>
+            {{else}}<p>Things I've built. Some are live, some are in progress, and a couple are retired.</p>{{end}}
+        </header>
 
-    <main id="main" class="wrap stack">
-        <ul class="products">
-            {{range .Projects}}
-            <li class="project-card" id="{{.Slug}}">
-                <h2 class="h3">{{.Name}}</h2>
-                <div>
-                    <p>{{.Description}}</p>
-                    <p class="soft">{{range $i, $t := .Tech}}{{if $i}}, {{end}}{{$t}}{{end}}</p>
-                    <div class="links">
-                        {{if .LiveURL}}<a href="{{.LiveURL}}" target="_blank" rel="noopener">Live site</a>{{end}}
-                        {{if .AppStoreURL}}<a href="{{.AppStoreURL}}" target="_blank" rel="noopener">App Store</a>{{end}}
-                        {{if .GitHubURL}}<a href="{{.GitHubURL}}" target="_blank" rel="noopener">Source</a>{{end}}
-                        {{if .IframeURL}}<button class="btn-link" onclick="togglePreview(this, '{{.IframeURL}}')">Preview</button>{{end}}
-                    </div>
-                    {{if .IframeURL}}
-                    <div class="iframe-container" style="display:none;"></div>
-                    {{end}}
-                </div>
-            </li>
-            {{end}}
-        </ul>
+        {{range .Groups}}
+        <section class="row peeks">
+            <h2>{{.Title}}</h2>
+            {{template "entries" .Entries}}
+        </section>
+        {{end}}
 
-        <section id="repositories">
+        {{if .Repos}}
+        <section id="repositories" class="row">
             <h2>Repositories</h2>
-            <ul class="entries">
+            <ul class="lines">
                 {{range .Repos}}
-                <li>
-                    <h3><a href="{{.URL}}" target="_blank" rel="noopener">{{.Name}}</a></h3>
-                    <p>{{.Description}}</p>
-                    <p class="soft">{{.Language}}</p>
-                </li>
+                <li><a href="{{.URL}}" target="_blank" rel="noopener"><b>{{.Name}}</b> <span>{{.Description}}</span></a></li>
                 {{end}}
             </ul>
         </section>
+        {{end}}
     </main>
 
     {{template "footer" .}}
-
-    <script>
-        function togglePreview(btn, url) {
-            const container = btn.closest('.project-card').querySelector('.iframe-container');
-            if (!container.querySelector('iframe')) {
-                const iframe = document.createElement('iframe');
-                iframe.src = url;
-                iframe.loading = 'lazy';
-                container.appendChild(iframe);
-            }
-            const isHidden = container.style.display === 'none';
-            container.style.display = isHidden ? 'block' : 'none';
-            btn.textContent = isHidden ? 'Close preview' : 'Preview';
-        }
-    </script>
 </body>
 </html>

@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -132,6 +133,7 @@ type substackCache struct {
 	mu      sync.RWMutex
 	posts   []SubstackPost
 	fetched time.Time
+	last    atomic.Pointer[[]SubstackPost] // the newest good posts, readable during a refresh
 
 	ttl   time.Duration
 	now   func() time.Time
@@ -165,16 +167,39 @@ func (c *substackCache) Posts() []SubstackPost {
 	}
 
 	c.posts = fetched
+	c.last.Store(&fetched)
 	return c.posts
+}
+
+// Now returns the newest posts already here without making the page wait, and
+// refreshes old ones behind it.
+func (c *substackCache) Now() []SubstackPost {
+	if c == nil {
+		return nil
+	}
+	go c.Posts()
+	if posts := c.last.Load(); posts != nil {
+		return *posts
+	}
+	return nil
+}
+
+// firstPosts show until Substack answers, so a visit that wakes the site still
+// has the writing at the top.
+var firstPosts = []SubstackPost{
+	{Title: "How We Actually Run AI Agents at Waggoner", Link: "https://wyatdoesathing.substack.com/p/how-we-actually-run-ai-agents-at", Published: time.Date(2026, 8, 23, 0, 0, 0, 0, time.UTC)},
+	{Title: "Git is just a Key-Value Store", Link: "https://wyatdoesathing.substack.com/p/git-is-just-a-key-value-store", Published: time.Date(2026, 4, 12, 0, 0, 0, 0, time.UTC)},
 }
 
 // newSubstackCache builds a cache backed by the live feed at feedURL.
 func newSubstackCache(feedURL string, ttl time.Duration) *substackCache {
-	return &substackCache{
+	c := &substackCache{
 		ttl:   ttl,
 		now:   time.Now,
 		fetch: func() ([]SubstackPost, error) { return fetchSubstackFeed(feedURL) },
 	}
+	c.last.Store(&firstPosts)
+	return c
 }
 
 // fetchSubstackFeed retrieves and parses the feed at feedURL.

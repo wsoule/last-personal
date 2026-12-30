@@ -1,22 +1,27 @@
 {{define "nav"}}
 <a class="skip" href="#main">Skip to the page</a>
 <div class="bar" hx-boost="true">
-    <a class="brand" href="/">
-        <img src="{{asset "headshot.webp"}}" alt="" width="40" height="40">
-        Wyat
-    </a>
-    <nav aria-label="Main">
-        <a href="/blogs" {{if eq .CurrentPage "blogs"}}aria-current="page"{{end}}>Blog</a>
-        <a href="/projects" {{if eq .CurrentPage "projects"}}aria-current="page"{{end}}>Projects</a>
-        <a href="/life" {{if eq .CurrentPage "life"}}aria-current="page"{{end}}>Life</a>
-        <a href="/finance" {{if eq .CurrentPage "finance"}}aria-current="page"{{end}}>Finance</a>
-    </nav>
+    <div class="wrap">
+        <a class="brand" href="/">
+            <img src="{{asset "headshot.webp"}}" alt="" width="30" height="30">
+            Wyat
+        </a>
+        <nav aria-label="Main">
+            <a href="/blogs" {{if eq .CurrentPage "blogs"}}aria-current="page"{{end}}>Blog</a>
+            <a href="/projects" {{if eq .CurrentPage "projects"}}aria-current="page"{{end}}>Projects</a>
+            <a href="/life" {{if eq .CurrentPage "life"}}aria-current="page"{{end}}>Life</a>
+            <a href="/finance" {{if eq .CurrentPage "finance"}}aria-current="page"{{end}}>Finance</a>
+        </nav>
+        <a class="write" href="mailto:website@wyat.me">website@wyat.me</a>
+    </div>
 </div>
 {{end}}
 
-{{/* cover is the painting behind the top of every page. On a phone it is wider
-     than the screen, and sizes says less than that on purpose: 1600 pixels look
-     the same there and weigh half as much. */}}
-{{define "cover"}}
-<img class="cover" src="{{asset "art/mules-2400.webp"}}" srcset="{{asset "art/mules-1200.webp"}} 1200w, {{asset "art/mules-1600.webp"}} 1600w, {{asset "art/mules-2400.webp"}} 2400w" sizes="(max-width: 45rem) 120vw, 100vw" width="2400" height="1626" alt="" fetchpriority="high">
+{{/* band is the slice of a painting across the top of an inside page. Each part
+     of the site has its own. */}}
+{{define "band"}}
+{{if eq .CurrentPage "blogs"}}<img class="band trout-band" src="{{asset "art/trout-1600.webp"}}" width="1600" height="508" alt="">
+{{else if eq .CurrentPage "life"}}<img class="band barn-band" src="{{asset "art/barn-1600.webp"}}" width="1600" height="1271" alt="">
+{{else if eq .CurrentPage "finance"}}<img class="band" src="{{asset "art/hills.webp"}}" width="1330" height="480" alt="">
+{{else}}<div class="hero slim"><img class="band cover" src="{{asset "art/mules-1600.webp"}}" width="2400" height="1626" alt=""></div>{{end}}
 {{end}}

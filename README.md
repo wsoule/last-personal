@@ -113,7 +113,7 @@ Rate limiting works correctly with proxies/load balancers by checking `X-Forward
 
 1. **Replace headshot**: Add your photo at `static/headshot.jpg`
 2. **Replace resume**: Add your PDF at `static/wyat_resume.pdf`
-3. **Update experience**: Edit the About section in `templates/index.html`
+3. **Update experience**: Edit the Jobs section in `templates/index.html`. Projects are in `work.go`, `main.go` and `pages.go`; each has its own page at `/projects/<slug>`
 4. **Change GitHub username**: Update `wsoule` in `main.go` line 140
 
 ## Dependencies
@@ -124,7 +124,7 @@ Rate limiting works correctly with proxies/load balancers by checking `X-Forward
 
 ## Fonts and pictures
 
-Young Serif (headings), Literata (text) and JetBrains Mono (code) are served from `static/fonts` under the SIL Open Font License, included there. Big Shoulders and Archivo are kept as the backup pair: the values to go back are beside the font settings at the top of `static/style.css`.
+Young Serif (titles), Libre Franklin (text) and JetBrains Mono (code) are served from `static/fonts` under the SIL Open Font License, included there. The earlier fonts are kept there as backups: Literata, Big Shoulders and Archivo. To go back, add an `@font-face` line and change `--text` at the top of `static/style.css`.
 
 The pictures in `static/art` are public domain or CC0:
 

@@ -10,30 +10,19 @@
 <body>
     {{template "nav" .}}
 
-    <header class="hero short">
-        <h1>{{.Title}}</h1>
-        {{if .PublishedOn}}<p>{{.PublishedOn}}</p>{{end}}
-        {{template "cover" .}}
-    </header>
-
-    <main id="main" class="wrap beside">
-        <article>
-            {{.Content}}
-        </article>
-
-        <nav class="aside" aria-label="This post">
+    <main id="main" class="wrap rows">
+        <div class="row story">
+            <p class="crumb" hx-boost="true"><a href="/blogs">Blog</a>{{with .PublishedOn}}<span>{{.}}</span>{{end}}</p>
+            <article>
+                <h1>{{.Title}}</h1>
+                {{.Content}}
+            </article>
             {{if .Headings}}
-            <div class="contents">
-                <h2>Contents</h2>
-                <ul>
-                    {{range .Headings}}
-                    <li{{if eq .Level 3}} class="sub"{{end}}><a href="#{{.ID}}">{{.Text}}</a></li>
-                    {{end}}
-                </ul>
-            </div>
+            <nav class="facts" aria-label="This post">
+                {{range .Headings}}{{if eq .Level 2}}<a href="#{{.ID}}">{{.Text}}</a>{{end}}{{end}}
+            </nav>
             {{end}}
-            <p hx-boost="true"><a href="/blogs">All posts</a></p>
-        </nav>
+        </div>
     </main>
 
     {{template "footer" .}}
