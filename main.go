@@ -26,6 +26,8 @@ var (
 const (
 	// substackURL is the publication home; the feed lives at /feed.
 	substackURL = "https://wyatdoesathing.substack.com"
+	// subscribeURL is where someone signs up for posts by email.
+	subscribeURL = substackURL + "/subscribe"
 	// substackFeedTTL bounds how often the live feed is refetched.
 	substackFeedTTL = 30 * time.Minute
 )
@@ -51,7 +53,7 @@ type PageData struct {
 	Night       bool // the sun is down in Michigan
 	Matrix      *LoggitMatrix
 	MatrixLater bool // Loggit hasn't answered yet, so the page asks again
-	Writing     []SubstackPost
+	Writing     []Post
 }
 
 // Project represents a showcase project with optional live preview
@@ -153,6 +155,7 @@ func main() {
 	http.HandleFunc("/ws", wsHandler)
 	http.HandleFunc("/trout", tallyHandler(troutCaught))
 	http.HandleFunc("/blogs", blogsHandler)
+	http.Handle("/blog", http.RedirectHandler("/blogs", http.StatusMovedPermanently))
 	http.HandleFunc("/blog/", blogHandler)
 	http.HandleFunc("/projects", projectsHandler)
 	http.HandleFunc("/projects/", projectHandler)
@@ -235,7 +238,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		Night:        isNight(time.Now()),
 		Matrix:       loggitMatrix.Matrix(),
 		MatrixLater:  !loggitMatrix.Answered(),
-		Writing:      substackFeed.Now(),
+		Writing:      writing(substackFeed.Now()),
 	}
 
 	err := templates.ExecuteTemplate(w, "index.html", data)

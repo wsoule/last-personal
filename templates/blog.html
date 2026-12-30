@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Title}} - Wyat</title>
     <meta name="description" content="{{or .Summary .Title}}">
-    {{template "head" .}}
+    {{with .Original}}<link rel="canonical" href="{{.}}">
+    {{end}}{{template "head" .}}
 </head>
 <body>
     {{template "nav" .}}
@@ -17,12 +18,18 @@
                 <h1>{{.Title}}</h1>
                 {{.Content}}
             </article>
-            {{if .Headings}}
             <nav class="facts" aria-label="This post">
                 {{range .Headings}}{{if eq .Level 2}}<a href="#{{.ID}}">{{.Text}}</a>{{end}}{{end}}
+                {{with .Original}}<a href="{{.}}" target="_blank" rel="noopener">On Substack</a>{{end}}
+                <a href="{{.SubscribeURL}}" target="_blank" rel="noopener">Get it by email</a>
             </nav>
-            {{end}}
         </div>
+        {{if or .Prev .Next}}
+        <nav class="row turn" aria-label="More posts" hx-boost="true">
+            {{with .Prev}}<a href="/blog/{{.Slug}}"><span>&larr; Newer</span> <b>{{.Title}}</b></a>{{end}}
+            {{with .Next}}<a class="next" href="/blog/{{.Slug}}"><span>Older &rarr;</span> <b>{{.Title}}</b></a>{{end}}
+        </nav>
+        {{end}}
     </main>
 
     {{template "footer" .}}

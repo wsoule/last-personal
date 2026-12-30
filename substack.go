@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"html"
+	"html/template"
 	"io"
 	"log"
 	"net/http"
@@ -21,6 +22,15 @@ type SubstackPost struct {
 	Link        string
 	Published   time.Time
 	Description string
+	Headings    []PostHeading
+	Content     template.HTML // empty until Substack has answered
+}
+
+// Slug is the last part of the post's address there, and its address here:
+// /blog/<slug>.
+func (p SubstackPost) Slug() string {
+	_, slug, _ := strings.Cut(p.Link, "/p/")
+	return strings.Trim(slug, "/")
 }
 
 // PublishedOn renders the publication date for display.
@@ -49,6 +59,7 @@ type rssFeed struct {
 			Link        string `xml:"link"`
 			Description string `xml:"description"`
 			PubDate     string `xml:"pubDate"`
+			Content     string `xml:"http://purl.org/rss/1.0/modules/content/ encoded"`
 		} `xml:"item"`
 	} `xml:"channel"`
 }
@@ -69,11 +80,14 @@ func parseSubstackFeed(data []byte) ([]SubstackPost, error) {
 
 	posts := make([]SubstackPost, 0, len(feed.Channel.Items))
 	for _, item := range feed.Channel.Items {
+		content, headings := postBody(item.Content)
 		posts = append(posts, SubstackPost{
 			Title:       strings.TrimSpace(item.Title),
 			Link:        strings.TrimSpace(item.Link),
 			Published:   parsePubDate(item.PubDate),
 			Description: stripHTML(item.Description),
+			Headings:    headings,
+			Content:     content,
 		})
 	}
 
@@ -182,6 +196,26 @@ func (c *substackCache) Now() []SubstackPost {
 		return *posts
 	}
 	return nil
+}
+
+// Find returns the post at /blog/<slug>. It waits for Substack only when the
+// post isn't here in full yet, as on the visit that wakes the site.
+func (c *substackCache) Find(slug string) (SubstackPost, bool) {
+	find := func(posts []SubstackPost) (found SubstackPost) {
+		for _, p := range posts {
+			if p.Slug() == slug {
+				return p
+			}
+		}
+		return
+	}
+	post := find(c.Now())
+	if post.Content == "" {
+		if fresh := find(c.Posts()); fresh.Link != "" {
+			post = fresh
+		}
+	}
+	return post, post.Link != ""
 }
 
 // firstPosts show until Substack answers, so a visit that wakes the site still

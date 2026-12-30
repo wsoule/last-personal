@@ -33,6 +33,7 @@ type Post struct {
 	Summary  string
 	Headings []PostHeading
 	Content  template.HTML
+	Original string // where it was first published, when that's Substack
 }
 
 // PostHeading is one entry in a post's contents list.
@@ -53,15 +54,16 @@ func (p Post) PublishedOn() string {
 // BlogsPageData represents the data passed to the blog list page
 type BlogsPageData struct {
 	BasePageData
-	Posts         []Post
-	SubstackPosts []SubstackPost
-	SubstackURL   string
+	Posts        []Post
+	SubscribeURL string
 }
 
 // BlogPageData represents the data passed to individual blog pages
 type BlogPageData struct {
 	BasePageData
 	Post
+	Prev, Next   *Post // newer and older
+	SubscribeURL string
 }
 
 var (
@@ -174,44 +176,92 @@ func plainText(n ast.Node, source []byte) string {
 	return strings.TrimSpace(b.String())
 }
 
-// blogsHandler lists the posts in blogDir, then the latest from Substack
-func blogsHandler(w http.ResponseWriter, r *http.Request) {
+// writing is every post, newest first: the files in blogDir and what's on
+// Substack. A file wins when both have the same address.
+func writing(fromSubstack []SubstackPost) []Post {
 	posts, err := loadPosts(blogDir)
 	if err != nil {
-		http.Error(w, "Error reading blogs", http.StatusInternalServerError)
-		return
+		log.Println("Error reading the blog folder:", err)
 	}
+	here := map[string]bool{}
+	for _, p := range posts {
+		here[p.Slug] = true
+	}
+	for _, s := range fromSubstack {
+		if slug := s.Slug(); slug != "" && !here[slug] {
+			posts = append(posts, s.post())
+		}
+	}
+	sort.SliceStable(posts, func(i, j int) bool { return posts[i].Date.After(posts[j].Date) })
+	return posts
+}
 
+func (p SubstackPost) post() Post {
+	return Post{
+		Title: p.Title, Slug: p.Slug(), Date: p.Published, Summary: p.Excerpt(),
+		Headings: p.Headings, Content: p.Content, Original: p.Link,
+	}
+}
+
+// blogsHandler lists every post
+func blogsHandler(w http.ResponseWriter, r *http.Request) {
 	data := BlogsPageData{
-		BasePageData:  BasePageData{CurrentPage: "blogs"},
-		Posts:         posts,
-		SubstackPosts: substackFeed.Posts(),
-		SubstackURL:   substackURL,
+		BasePageData: BasePageData{CurrentPage: "blogs"},
+		Posts:        writing(substackFeed.Now()),
+		SubscribeURL: subscribeURL,
 	}
 	if err := templates.ExecuteTemplate(w, "blogs.html", data); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
-// blogHandler displays one post. The slug is matched against the loaded posts
-// and never used as a file path.
+// blogHandler displays one post. The slug is matched against the posts and
+// never used as a file path.
 func blogHandler(w http.ResponseWriter, r *http.Request) {
-	posts, err := loadPosts(blogDir)
-	if err != nil {
-		http.Error(w, "Error reading blogs", http.StatusInternalServerError)
+	slug := strings.TrimPrefix(r.URL.Path, "/blog/")
+	if slug == "" {
+		http.Redirect(w, r, "/blogs", http.StatusMovedPermanently)
 		return
 	}
 
-	slug := strings.TrimPrefix(r.URL.Path, "/blog/")
-	for _, post := range posts {
-		if post.Slug != slug {
-			continue
+	post, from := findPost(slug, writing(substackFeed.Now()))
+	if post == nil || post.Content == "" {
+		// New on Substack, or the site just woke up. Wait for the full text.
+		if p, ok := substackFeed.Find(slug); ok {
+			full := p.post()
+			post = &full
+			_, from = findPost(slug, writing(substackFeed.Now()))
 		}
-		data := BlogPageData{BasePageData: BasePageData{CurrentPage: "blogs"}, Post: post}
-		if err := templates.ExecuteTemplate(w, "blog.html", data); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-		}
+	}
+	switch {
+	case post == nil:
+		notFound(w, r)
+		return
+	case post.Content == "" && post.Original != "":
+		http.Redirect(w, r, post.Original, http.StatusFound) // Substack isn't answering us
 		return
 	}
-	notFound(w, r)
+
+	data := BlogPageData{BasePageData: BasePageData{CurrentPage: "blogs"}, Post: *post, SubscribeURL: subscribeURL}
+	data.Prev, data.Next = from[0], from[1]
+	if err := templates.ExecuteTemplate(w, "blog.html", data); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// findPost returns the post at slug with the ones on either side of it.
+func findPost(slug string, posts []Post) (post *Post, beside [2]*Post) {
+	for i := range posts {
+		if posts[i].Slug != slug {
+			continue
+		}
+		if i > 0 {
+			beside[0] = &posts[i-1]
+		}
+		if i+1 < len(posts) {
+			beside[1] = &posts[i+1]
+		}
+		return &posts[i], beside
+	}
+	return nil, beside
 }

@@ -1,5 +1,9 @@
 # Adding a post
 
+Publish it on Substack. It shows up at `/blog/<its Substack address>` within half an hour, with its pictures and code, and search engines still see Substack as the original.
+
+For a post that lives only here, add a file:
+
 1. Make a Markdown file in this folder named `YYYY-MM-DD-the-address.md`, like `2027-01-04-why-i-built-loggit.md`. The date is the one shown on the post, and the rest becomes the address: `/blog/why-i-built-loggit`.
 2. Put the title on the first line as `# Why I built Loggit`, then write the post under it.
 3. Push to `main`. Railway puts it live.
