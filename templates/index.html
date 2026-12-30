@@ -189,21 +189,6 @@
         };
         document.body.addEventListener('htmx:afterSwap', window.convertTimestamps);
         document.body.addEventListener('htmx:oobAfterSwap', window.convertTimestamps);
-
-        // Keep the counter in step with everyone else who has the page open.
-        const connect = () => {
-            const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const ws = new WebSocket(protocol + '//' + location.host + '/ws');
-            ws.onmessage = event => {
-                const data = JSON.parse(event.data);
-                const counter = document.getElementById('counter-value');
-                const clicks = document.getElementById('total-clicks');
-                if (counter) counter.textContent = data.count;
-                if (clicks && data.totalClicks !== undefined) clicks.textContent = data.totalClicks;
-            };
-            ws.onclose = () => setTimeout(connect, 2000);
-        };
-        connect();
     }
     convertTimestamps();
     </script>

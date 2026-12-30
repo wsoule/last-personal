@@ -38,7 +38,7 @@ func viewHome(t *testing.T, limit time.Duration) string {
 
 const (
 	stubViews  = `id="page-views">7<`
-	stubCount  = `id="counter-value">7<`
+	stubCount  = `id="counter-value" data-count="7" data-clicks="7">7<`
 	stubClicks = `id="total-clicks">7<`
 )
 
@@ -84,7 +84,7 @@ func TestHomeGoesOutFirstAndTheNumbersFollow(t *testing.T) {
 	if !strings.Contains(page, asksForNumbers) {
 		t.Error("the page doesn't ask for the numbers it went out without")
 	}
-	if strings.Contains(page, `id="counter-value">0<`) || strings.Contains(page, "No quotes yet") {
+	if strings.Contains(page, `data-count="0"`) || strings.Contains(page, "No quotes yet") {
 		t.Error("the page claims zero instead of leaving a gap")
 	}
 	late := lateNumbers(t).Body.String()
@@ -135,10 +135,10 @@ func TestWritesFailWhenMongoIsDown(t *testing.T) {
 	// The driver's own 30s wait is shortened here only to keep the test quick.
 	useMongo(t, refusedAddr(t), options.Client().SetServerSelectionTimeout(200*time.Millisecond))
 
-	form := url.Values{"quote": {"hello"}, "name": {"Ann"}}.Encode()
+	form := url.Values{"quote": {"hello"}, "name": {"Ann"}, "up": {"1"}, "down": {"0"}}.Encode()
 	for path, h := range map[string]http.HandlerFunc{
-		"/increment": incrementHandler,
-		"/decrement": decrementHandler,
+		"/count":     countHandler,
+		"/increment": stepHandler(1, 0),
 		"/quote":     quoteHandler,
 	} {
 		r := httptest.NewRequest("POST", path, strings.NewReader(form))

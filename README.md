@@ -91,14 +91,10 @@ The application uses three collections:
 The site uses WebSockets for instant synchronization:
 
 1. **Client connects** → WebSocket established on page load
-2. **User clicks increment/decrement** → UI updates instantly (optimistic)
-3. **Server updates MongoDB** → Broadcasts new count to all connected clients
-4. **All browsers sync** → Everyone sees the update within milliseconds
-
-### Optimistic Updates
-- Counter updates immediately on click before server confirmation
-- Pending requests tracked to prevent race conditions during lag
-- Graceful error handling with automatic revert on failure
+2. **A press shows at once** → `static/counter.js` moves the number, then saves
+3. **Quick presses save together** → `POST /count` with how many up and down
+4. **MongoDB is updated** → The new count goes to every open page
+5. **A save that fails** → The number quietly goes back
 
 ## Rate Limiting
 

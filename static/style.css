@@ -296,7 +296,7 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 /* Counter and quotes */
 .counter-display { width: fit-content; font-size: clamp(3rem, 6vw, 4.5rem); }
 .counter-buttons { display: flex; gap: .75rem; margin-block: 1rem; }
-.counter-buttons button { width: 56px; height: 56px; padding: 0; font-size: 1.6rem; }
+.counter-buttons button { width: 56px; height: 56px; padding: 0; font-size: 1.6rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .quotes-form { max-width: 32rem; }
 .quote-send { display: flex; align-items: center; gap: 1rem; }
 .quote-send p { margin-top: 0; }

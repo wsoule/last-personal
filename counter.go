@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strconv"
+	"sync"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -66,138 +68,73 @@ func initializeCounters() {
 	}
 }
 
-// incrementHandler handles increment requests
-func incrementHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
+// maxPresses is how many presses one save may carry.
+const maxPresses = 100
+
+// counting keeps the two counters moving together, so a bigger number of
+// clicks always means a newer count.
+var counting sync.Mutex
+
+// press adds presses to the counter and the clicks, and tells every open page.
+func press(ctx context.Context, up, down int) (CounterUpdate, error) {
+	var now CounterUpdate
+	counting.Lock()
+	defer counting.Unlock()
+	var err error
+	if now.Count, err = addToCount(ctx, "webhook", up-down); err != nil {
+		return now, err
 	}
-
-	ctx := context.Background()
-	countersCollection := db.Collection("counters")
-
-	// Atomic increment and get updated value in one operation
-	var webhookCounter Counter
-	err := countersCollection.FindOneAndUpdate(
-		ctx,
-		bson.M{"_id": "webhook"},
-		bson.M{"$inc": bson.M{"count": 1}},
-		options.FindOneAndUpdate().SetReturnDocument(options.After),
-	).Decode(&webhookCounter)
-	if err != nil {
-		http.Error(w, "Error incrementing counter", http.StatusInternalServerError)
-		return
+	if now.TotalClicks, err = addToCount(ctx, "totalClicks", up+down); err != nil {
+		return now, err
 	}
-
-	// Async increment total clicks counter (non-blocking)
-	go func() {
-		countersCollection.FindOneAndUpdate(
-			context.Background(),
-			bson.M{"_id": "totalClicks"},
-			bson.M{"$inc": bson.M{"count": 1}},
-			options.FindOneAndUpdate().SetReturnDocument(options.After),
-		)
-	}()
-
-	// Get total clicks for broadcast
-	var totalClicksCounter Counter
-	err = countersCollection.FindOne(ctx, bson.M{"_id": "totalClicks"}).Decode(&totalClicksCounter)
-	if err != nil {
-		log.Println("Error getting total clicks:", err)
-		totalClicksCounter.Count = 0
+	if hub != nil {
+		go func() { hub.broadcast <- now }()
 	}
-
-	// Broadcast to all WebSocket clients
-	update := CounterUpdate{
-		Count:       webhookCounter.Count,
-		TotalClicks: totalClicksCounter.Count,
-	}
-	hub.broadcast <- update
-
-	// Return HTML fragment for HTMX, JSON for other clients
-	if isHTMXRequest(r) {
-		w.Header().Set("Content-Type", "text/html")
-		data := CounterData{
-			Count:       webhookCounter.Count,
-			TotalClicks: totalClicksCounter.Count,
-		}
-		err := templates.ExecuteTemplate(w, "counter", data)
-		if err != nil {
-			log.Println("Error executing counter template:", err)
-			http.Error(w, "Template error", http.StatusInternalServerError)
-		}
-		return
-	}
-
-	// Return JSON response for non-HTMX clients
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(update)
+	return now, nil
 }
 
-// decrementHandler handles decrement requests
-func decrementHandler(w http.ResponseWriter, r *http.Request) {
+// countHandler saves the presses a page has collected.
+func countHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-
-	ctx := context.Background()
-	countersCollection := db.Collection("counters")
-
-	// Atomic decrement and get updated value in one operation
-	var webhookCounter Counter
-	err := countersCollection.FindOneAndUpdate(
-		ctx,
-		bson.M{"_id": "webhook"},
-		bson.M{"$inc": bson.M{"count": -1}},
-		options.FindOneAndUpdate().SetReturnDocument(options.After),
-	).Decode(&webhookCounter)
-	if err != nil {
-		http.Error(w, "Error decrementing counter", http.StatusInternalServerError)
+	// Browsers say when a request comes from some other site's page.
+	if site := r.Header.Get("Sec-Fetch-Site"); site != "" && site != "same-origin" {
+		http.Error(w, "Forbidden", http.StatusForbidden)
 		return
 	}
-
-	// Async increment total clicks counter (non-blocking)
-	go func() {
-		countersCollection.FindOneAndUpdate(
-			context.Background(),
-			bson.M{"_id": "totalClicks"},
-			bson.M{"$inc": bson.M{"count": 1}},
-			options.FindOneAndUpdate().SetReturnDocument(options.After),
-		)
-	}()
-
-	// Get total clicks for broadcast
-	var totalClicksCounter Counter
-	err = countersCollection.FindOne(ctx, bson.M{"_id": "totalClicks"}).Decode(&totalClicksCounter)
-	if err != nil {
-		log.Println("Error getting total clicks:", err)
-		totalClicksCounter.Count = 0
-	}
-
-	// Broadcast to all WebSocket clients
-	update := CounterUpdate{
-		Count:       webhookCounter.Count,
-		TotalClicks: totalClicksCounter.Count,
-	}
-	hub.broadcast <- update
-
-	// Return HTML fragment for HTMX, JSON for other clients
-	if isHTMXRequest(r) {
-		w.Header().Set("Content-Type", "text/html")
-		data := CounterData{
-			Count:       webhookCounter.Count,
-			TotalClicks: totalClicksCounter.Count,
-		}
-		err := templates.ExecuteTemplate(w, "counter", data)
-		if err != nil {
-			log.Println("Error executing counter template:", err)
-			http.Error(w, "Template error", http.StatusInternalServerError)
-		}
+	up, errUp := strconv.Atoi(r.FormValue("up"))
+	down, errDown := strconv.Atoi(r.FormValue("down"))
+	if errUp != nil || errDown != nil || up < 0 || down < 0 || up > maxPresses || down > maxPresses || up+down == 0 || up+down > maxPresses {
+		http.Error(w, "Invalid presses", http.StatusBadRequest)
 		return
 	}
+	answerPress(w, r, up, down)
+}
 
-	// Return JSON response for non-HTMX clients
+// stepHandler moves the counter by one press, for anything that isn't the page.
+func stepHandler(up, down int) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		answerPress(w, r, up, down)
+	}
+}
+
+func answerPress(w http.ResponseWriter, r *http.Request, up, down int) {
+	// Finish even if the visitor leaves, or half a press could be saved.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), numbersTimeout)
+	defer cancel()
+	now, err := press(ctx, up, down)
+	if err != nil {
+		log.Println("Error saving presses:", err)
+		http.Error(w, "Error saving", http.StatusInternalServerError)
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(update)
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(now)
 }
