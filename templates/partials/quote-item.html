@@ -8,3 +8,11 @@
 {{define "quotes"}}
 {{range .}}{{template "quote-item" .}}{{else}}<p id="no-quotes">No quotes yet.</p>{{end}}
 {{end}}
+
+{{/* quote-answer replies to a new quote: the quote itself, or why it isn't there. */}}
+{{define "quote-answer"}}
+{{if eq .Status "approved"}}{{template "quote-item" .}}{{end}}
+<p id="quote-verdict" hx-swap-oob="innerHTML">
+    {{- if eq .Status "denied"}}Jev said no.{{else if eq .Status "unsure"}}Jev isn't sure.{{else if eq .Status "waiting"}}Waiting on Jev.{{end -}}
+</p>
+{{end}}

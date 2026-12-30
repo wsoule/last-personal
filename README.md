@@ -11,7 +11,7 @@ A personal website built with Go, MongoDB, and WebSockets, in the same look as [
 - **Blog**: Markdown files in `blogs/`, plus the latest posts from Substack. [How to add a post](blogs/README.md)
 - **Small surprises**: A few things to find by poking around, in `static/eggs.js`, `static/pond.js` and `eggs.go`
 - **Quick to wake**: The page never waits for MongoDB or Loggit. If either is still waking, the counters, quotes and matrix fill themselves in a moment later (`numbers.go`, `matrixHandler`). Text goes out gzipped and versioned files are cached for a year (`delivery.go`)
-- **Quotes System**: User-submitted quotes with local timezone display
+- **Quotes System**: User-submitted quotes with local timezone display. [Jev](https://docs.typesafe.ai) checks each one before it shows (`jev.go`). Denied, unsure and unchecked quotes stay in the database, hidden: set a quote's `status` to `approved` to show it
 - **Resume Download**: PDF resume link
 - **Rate Limiting**: Spam protection on quote submissions
 
@@ -32,6 +32,7 @@ A personal website built with Go, MongoDB, and WebSockets, in the same look as [
 ├── blogs/                  # One Markdown file per post
 ├── counter.go              # Webhook counter feature & handlers
 ├── quotes.go               # Quote submission feature
+├── jev.go                  # Jev's verdict on each new quote
 ├── websocket.go            # WebSocket hub for real-time updates
 ├── middleware.go           # Rate limiting middleware
 ├── templates/
@@ -70,6 +71,7 @@ A personal website built with Go, MongoDB, and WebSockets, in the same look as [
 
 2. Set environment variables in Railway:
    - `MONGO_URI`: Your MongoDB connection string
+   - `TYPESAFE_API_KEY`: For Jev. Without it, new quotes wait, hidden, and are checked once it's set
    - `PORT`: Automatically set by Railway
 
 3. Deploy your code to Railway
@@ -82,7 +84,7 @@ The application uses three collections:
   - Document with `_id: "webhook"` for webhook counter
   - Document with `_id: "pageviews"` for page view counter
 
-- **`quotes`**: Stores user-submitted quotes with name, quote text, and timestamp
+- **`quotes`**: Stores user-submitted quotes with name, quote text, timestamp, and Jev's `status` and `scores`
 
 ## How Real-time Updates Work
 

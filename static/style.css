@@ -319,6 +319,9 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 .counter-buttons { display: flex; gap: .75rem; margin-block: 1rem; }
 .counter-buttons button { width: 56px; height: 56px; padding: 0; font-size: 1.6rem; }
 .quotes-form { max-width: 32rem; }
+.quote-send { display: flex; align-items: center; gap: 1rem; }
+.quote-send p { margin-top: 0; }
+.quote-send button:disabled { opacity: .5; cursor: default; }
 #quotes-list { margin-top: 2.5rem; }
 .quote-item + .quote-item { margin-top: 1.5rem; }
 .quote-item p { margin-top: 0; overflow-wrap: anywhere; }
