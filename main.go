@@ -115,6 +115,16 @@ func main() {
 	// Initialize counters if they don't exist
 	go initializeCounters()
 
+	// Jev checks new quotes. Without a key they all wait, hidden.
+	jev = jevClient{key: os.Getenv("TYPESAFE_API_KEY")}
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer cancel()
+		if err := catchUpQuotes(ctx); err != nil {
+			log.Println("Error catching up on quotes:", err)
+		}
+	}()
+
 	// Parse templates (main templates, partials, and finance)
 	funcMap := template.FuncMap{
 		"currentYear": func() int { return time.Now().Year() },
