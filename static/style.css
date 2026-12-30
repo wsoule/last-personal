@@ -109,7 +109,8 @@ h2, h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .hero.slim { height: auto; background: none; border: 0; }
 .slim .cover { position: static; height: clamp(7.5rem, 17vw, 15rem); object-position: 50% 27%; -webkit-mask-image: none; mask-image: none; }
 .trout-band { object-position: 50% 42%; }
-.barn-band { object-position: 50% 50%; }
+/* From the ridge below the peaks to the barn's fence, at every width */
+.barn-band { height: max(7.5rem, 17vw); object-position: 50% 62%; }
 .wrap.title { padding-top: 2.25rem; }
 .title h1 + p { margin-top: .5rem; color: var(--soft); }
 
@@ -423,6 +424,7 @@ footer p + p { margin-top: .35rem; }
     .peeks li:has(> .bare) { grid-template-columns: minmax(0, 1fr); }
     .trout { object-position: 30% 45%; }
     .portrait { width: 8rem; height: 8rem; }
+    .barn-band { height: 52vw; object-position: 50% 17%; }
     .barn { --photo: 118vw; }
     .barn-photo { object-position: 22% 0; }
     .barn-light { left: 2.68vw; bottom: 34.05vw; width: 52vw; height: 23.03vw; }
