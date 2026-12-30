@@ -57,14 +57,44 @@
     <header class="hero" id="about">
         <h1>I'm {{.Name}}.</h1>
         <p>I lead an engineering team at <a href="#waggoner">Waggoner Financial</a>, build <a href="#dispatch">Dispatch</a>, <a href="#loggit">Loggit</a> and <a href="#rankodex">Rankodex</a> on the side, and have co-founded <a href="#founder">two startups</a>. <span class="died">They both died.</span></p>
+        {{if .Mock.Now}}
+        <dl class="now" aria-label="Currently">
+            <div><dt>Building</dt><dd><a href="https://dispatch.foo" target="_blank" rel="noopener">Dispatch</a></dd></div>
+            <div><dt>Reading</dt><dd><a href="https://useloggit.app/media/390b9fea-ed61-4aa0-be5a-bce46f577962" target="_blank" rel="noopener">Man's Search for Meaning</a></dd></div>
+            <div><dt>Learning</dt><dd>Economics</dd></div>
+            <div><dt>Drawing</dt><dd>Lansing</dd></div>
+        </dl>
+        {{end}}
         {{template "cover" .}}
     </header>
 
     <main id="main">
         <div class="wrap stack">
+        {{if .Mock.Writing}}
+        <section id="writing" class="about">
+            <h2>Writing</h2>
+            <ul class="lines dated">
+                {{range .Writing}}
+                <li><span>{{.PublishedOn}}</span><a href="{{.Link}}" target="_blank" rel="noopener">{{.Title}}</a></li>
+                {{end}}
+            </ul>
+        </section>
+        {{end}}
         {{template "work-rows" .Work}}
         {{template "work-strip" .Apps}}
 
+        {{if .Mock.Lines}}
+        <section id="jobs" class="about">
+            <h2>Jobs</h2>
+            <ul class="lines">
+                <li id="waggoner"><span>Engineering lead, Waggoner Financial</span><span>Five engineers, 100+ staff hours saved a month</span></li>
+                <li id="dispatch"><span>Builder, <a href="https://dispatch.foo" target="_blank" rel="noopener">Dispatch</a></span><span>Tauri, Rust, TypeScript and Bun</span></li>
+                <li id="loggit"><span>Builder, <a href="https://useloggit.app" target="_blank" rel="noopener">Loggit</a></span><span>On the <a href="https://apps.apple.com/us/app/loggit-movies-books-games/id6766703437" target="_blank" rel="noopener">App Store</a></span></li>
+                <li id="rankodex"><span>Builder, <a href="https://rankodex.com" target="_blank" rel="noopener">Rankodex</a></span><span><a href="https://rankodex.com/vs/state/california-vs-texas" target="_blank" rel="noopener">California vs Texas</a></span></li>
+                <li id="founder"><span>Co-founder, Hydrogen and Brass Raven</span><span class="died">They both died.</span></li>
+            </ul>
+        </section>
+        {{else}}
         <section id="waggoner" class="about">
             <h2>Engineer at Waggoner Financial</h2>
             <div>
@@ -104,22 +134,25 @@
                 <p>Other things I've shipped: ngmi (global leaderboards for GitHub PR review time, now offline), <a href="https://github.com/wsoule/Query" target="_blank" rel="noopener">Query</a> (a desktop SQL client), and <a href="/projects">more</a>.</p>
             </div>
         </section>
+        {{end}}
         </div>
 
         <img class="trout" src="{{asset "art/trout-2400.webp"}}" srcset="{{asset "art/trout-1200.webp"}} 1200w, {{asset "art/trout-1600.webp"}} 1600w, {{asset "art/trout-2400.webp"}} 2400w" sizes="100vw" width="2400" height="762" loading="lazy" alt="Watercolor of a brook trout leaping, mouth open, over dark water">
 
         <div class="wrap stack">
+        {{if not .Mock.Writing}}
         <section id="writing" class="about">
             <h2>Writer</h2>
             <div>
                 <p>I write about software, mostly what I learn by building it. I post on <a href="https://wyatdoesathing.substack.com" target="_blank" rel="noopener">Substack</a> and on <a href="/blogs">the blog here</a>.</p>
             </div>
         </section>
+        {{end}}
 
         <section id="life" class="about">
             <h2>Michigander</h2>
             <div>
-                <p>I live in Michigan. Right now I'm reading <em><a href="https://useloggit.app/media/83151b5f-e6d0-40c1-a94d-cdd5d2f3985c" target="_blank" rel="noopener">The 7 Habits of Highly Effective People</a></em>, <em><a href="https://useloggit.app/media/f2577e93-55e3-4853-8566-4123e720d3b1" target="_blank" rel="noopener">Dungeon Crawler Carl</a></em>, <em><a href="https://useloggit.app/media/d3182839-bff1-466f-aada-46a975158c47" target="_blank" rel="noopener">The Eye of the World</a></em>, <em><a href="https://useloggit.app/media/390b9fea-ed61-4aa0-be5a-bce46f577962" target="_blank" rel="noopener">Man's Search for Meaning</a></em>, <em><a href="https://useloggit.app/media/2e57b974-e281-4cee-ba4e-e20120ab533c" target="_blank" rel="noopener">Zero to One</a></em> and <em><a href="https://useloggit.app/media/7fb01f64-4416-46f0-bf5e-8470a1782eef" target="_blank" rel="noopener">The Art of Doing Science and Engineering</a></em>. I like to ride dirtbikes, play airsoft, and just make things on the side. There's <a href="/life">more here</a>.</p>
+                <p>I live in Michigan. {{if not .Mock.Now}}Right now I'm reading <em><a href="https://useloggit.app/media/83151b5f-e6d0-40c1-a94d-cdd5d2f3985c" target="_blank" rel="noopener">The 7 Habits of Highly Effective People</a></em>, <em><a href="https://useloggit.app/media/f2577e93-55e3-4853-8566-4123e720d3b1" target="_blank" rel="noopener">Dungeon Crawler Carl</a></em>, <em><a href="https://useloggit.app/media/d3182839-bff1-466f-aada-46a975158c47" target="_blank" rel="noopener">The Eye of the World</a></em>, <em><a href="https://useloggit.app/media/390b9fea-ed61-4aa0-be5a-bce46f577962" target="_blank" rel="noopener">Man's Search for Meaning</a></em>, <em><a href="https://useloggit.app/media/2e57b974-e281-4cee-ba4e-e20120ab533c" target="_blank" rel="noopener">Zero to One</a></em> and <em><a href="https://useloggit.app/media/7fb01f64-4416-46f0-bf5e-8470a1782eef" target="_blank" rel="noopener">The Art of Doing Science and Engineering</a></em>. {{end}}I like to ride dirtbikes, play airsoft, and just make things on the side. There's <a href="/life">more here</a>.</p>
             </div>
         </section>
 

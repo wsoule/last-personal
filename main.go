@@ -52,6 +52,15 @@ type PageData struct {
 	Night       bool // the sun is down in Michigan
 	Matrix      *LoggitMatrix
 	MatrixLater bool // Loggit hasn't answered yet, so the page asks again
+	Mock        Mock
+	Writing     []SubstackPost
+}
+
+// Mock switches on ideas being tried out. All off is the page as it is live.
+type Mock struct {
+	Lines   bool // one line per job
+	Now     bool // what I'm doing now, under the intro
+	Writing bool // posts at the top
 }
 
 // Project represents a showcase project with optional live preview

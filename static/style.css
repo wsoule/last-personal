@@ -171,6 +171,22 @@ h2 + .products, p + .products { margin-top: clamp(1.75rem, 4vw, 3rem); }
 .about h3 + .soft { margin-top: .5rem; }
 .about p + h3 { margin-top: 1.75rem; }
 
+/* One thing to a line: what it is on the left, one fact about it on the right */
+.lines { list-style: none; padding: 0; }
+.lines li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .1rem 1.5rem; padding-block: .8rem; border-bottom: 1px solid var(--line); }
+.lines li:first-child { padding-top: .35rem; }
+.lines li > :last-child:not(:only-child) { color: var(--soft); }
+.lines a { font-weight: 600; }
+.lines.dated li { justify-content: flex-start; }
+.lines.dated li > :first-child { flex: 0 0 7.5rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.lines.dated li > a { flex: 1 1 14rem; color: var(--link); }
+
+/* What I'm doing now, on the sky under the intro */
+.now { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem clamp(1.75rem, 4vw, 3.5rem); width: fit-content; max-width: calc(100% - 2.5rem); margin: 1.5rem auto 0; line-height: 1.35; }
+.now dt { font-weight: 400; font-size: .9375rem; color: inherit; }
+.now dd { font-weight: 600; }
+.hero:has(.now) { --top: calc(clamp(11rem, 14vw, 16rem) + 4.5rem); }
+
 /* Project screenshots */
 .preview { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 4px; background: var(--well); }
 .preview img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
@@ -255,6 +271,15 @@ article input[type="checkbox"] { width: auto; }
 article img { display: block; max-width: 100%; height: auto; border-radius: 4px; }
 article blockquote { padding-left: 1.25rem; border-left: 3px solid var(--link); color: var(--soft); }
 article blockquote > * + * { margin-top: 1em; }
+/* A build story: pictures side by side, a line under them, and the facts in a
+   row under the first picture. Plain Markdown makes all three. */
+article p:has(> img) { display: grid; gap: .75rem; }
+article p:has(> img + img) { grid-template-columns: 1fr 1fr; }
+article p:has(> img) + p:has(> em:only-child) { margin-top: .6rem; font-size: 1rem; color: var(--soft); }
+article > p:first-child:has(> img) + table { display: table; margin-top: 1.5rem; table-layout: fixed; }
+article > p:first-child:has(> img) + table :is(th, td) { border: 0; padding-block: 0; }
+article > p:first-child:has(> img) + table th { font-weight: 400; font-size: 1rem; }
+article > p:first-child:has(> img) + table td { font: var(--head-weight) calc(var(--head-size) * clamp(1.5rem, 3vw, 2.1rem))/1.3 var(--head); }
 hr { border: 0; border-top: 2px solid var(--line); }
 article hr { margin-block: 2.5em; }
 code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .875em; padding: .15em .35em; border-radius: 3px; background: var(--well); overflow-wrap: break-word; }
@@ -457,6 +482,8 @@ footer a { color: inherit; }
         height: calc(var(--top) + 128vw);
         background-size: 100% calc(var(--top) + 20vw);
     }
+    .hero:has(.now) { --top: 26rem; }
+    .now { display: grid; grid-template-columns: auto auto; justify-content: center; gap: .75rem 2rem; text-align: left; }
     .cover { left: -58%; width: 195%; max-width: none; }
     .hero.short { --band: 78vw; padding-bottom: 69vw; background-size: 100% calc(100% - var(--band) + 12vw); }
     .hero.short .cover { left: 0; width: 100%; object-position: 66% 30%; }
