@@ -112,7 +112,6 @@ h2, h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .slim .cover { position: static; height: clamp(7.5rem, 17vw, 15rem); object-position: 50% 27%; -webkit-mask-image: none; mask-image: none; }
 .trout-band { object-position: 50% 42%; }
 .barn-band { object-position: 50% 50%; }
-.hills-band { object-position: 0 38%; }
 .wrap.title { padding-top: 2.25rem; }
 .title h1 + p { margin-top: .5rem; color: var(--soft); }
 
@@ -433,7 +432,7 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 .pond > .wrap > * { pointer-events: auto; }
 
 footer.wrap { padding-block: 1.5rem 2.5rem; color: var(--soft); font-size: .9375rem; }
-main.wrap + footer.wrap, main > .pond:last-child { margin-top: 0; }
+main > .pond:last-child { margin-top: 1.5rem; }
 main:not(:has(.barn)) + footer.wrap { border-top: 1px solid var(--ink); }
 footer p + p { margin-top: .35rem; }
 
@@ -441,7 +440,8 @@ footer p + p { margin-top: .35rem; }
     .bar { padding-right: 0; }
     .bar .wrap { justify-content: space-between; }
     .write { display: none !important; }
-    .row { row-gap: .35rem; }
+    .row { row-gap: .5rem; }
+    .row.matrix { row-gap: 1.25rem; }
     .hero { --top: 28rem; height: calc(var(--top) + 96vw); }
     .hero > .wrap { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1.75rem; }
     .cover { height: 112vw; object-position: 72% 0; }
@@ -459,7 +459,7 @@ footer p + p { margin-top: .35rem; }
     .barn { --photo: 118vw; }
     .barn-photo { object-position: 22% 0; }
     .barn-light { left: 2.68vw; bottom: 34.05vw; width: 52vw; height: 23.03vw; }
-    .facts { order: 0; }
+    .facts { margin-top: 1rem; }
 }
 @media (max-width: 25.5rem) { .bar nav { gap: .85rem; } }
 @media (max-width: 22rem) { .brand img { display: none; } .bar { font-size: .9375rem; } }
@@ -467,8 +467,8 @@ footer p + p { margin-top: .35rem; }
 @media (min-width: 48rem) {
     .row { grid-template-columns: 10rem minmax(0, 1fr); }
     .row.turn { grid-template-columns: 1fr 1fr; }
-    .rows > header.row { align-items: baseline; }
-    .rows > header.row > h1:only-child, .row > :only-child { grid-column: 1 / -1; }
+    .rows > header.row { grid-template-columns: minmax(0, 1fr); }
+    .row > :only-child { grid-column: 1 / -1; }
     .beside { grid-template-columns: 14rem minmax(0, 1fr); }
     .beside > :first-child { grid-column: 2; grid-row: 1; }
     .beside > .aside { grid-column: 1; grid-row: 1; }
