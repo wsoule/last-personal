@@ -24,7 +24,7 @@
     </div>
     {{end}}
 
-{{if gt .ExtraPayment 0}}
+{{if gt .ExtraPayment 0.0}}
     <div class="result-section">
         <div class="result-section-header">With Extra ${{printf "%.2f" .ExtraPayment}}/month</div>
         <div class="result-row">

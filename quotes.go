@@ -49,10 +49,17 @@ var takenDown = []struct{ from, until time.Time }{
 	{time.Date(2026, 12, 29, 21, 30, 0, 0, time.UTC), time.Date(2026, 12, 29, 21, 31, 0, 0, time.UTC)}, // one quote
 }
 
+// oldLink is a site that has shut down. A quote that sends people there stays
+// in the database but off the page.
+const oldLink = "hydrogenpr.dev"
+
 // showing drops the quotes that were taken down or that Jev didn't approve.
 func showing(quotes []Quote) []Quote {
 	return slices.DeleteFunc(quotes, func(q Quote) bool {
 		if q.Status != "" && q.Status != quoteApproved {
+			return true
+		}
+		if strings.Contains(strings.ToLower(q.Quote), oldLink) {
 			return true
 		}
 		for _, t := range takenDown {

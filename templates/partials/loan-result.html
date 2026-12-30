@@ -4,7 +4,7 @@
         <div class="result-highlight">
             <div class="result-row">
                 <span class="result-label">Difference</span>
-                <span class="result-value">${{printf "%.2f" .Difference}} {{if gt .Difference 0}}(investing wins){{else}}(loan payoff wins){{end}}</span>
+                <span class="result-value">${{printf "%.2f" .Difference}} {{if gt .Difference 0.0}}(investing wins){{else}}(loan payoff wins){{end}}</span>
             </div>
         </div>
     </div>

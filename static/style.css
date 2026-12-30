@@ -188,6 +188,7 @@ h2, h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
     text-align: center;
     color: var(--dark-ink);
     background: linear-gradient(transparent, #d5c0bc var(--rise)) 0 0 / 100% calc(100% - .86 * var(--photo)) no-repeat;
+    border-bottom: 1px solid var(--dark-ink);
 }
 .barn h2 { font: var(--head-weight) 1.75rem/1.2 var(--head); }
 .barn .portrait { margin: 0 auto 1.25rem; }
@@ -195,7 +196,7 @@ h2, h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .barn a { color: inherit; }
 .barn :focus-visible { outline-color: var(--dark-ink); }
 .barn-photo {
-    --fade: linear-gradient(transparent, #000 9%, #000 70%, transparent);
+    --fade: linear-gradient(transparent, #000 9%);
     position: absolute; z-index: -1; bottom: 0; left: 0;
     display: block; width: 100%; height: var(--photo);
     object-fit: cover; object-position: 50% 0;
@@ -319,7 +320,7 @@ summary { padding-block: .5rem; font-weight: 600; color: var(--link); cursor: po
 .matrix:has([value="book"]:checked) [data-kind]:not([data-kind="book"]),
 .matrix:has([value="videogame"]:checked) [data-kind]:not([data-kind="videogame"]),
 .matrix:has([value="boardgame"]:checked) [data-kind]:not([data-kind="boardgame"]) { display: none; }
-.axis { max-width: 44rem; line-height: 1.4; }
+.matrix .axis { max-width: 44rem; line-height: 1.4; }
 .row .axis + .plot { margin-block: .5rem; }
 .axis.across { text-align: right; }
 .axis { font-size: .9375rem; color: var(--soft); }
