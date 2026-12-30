@@ -477,9 +477,10 @@ footer p + p { margin-top: .35rem; }
     .row > h2, .story > .crumb, .story > .facts, .matrix > :first-child { position: sticky; top: calc(var(--bar) + 1.5rem); }
     .story { grid-template-columns: 10rem minmax(0, 1fr) 15rem; }
     .story .facts { grid-column: 3; }
-    .peeks { grid-template-columns: 10rem minmax(0, 1fr) 24rem; }
+    .peeks { grid-template-columns: 10rem minmax(0, 1fr) 22rem; }
+    .peeks .lines li > a { grid-template-columns: 9.5rem minmax(0, 1fr); }
     .peeks > :last-child { grid-column: 2; }
-    .peeks .peek { position: absolute; top: 1.5rem; right: 0; width: 24rem; aspect-ratio: 16 / 10; opacity: 0; pointer-events: none; transition: opacity var(--quick); }
+    .peeks .peek { position: absolute; top: 1.5rem; right: 0; width: 22rem; aspect-ratio: 16 / 10; opacity: 0; pointer-events: none; transition: opacity var(--quick); }
     .peeks .on .peek, .peeks .lines:not(:has(.on)) > li:first-child .peek { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
