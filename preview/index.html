@@ -499,16 +499,19 @@
         <section id="quotes" class="row">
             <h2>Quotes</h2>
             <div>
-                <form class="quotes-form" hx-post="/quote" hx-target="#quotes-list" hx-swap="afterbegin" hx-on::after-request="this.reset()">
+                <form class="quotes-form" hx-post="/quote" hx-target="#quotes-list" hx-swap="afterbegin" hx-disabled-elt="find button" hx-on::after-request="event.detail.successful ? this.reset() : (this.querySelector('[role=status]').textContent = 'Try again.')">
                     <div class="form-row">
                         <label for="name">Name</label>
-                        <input type="text" id="name" name="name" placeholder="Anonymous">
+                        <input type="text" id="name" name="name" maxlength="80" placeholder="Anonymous">
                     </div>
                     <div class="form-row">
                         <label for="quote">Quote</label>
-                        <input type="text" id="quote" name="quote" required>
+                        <input type="text" id="quote" name="quote" maxlength="500" required>
                     </div>
-                    <button type="submit">Submit</button>
+                    <div class="quote-send">
+                        <button type="submit">Submit</button>
+                        <p id="quote-verdict" class="soft" role="status"></p>
+                    </div>
                 </form>
 
                 <div id="quotes-list">
