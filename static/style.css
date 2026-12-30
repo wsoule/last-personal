@@ -167,7 +167,7 @@ h2, h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 :root { --rail: min(var(--side), 3rem); }
 .has-trout { scrollbar-width: none; }
 .has-trout::-webkit-scrollbar { display: none; }
-.trout-rail { position: fixed; z-index: 8; inset: 0 0 0 auto; width: var(--rail); cursor: grab; touch-action: none; user-select: none; }
+.trout-rail { position: fixed; z-index: 8; inset: var(--bar) 0 0 auto; width: var(--rail); cursor: grab; touch-action: none; user-select: none; }
 .trout-rail:active { cursor: grabbing; }
 .trout-rail canvas { display: block; width: 100%; will-change: transform; }
 .trout-line { position: absolute; top: 0; left: 50%; width: 1px; background: rgb(33 29 26 / .6); }
@@ -227,6 +227,7 @@ article li + li, article li > :is(ul, ol, p + p) { margin-top: .4em; }
 article li::marker { color: var(--soft); }
 article li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.4em; }
 article input[type="checkbox"] { width: auto; }
+article > a:has(> img) { display: block; }
 article img { display: block; max-width: 100%; height: auto; }
 /* Pictures side by side, a line under them, and the facts in a row under the
    first one. Plain Markdown makes all of it. */
@@ -440,6 +441,7 @@ footer p + p { margin-top: .35rem; }
     .bar { padding-right: 0; }
     .bar .wrap { justify-content: space-between; }
     .write { display: none !important; }
+    .row { row-gap: .35rem; }
     .hero { --top: 28rem; height: calc(var(--top) + 96vw); }
     .hero > .wrap { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1.75rem; }
     .cover { height: 112vw; object-position: 72% 0; }
