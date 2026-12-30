@@ -4,7 +4,7 @@
 const q=new URLSearchParams(location.search),w=+q.get('w')||390,z=+q.get('z')||1;
 for(const [k,l] of [['a',q.get('la')||'Today'],['b',q.get('lb')||'Mockup']]){
   if(!q.get(k))continue;
-  const d=document.createElement('div'),f=document.createElement('iframe');d.append(l,f);document.body.append(d);
+  const d=document.createElement('div');d.ariaHidden='true';const f=document.createElement('iframe');d.append(l,f);document.body.append(d);
   f.style.cssText=`width:${w}px;height:${(innerHeight-64)/z}px;zoom:${z}`;f.src=q.get(k)+'.html';
   const at=q.get('at'+k);
   if(at)f.onload=()=>{const go=()=>{const e=f.contentDocument.querySelector(at);f.contentDocument.documentElement.style.scrollBehavior='auto';e&&f.contentWindow.scrollTo(0,e.getBoundingClientRect().top+f.contentWindow.scrollY-(+q.get('up')||24))};go();setTimeout(go,1500)};
