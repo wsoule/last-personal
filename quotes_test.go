@@ -34,3 +34,10 @@ func TestTakenDownQuotesStayOffThePage(t *testing.T) {
 		}
 	}
 }
+
+func TestAQuoteWithTheOldLinkStaysOff(t *testing.T) {
+	got := showing([]Quote{{Quote: "Sign up at HydrogenPR.dev"}, {Quote: "Hello friend"}})
+	if len(got) != 1 || got[0].Quote != "Hello friend" {
+		t.Errorf("showing = %+v, want only the greeting", got)
+	}
+}

@@ -3,6 +3,9 @@ package main
 import (
 	"html/template"
 	"math"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -70,4 +73,31 @@ func TestTemplatesParse(t *testing.T) {
 
 func almostEqual(got, want float64) bool {
 	return math.Abs(got-want) < 0.0001
+}
+
+func TestCalculatorsAnswerWithoutErrors(t *testing.T) {
+	parseSiteTemplates(t)
+	for _, c := range []struct {
+		handler      http.HandlerFunc
+		sent, answer string
+	}{
+		{returnCalcHandler, "initialInvestment=1000&finalValue=2000&years=5", "Percent Return"},
+		{loanComparisonHandler, "loanAmount=20000&interestRate=6&termMonths=60&investmentReturnRate=7", "investing wins"},
+		{loanComparisonHandler, "loanAmount=20000&interestRate=9&termMonths=60&investmentReturnRate=0", "loan payoff wins"},
+		{savingsGoalHandler, "goalAmount=100000&currentAge=30&targetAge=50&currentSavings=1000&annualReturn=7", "Interest Earned"},
+		{contributionGrowthHandler, "contributionAmount=100&targetAmount=5000&startingAmount=0&annualReturn=7&frequency=monthly", "Target reached"},
+		{fireCalcHandler, "currentAge=30&annualIncome=100000&annualExpenses=40000&currentSavings=10000&annualReturn=7&withdrawalRate=4", "Portfolio at FIRE"},
+		{inflationCalcHandler, "amount=100&years=10&inflationRate=3", "Power Lost"},
+		{debtCalcHandler, "debtAmount=10000&interestRate=18&minimumPayment=200&extraPayment=100", "Interest Saved"},
+		{debtCalcHandler, "debtAmount=10000&interestRate=18&minimumPayment=200&extraPayment=0", "Total Paid"},
+	} {
+		r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(c.sent))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("HX-Request", "true")
+		w := httptest.NewRecorder()
+		c.handler(w, r)
+		if page := w.Body.String(); strings.Contains(page, "error") || !strings.Contains(page, c.answer) {
+			t.Errorf("%s: missing %q in %q", c.sent, c.answer, page)
+		}
+	}
 }
