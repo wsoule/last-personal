@@ -149,8 +149,9 @@ func main() {
 	http.HandleFunc("/", homeHandler)
 	http.HandleFunc("/numbers", numbersHandler)
 	http.HandleFunc("/matrix", matrixHandler)
-	http.HandleFunc("/increment", incrementHandler)
-	http.HandleFunc("/decrement", decrementHandler)
+	http.HandleFunc("/count", countHandler)
+	http.HandleFunc("/increment", stepHandler(1, 0))
+	http.HandleFunc("/decrement", stepHandler(0, 1))
 	http.HandleFunc("/quote", rateLimitMiddleware(quoteHandler, 5)) // 5 requests per minute
 	http.HandleFunc("/ws", wsHandler)
 	http.HandleFunc("/trout", tallyHandler(troutCaught))

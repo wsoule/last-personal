@@ -1,9 +1,9 @@
-{{/* counter takes nil while the numbers are on their way. */}}
+{{/* counter takes nil while the numbers are on their way. counter.js runs it. */}}
 {{define "counter"}}
-<p class="counter-display" id="counter-value">{{if .}}{{.Count}}{{else}}&nbsp;{{end}}</p>
+<p class="counter-display" id="counter-value"{{with .}} data-count="{{.Count}}" data-clicks="{{.TotalClicks}}"{{end}}>{{if .}}{{.Count}}{{else}}&nbsp;{{end}}</p>
 <div class="counter-buttons">
-    <button hx-post="/decrement" hx-target="#counter-section" hx-swap="innerHTML">-</button>
-    <button hx-post="/increment" hx-target="#counter-section" hx-swap="innerHTML">+</button>
+    <button type="button" data-step="-1">-</button>
+    <button type="button" data-step="1">+</button>
 </div>
 <p class="soft"><span id="total-clicks">{{if .}}{{.TotalClicks}}{{end}}</span> clicks</p>
 {{end}}
