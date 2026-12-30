@@ -168,6 +168,20 @@ func (c *substackCache) Posts() []SubstackPost {
 	return c.posts
 }
 
+// Now returns whatever is already here, without making the page wait. An old or
+// empty cache is refreshed behind it.
+func (c *substackCache) Now() []SubstackPost {
+	if c == nil || !c.mu.TryRLock() {
+		return nil // a refresh is under way
+	}
+	posts, fresh := c.posts, !c.fetched.IsZero() && c.now().Sub(c.fetched) < c.ttl
+	c.mu.RUnlock()
+	if !fresh {
+		go c.Posts()
+	}
+	return posts
+}
+
 // newSubstackCache builds a cache backed by the live feed at feedURL.
 func newSubstackCache(feedURL string, ttl time.Duration) *substackCache {
 	return &substackCache{

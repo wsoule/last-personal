@@ -51,12 +51,13 @@
 
     
 <meta name="theme-color" content="#b4b9d0">
+<link rel="preload" href="../static/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../static/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../static/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="../static/trout.js" data-fish="../static/art/trout-swim.webp" defer></script>
 <script src="../static/eggs.js" data-trout="../static/art/trout-swim.webp" data-mule="../static/art/mule-walk.webp" data-stone="../static/art/stone.webp" data-sage="../static/art/sage.webp" defer></script>
 <script src="../static/htmx-2.0.4.min.js" defer></script>
+<script src="../static/lines.js" defer></script>
 
 
 
@@ -66,300 +67,220 @@
 <body>
     
 <a class="skip" href="#main">Skip to the page</a>
-<div class="bar" hx-boost="true">
-    <a class="brand" href="/">
-        <img src="../static/headshot.webp" alt="" width="40" height="40">
-        Wyat
-    </a>
-    <nav aria-label="Main">
-        <a href="/blogs" >Blog</a>
-        <a href="/projects" >Projects</a>
-        <a href="/life" >Life</a>
-        <a href="/finance" >Finance</a>
-    </nav>
+<div class="bar">
+    <div class="wrap">
+        <a class="brand" href="index.html">
+            <img src="../static/headshot.webp" alt="" width="30" height="30">
+            Wyat
+        </a>
+        <nav aria-label="Main">
+            <a href="blog.html" >Blog</a>
+            <a href="projects.html" >Projects</a>
+            <a href="life.html" >Life</a>
+            <a href="finance.html" >Finance</a>
+        </nav>
+        <a class="write" href="mailto:website@wyat.me">website@wyat.me</a>
+    </div>
 </div>
 
 
     <header class="hero" id="about">
-        <h1>I'm Wyat.</h1>
-        <p>I lead an engineering team at <a href="#waggoner">Waggoner Financial</a>, build <a href="#dispatch">Dispatch</a>, <a href="#loggit">Loggit</a> and <a href="#rankodex">Rankodex</a> on the side, and have co-founded <a href="#founder">two startups</a>. <span class="died">They both died.</span></p>
-        
-        
-<img class="cover" src="../static/art/mules-2400.webp" srcset="../static/art/mules-1200.webp 1200w, ../static/art/mules-1600.webp 1600w, ../static/art/mules-2400.webp 2400w" sizes="(max-width: 45rem) 120vw, 100vw" width="2400" height="1626" alt="" fetchpriority="high">
-
+        <div class="wrap">
+            <div>
+                <h1>I'm Wyat.</h1>
+                <p>I lead an engineering team at <a href="#jobs">Waggoner Financial</a>, build <a href="project-dispatch.html">Dispatch</a>, <a href="project-loggit.html">Loggit</a> and <a href="project-rankodex.html">Rankodex</a> on the side, and have co-founded <a href="#jobs">two startups</a>. <span class="died">They both died.</span></p>
+            </div>
+            <dl class="now" aria-label="Currently">
+                <div><dt>Building</dt><dd><a href="project-dispatch.html">Dispatch</a></dd></div>
+                <div><dt>Drawing</dt><dd><a href="project-tiny-lansing.html">Lansing</a></dd></div>
+                <div><dt>Reading</dt><dd><a href="life.html#reading">Six books</a></dd></div>
+                <div><dt>Learning</dt><dd>Economics</dd></div>
+            </dl>
+        </div>
+        <img class="cover" src="../static/art/mules-2400.webp" srcset="../static/art/mules-1200.webp 1200w, ../static/art/mules-1600.webp 1600w, ../static/art/mules-2400.webp 2400w" sizes="(max-width: 45rem) 120vw, 100vw" width="2400" height="1626" alt="" fetchpriority="high">
     </header>
 
     <main id="main">
-        <div class="wrap stack">
+        <div class="wrap rows">
         
-        
-<section id="work">
-    <h2>Work</h2>
-    <ul class="products shots">
-        
-        <li id="work-dispatch">
-            <h3>Dispatch</h3>
+        <section id="writing" class="row">
+            <h2>Writing</h2>
             <div>
-                <p>Mission control for teams running coding agents. Everyone shares the same tasks, and each agent gets its own copy of the code.</p>
-                <a href="https://dispatch.foo" target="_blank" rel="noopener">dispatch.foo</a>
+                
+<ul class="lines dated">
+    
+    <li><a href="https://wyatdoesathing.substack.com/p/how-we-actually-run-ai-agents-at" target="_blank" rel="noopener"><span>Aug 23, 2026</span> <b>How We Actually Run AI Agents at Waggoner</b></a></li>
+    
+    <li><a href="https://wyatdoesathing.substack.com/p/git-is-just-a-key-value-store" target="_blank" rel="noopener"><span>Apr 12, 2026</span> <b>Git is just a Key-Value Store</b></a></li>
+    
+</ul>
+
+                <p class="more"><a href="blog.html">All writing &rarr;</a></p>
             </div>
-            
-<a class="preview" href="https://dispatch.foo" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-    
-    <img src="../static/previews/dispatch.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
-    
-</a>
-
-        </li>
-        
-        <li id="work-loggit">
-            <h3>Loggit</h3>
-            <div>
-                <p>One library for everything you watch, read and play, rated on a taste matrix: how much you enjoyed it against how good it is.</p>
-                <a href="https://useloggit.app" target="_blank" rel="noopener">useloggit.app</a>
-            </div>
-            
-<a class="preview" href="https://useloggit.app" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-    
-    <img src="../static/previews/loggit.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
-    
-</a>
-
-        </li>
-        
-        <li id="work-concessioneasy">
-            <h3>ConcessionEasy</h3>
-            <div>
-                <p>A concession stand register for school booster clubs. Volunteers ring up sales on their own phones; it works offline, shows the exact change, and adds every phone into one total.</p>
-                <a href="https://concessioneasy.com" target="_blank" rel="noopener">concessioneasy.com</a>
-            </div>
-            
-<a class="preview" href="https://concessioneasy.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-    
-    <img src="../static/previews/concessioneasy.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
-    
-</a>
-
-        </li>
-        
-        <li id="work-rankodex">
-            <h3>Rankodex</h3>
-            <div>
-                <p>Rank and compare thousands of statistics about countries, states, cities and counties, head to head.</p>
-                <a href="https://rankodex.com" target="_blank" rel="noopener">rankodex.com</a>
-            </div>
-            
-<a class="preview" href="https://rankodex.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-    
-    <img src="../static/previews/rankodex.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
-    
-</a>
-
-        </li>
-        
-        <li id="work-minsofzen">
-            <h3>Minutes of Zen</h3>
-            <div>
-                <p>Contract work: rebuilt a Zentangle studio&#39;s site on Shopify and moved all ~500 of its subscriptions over with no downtime.</p>
-                <a href="https://minsofzen.com" target="_blank" rel="noopener">minsofzen.com</a>
-            </div>
-            
-<a class="preview" href="https://minsofzen.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-    
-    <img src="../static/previews/minsofzen.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
-    
-</a>
-
-        </li>
-        
-        <li id="work-pocketbound">
-            <h3>Pocketbound</h3>
-            <div>
-                <p>Pocket size volumes, 3½ × 5½ inches, bound by hand. Whole books split at chapter breaks.</p>
-                <a href="https://pocketbound.store" target="_blank" rel="noopener">pocketbound.store</a>
-            </div>
-            
-<a class="preview" href="https://pocketbound.store" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-    
-    <img src="../static/previews/pocketbound.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
-    
-</a>
-
-        </li>
-        
-    </ul>
-</section>
-
-        
-<section id="apps" data-strip>
-    <div class="strip-head">
-        <h2>Personal apps</h2>
-        <div class="strip-buttons">
-            <button type="button" data-dir="-1" aria-label="Scroll back">&larr;</button>
-            <button type="button" data-dir="1" aria-label="Scroll on">&rarr;</button>
-        </div>
-    </div>
-    <ul class="strip" tabindex="0" aria-label="Personal apps">
-        
-        <li id="apps-life">
-            
-<div class="preview">
-    
-    <img src="../static/previews/life.webp" alt="Screenshot of Life" width="1280" height="800" loading="lazy" decoding="async">
-    
-</div>
-
-            <h3>Life</h3>
-            <p>My second brain: tasks, notes, calendar and chat in one app.</p>
-            
-        </li>
-        
-        <li id="apps-write">
-            
-<a class="preview" href="https://github.com/wsoule/Write" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-    
-    <img src="../static/previews/write.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
-    
-</a>
-
-            <h3>Write</h3>
-            <p>A dead-simple Markdown writing app for macOS: one window, one column of text, nothing else in the way.</p>
-            <a href="https://github.com/wsoule/Write" target="_blank" rel="noopener">github.com/wsoule/Write</a>
-        </li>
-        
-        <li id="apps-morning-brief">
-            
-<div class="preview">
-    
-    <img src="../static/previews/morning-brief.webp" alt="Screenshot of Morning Brief" width="1280" height="800" loading="lazy" decoding="async">
-    
-</div>
-
-            <h3>Morning Brief</h3>
-            <p>Every morning it prints Morning Brew, 1440 and TLDR in full as one newspaper, with the ads cut, duplicate stories merged, and the day&#39;s weather and calendar on the front page.</p>
-            
-        </li>
-        
-        <li id="apps-offscript">
-            
-<a class="preview" href="https://offscript.up.railway.app" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-    
-    <img src="../static/previews/offscript.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
-    
-</a>
-
-            <h3>Offscript</h3>
-            <p>A teleprompter that follows your voice. Go off script and it waits; skip a few words and it catches up.</p>
-            <a href="https://offscript.up.railway.app" target="_blank" rel="noopener">offscript.up.railway.app</a>
-        </li>
-        
-        <li id="apps-slides">
-            
-<div class="preview">
-    
-    <img src="../static/previews/slides.webp" alt="Screenshot of Slides for iPad" width="1280" height="800" loading="lazy" decoding="async">
-    
-</div>
-
-            <h3>Slides for iPad</h3>
-            <p>Slide decks drawn with Apple Pencil, with Excalidraw-style shapes. Exports to PDF, PNG and editable PowerPoint.</p>
-            
-        </li>
-        
-        <li id="apps-excalidraw">
-            
-<a class="preview" href="https://wsoule.github.io/excalidraw/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-    
-    <img src="../static/previews/excalidraw.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
-    
-</a>
-
-            <h3>Excalidraw fork</h3>
-            <p>Excalidraw with a presentation mode: slides that replay as they were drawn, a pen and laser pointer, and video and PDF export.</p>
-            <a href="https://wsoule.github.io/excalidraw/" target="_blank" rel="noopener">wsoule.github.io/excalidraw</a>
-        </li>
-        
-        <li id="apps-devsweep">
-            
-<div class="preview">
-    
-    <span class="preview-name" aria-hidden="true">devsweep</span>
-    
-</div>
-
-            <h3>devsweep</h3>
-            <p>Cleans up the dev servers and old worktrees my coding agents leave behind.</p>
-            
-        </li>
-        
-        <li id="apps-jev-downloads">
-            
-<div class="preview">
-    
-    <span class="preview-name" aria-hidden="true">jev-downloads</span>
-    
-</div>
-
-            <h3>jev-downloads</h3>
-            <p>Asks an AI model where each new download should go, and nothing moves until I click.</p>
-            
-        </li>
-        
-    </ul>
-</section>
-<script>
-document.querySelectorAll('[data-strip]').forEach(root => {
-    const strip = root.querySelector('.strip');
-    const buttons = root.querySelectorAll('[data-dir]');
-    const end = () => strip.scrollWidth - strip.clientWidth;
-    const update = () => {
-        buttons[0].disabled = strip.scrollLeft < 8;
-        buttons[1].disabled = strip.scrollLeft > end() - 8;
-    };
-    buttons.forEach(b => b.addEventListener('click', () => {
-        const step = strip.children[1].offsetLeft - strip.children[0].offsetLeft;
-        strip.scrollBy({ left: Number(b.dataset.dir) * step });
-    }));
-    strip.addEventListener('scroll', update, { passive: true });
-    new ResizeObserver(update).observe(strip);
-});
-</script>
-
-
-        
-        <section id="jobs" class="about">
-            <h2>Jobs</h2>
-            <ul class="lines">
-                <li id="waggoner"><span>Engineering lead, Waggoner Financial</span><span>Five engineers, 100+ staff hours saved a month</span></li>
-                <li id="dispatch"><span>Builder, <a href="https://dispatch.foo" target="_blank" rel="noopener">Dispatch</a></span><span>Tauri, Rust, TypeScript and Bun</span></li>
-                <li id="loggit"><span>Builder, <a href="https://useloggit.app" target="_blank" rel="noopener">Loggit</a></span><span>On the <a href="https://apps.apple.com/us/app/loggit-movies-books-games/id6766703437" target="_blank" rel="noopener">App Store</a></span></li>
-                <li id="rankodex"><span>Builder, <a href="https://rankodex.com" target="_blank" rel="noopener">Rankodex</a></span><span><a href="https://rankodex.com/vs/state/california-vs-texas" target="_blank" rel="noopener">California vs Texas</a></span></li>
-                <li id="founder"><span>Co-founder, Hydrogen and Brass Raven</span><span class="died">They both died.</span></li>
-            </ul>
         </section>
         
+
+        
+        <section id="work" class="row peeks">
+            <h2>Work</h2>
+            <div>
+                
+<ul class="lines">
+    
+    <li id="dispatch">
+        <a href="project-dispatch.html"><b>Dispatch</b> <span>Mission control for teams running coding agents</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/dispatch.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="loggit">
+        <a href="project-loggit.html"><b>Loggit</b> <span>Everything you watch, read and play</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/loggit.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="concessioneasy">
+        <a href="project-concessioneasy.html"><b>ConcessionEasy</b> <span>A register for school concession stands</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/concessioneasy.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="rankodex">
+        <a href="project-rankodex.html"><b>Rankodex</b> <span>Countries, states and cities, head to head</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/rankodex.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="minsofzen">
+        <a href="project-minsofzen.html"><b>Minutes of Zen</b> <span>A Zentangle studio, moved to Shopify</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/minsofzen.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="pocketbound">
+        <a href="project-pocketbound.html"><b>Pocketbound</b> <span>Whole books, pocket size, bound by hand</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/pocketbound.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="tiny-lansing">
+        <a href="project-tiny-lansing.html"><b>Tiny Lansing</b> <span>An isometric map of Lansing</span></a>
+        <div class="peek bare" aria-hidden="true">
+            <span>Tiny Lansing</span>
+        </div>
+    </li>
+    
+</ul>
+
+                <p class="more"><a href="projects.html">All projects &rarr;</a></p>
+            </div>
+        </section>
+        
+        <section id="apps" class="row peeks">
+            <h2>Personal apps</h2>
+            <div>
+                
+<ul class="lines">
+    
+    <li id="life">
+        <a href="project-life.html"><b>Life</b> <span>My second brain</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/life.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="write">
+        <a href="project-write.html"><b>Write</b> <span>A dead-simple Markdown app for macOS</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/write.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="morning-brief">
+        <a href="project-morning-brief.html"><b>Morning Brief</b> <span>Newsletters, printed as one newspaper</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/morning-brief.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="offscript">
+        <a href="project-offscript.html"><b>Offscript</b> <span>A teleprompter that follows your voice</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/offscript.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="slides">
+        <a href="project-slides.html"><b>Slides for iPad</b> <span>Slide decks drawn with Apple Pencil</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/slides.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="excalidraw">
+        <a href="project-excalidraw.html"><b>Excalidraw fork</b> <span>Slides that replay as they were drawn</span></a>
+        <div class="peek" aria-hidden="true">
+            <img src="../static/previews/excalidraw.webp" alt="" width="1280" height="800" loading="lazy" decoding="async">
+        </div>
+    </li>
+    
+    <li id="devsweep">
+        <a href="project-devsweep.html"><b>devsweep</b> <span>Cleans up after my coding agents</span></a>
+        <div class="peek bare" aria-hidden="true">
+            <span>devsweep</span>
+        </div>
+    </li>
+    
+    <li id="jev-downloads">
+        <a href="project-jev-downloads.html"><b>jev-downloads</b> <span>Asks an AI where each download should go</span></a>
+        <div class="peek bare" aria-hidden="true">
+            <span>jev-downloads</span>
+        </div>
+    </li>
+    
+    <li id="query">
+        <a href="project-query.html"><b>Query</b> <span>A desktop SQL client</span></a>
+        <div class="peek bare" aria-hidden="true">
+            <span>Query</span>
+        </div>
+    </li>
+    
+</ul>
+
+                <p class="more"><a href="projects.html">All projects &rarr;</a></p>
+            </div>
+        </section>
+        
+
+        <section id="jobs" class="row">
+            <h2>Jobs</h2>
+            <div>
+                <ul class="lines still">
+                    <li id="waggoner"><b>Engineering lead, Waggoner Financial</b> <span>Five engineers, 100+ staff hours saved a month</span></li>
+                    <li id="founder"><b>Co-founder, Hydrogen and Brass Raven</b> <span class="died">They both died.</span></li>
+                </ul>
+            </div>
+        </section>
         </div>
 
         <img class="trout" src="../static/art/trout-2400.webp" srcset="../static/art/trout-1200.webp 1200w, ../static/art/trout-1600.webp 1600w, ../static/art/trout-2400.webp 2400w" sizes="100vw" width="2400" height="762" loading="lazy" alt="Watercolor of a brook trout leaping, mouth open, over dark water">
 
-        <div class="wrap stack">
-        
-        <section id="writing" class="about">
-            <h2>Writer</h2>
+        <div class="wrap rows">
+        <section id="michigan" class="row">
+            <h2>Life</h2>
             <div>
-                <p>I write about software, mostly what I learn by building it. I post on <a href="https://wyatdoesathing.substack.com" target="_blank" rel="noopener">Substack</a> and on <a href="/blogs">the blog here</a>.</p>
-            </div>
-        </section>
-        
-
-        <section id="life" class="about">
-            <h2>Michigander</h2>
-            <div>
-                <p>I live in Michigan. Right now I'm reading <em><a href="https://useloggit.app/media/83151b5f-e6d0-40c1-a94d-cdd5d2f3985c" target="_blank" rel="noopener">The 7 Habits of Highly Effective People</a></em>, <em><a href="https://useloggit.app/media/f2577e93-55e3-4853-8566-4123e720d3b1" target="_blank" rel="noopener">Dungeon Crawler Carl</a></em>, <em><a href="https://useloggit.app/media/d3182839-bff1-466f-aada-46a975158c47" target="_blank" rel="noopener">The Eye of the World</a></em>, <em><a href="https://useloggit.app/media/390b9fea-ed61-4aa0-be5a-bce46f577962" target="_blank" rel="noopener">Man's Search for Meaning</a></em>, <em><a href="https://useloggit.app/media/2e57b974-e281-4cee-ba4e-e20120ab533c" target="_blank" rel="noopener">Zero to One</a></em> and <em><a href="https://useloggit.app/media/7fb01f64-4416-46f0-bf5e-8470a1782eef" target="_blank" rel="noopener">The Art of Doing Science and Engineering</a></em>. I like to ride dirtbikes, play airsoft, and just make things on the side. There's <a href="/life">more here</a>.</p>
+                <p>I live in Michigan. I like to ride dirtbikes, play airsoft, and just make things on the side.</p>
+                <p class="more"><a href="life.html">More life &rarr;</a></p>
             </div>
         </section>
 
-        <section id="matrix" class="about matrix">
+        <section id="matrix" class="row matrix">
     <div>
         <h2>Taste matrix</h2>
         <p>Loggit asks two things about everything I log: how much I enjoyed it, and how good it is. This is everything I've placed so far. Pick out a cover to see its scores.</p>
@@ -559,23 +480,23 @@ document.querySelectorAll('[data-strip]').forEach(root => {
 
         
 
-        <section id="counter" class="about">
+        <section id="counter" class="row">
             <h2>Counter</h2>
             <div>
                 <div id="counter-section">
                     
-<p class="counter-display" id="counter-value">0</p>
+<p class="counter-display" id="counter-value">203</p>
 <div class="counter-buttons">
     <button hx-post="/decrement" hx-target="#counter-section" hx-swap="innerHTML">-</button>
     <button hx-post="/increment" hx-target="#counter-section" hx-swap="innerHTML">+</button>
 </div>
-<p class="soft">Total clicks: <span id="total-clicks">0</span></p>
+<p class="soft">Total clicks: <span id="total-clicks">15970</span></p>
 
                 </div>
             </div>
         </section>
 
-        <section id="quotes" class="about">
+        <section id="quotes" class="row">
             <h2>Quotes</h2>
             <div>
                 <form class="quotes-form" hx-post="/quote" hx-target="#quotes-list" hx-swap="afterbegin" hx-on::after-request="this.reset()">
@@ -629,6 +550,7 @@ document.querySelectorAll('[data-strip]').forEach(root => {
 
     
 
+    <script src="../static/lines.js" defer></script>
     <script>
     
     if (!window.homeLive) {

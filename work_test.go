@@ -7,17 +7,6 @@ import (
 	"testing"
 )
 
-func renderWorkList(t *testing.T, name string, items []WorkItem) string {
-	t.Helper()
-	parseSiteTemplates(t)
-	var buf bytes.Buffer
-	list := WorkList{ID: "test", Title: "Test", Items: items}
-	if err := templates.ExecuteTemplate(&buf, name, list); err != nil {
-		t.Fatalf("rendering %s: %v", name, err)
-	}
-	return buf.String()
-}
-
 func TestWorkItemsCoverRequestedProjects(t *testing.T) {
 	want := []string{"dispatch", "loggit", "concessioneasy", "rankodex", "minsofzen", "pocketbound"}
 	got := workItems()
@@ -31,23 +20,17 @@ func TestWorkItemsCoverRequestedProjects(t *testing.T) {
 	}
 }
 
-func TestWorkListsRenderImageOrNameAndLink(t *testing.T) {
-	for _, name := range []string{"work-rows", "work-strip"} {
-		page := renderWorkList(t, name, []WorkItem{
-			{Name: "Shot", Slug: "shot", URL: "https://a.example/", Image: "previews/shot.webp"},
-			{Name: "NoShot", Slug: "noshot"},
-		})
-		if !strings.Contains(page, `src="/static/previews/shot.webp`) {
-			t.Errorf("%s: project with an image does not render it", name)
-		}
-		if !strings.Contains(page, `<span class="preview-name" aria-hidden="true">NoShot</span>`) {
-			t.Errorf("%s: project without an image does not show its name instead", name)
-		}
-		if !strings.Contains(page, `rel="noopener">a.example</a>`) {
-			t.Errorf("%s: project with a page does not link to it by domain", name)
-		}
-		if strings.Contains(page, `href=""`) {
-			t.Errorf("%s: project without a URL renders an empty link", name)
+func TestEntriesShowAPictureOrTheName(t *testing.T) {
+	parseSiteTemplates(t)
+	var buf bytes.Buffer
+	err := templates.ExecuteTemplate(&buf, "entries", []*Entry{{Name: "Shot", Slug: "shot", Image: "previews/shot.webp"}, {Name: "NoShot", Slug: "noshot"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := buf.String()
+	for _, want := range []string{`src="/static/previews/shot.webp`, `<span>NoShot</span>`, `href="/projects/noshot"`} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the list is missing %s", want)
 		}
 	}
 }
@@ -85,8 +68,7 @@ func TestHomeRendersBothWorkListsWithUniqueIDs(t *testing.T) {
 	data := PageData{
 		BasePageData: BasePageData{CurrentPage: "home"},
 		Name:         "Wyat",
-		Work:         WorkList{ID: "work", Title: "Work", Items: workItems()},
-		Apps:         WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
+		Groups:       grouped(allEntries(), "")[:2],
 	}
 	var buf bytes.Buffer
 	if err := templates.ExecuteTemplate(&buf, "index.html", data); err != nil {
@@ -95,11 +77,11 @@ func TestHomeRendersBothWorkListsWithUniqueIDs(t *testing.T) {
 	page := buf.String()
 
 	for _, want := range []string{
-		`<section id="work">`,
-		`<section id="apps" data-strip>`,
+		`<section id="work" class="row peeks">`,
+		`<section id="apps" class="row peeks">`,
 		`<h2>Work</h2>`,
 		`<h2>Personal apps</h2>`,
-		`id="apps-life"`,
+		`href="/projects/life"`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("home page is missing %s", want)

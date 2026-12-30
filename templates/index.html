@@ -55,110 +55,68 @@
     {{template "nav" .}}
 
     <header class="hero" id="about">
-        <h1>I'm {{.Name}}.</h1>
-        <p>I lead an engineering team at <a href="#waggoner">Waggoner Financial</a>, build <a href="#dispatch">Dispatch</a>, <a href="#loggit">Loggit</a> and <a href="#rankodex">Rankodex</a> on the side, and have co-founded <a href="#founder">two startups</a>. <span class="died">They both died.</span></p>
-        {{if .Mock.Now}}
-        <dl class="now" aria-label="Currently">
-            <div><dt>Building</dt><dd><a href="https://dispatch.foo" target="_blank" rel="noopener">Dispatch</a></dd></div>
-            <div><dt>Reading</dt><dd><a href="https://useloggit.app/media/390b9fea-ed61-4aa0-be5a-bce46f577962" target="_blank" rel="noopener">Man's Search for Meaning</a></dd></div>
-            <div><dt>Learning</dt><dd>Economics</dd></div>
-            <div><dt>Drawing</dt><dd>Lansing</dd></div>
-        </dl>
-        {{end}}
-        {{template "cover" .}}
+        <div class="wrap">
+            <div>
+                <h1>I'm {{.Name}}.</h1>
+                <p>I lead an engineering team at <a href="#jobs">Waggoner Financial</a>, build <a href="/projects/dispatch">Dispatch</a>, <a href="/projects/loggit">Loggit</a> and <a href="/projects/rankodex">Rankodex</a> on the side, and have co-founded <a href="#jobs">two startups</a>. <span class="died">They both died.</span></p>
+            </div>
+            <dl class="now" aria-label="Currently">
+                <div><dt>Building</dt><dd><a href="/projects/dispatch">Dispatch</a></dd></div>
+                {{if .Drafts}}<div><dt>Drawing</dt><dd><a href="/projects/tiny-lansing">Lansing</a></dd></div>{{end}}
+                <div><dt>Reading</dt><dd><a href="/life#reading">Six books</a></dd></div>
+                <div><dt>Learning</dt><dd>Economics</dd></div>
+            </dl>
+        </div>
+        <img class="cover" src="{{asset "art/mules-2400.webp"}}" srcset="{{asset "art/mules-1200.webp"}} 1200w, {{asset "art/mules-1600.webp"}} 1600w, {{asset "art/mules-2400.webp"}} 2400w" sizes="(max-width: 45rem) 120vw, 100vw" width="2400" height="1626" alt="" fetchpriority="high">
     </header>
 
     <main id="main">
-        <div class="wrap stack">
-        {{if .Mock.Writing}}
-        <section id="writing" class="about">
+        <div class="wrap rows">
+        {{if .Writing}}
+        <section id="writing" class="row">
             <h2>Writing</h2>
-            <ul class="lines dated">
-                {{range .Writing}}
-                <li><span>{{.PublishedOn}}</span><a href="{{.Link}}" target="_blank" rel="noopener">{{.Title}}</a></li>
-                {{end}}
-            </ul>
+            <div>
+                {{template "posts" .Writing}}
+                <p class="more" hx-boost="true"><a href="/blogs">All writing &rarr;</a></p>
+            </div>
         </section>
         {{end}}
-        {{template "work-rows" .Work}}
-        {{template "work-strip" .Apps}}
 
-        {{if .Mock.Lines}}
-        <section id="jobs" class="about">
+        {{range $i, $g := .Groups}}
+        <section id="{{if $i}}apps{{else}}work{{end}}" class="row peeks">
+            <h2>{{.Title}}</h2>
+            <div>
+                {{template "entries" .Entries}}
+                <p class="more" hx-boost="true"><a href="/projects">All projects &rarr;</a></p>
+            </div>
+        </section>
+        {{end}}
+
+        <section id="jobs" class="row">
             <h2>Jobs</h2>
-            <ul class="lines">
-                <li id="waggoner"><span>Engineering lead, Waggoner Financial</span><span>Five engineers, 100+ staff hours saved a month</span></li>
-                <li id="dispatch"><span>Builder, <a href="https://dispatch.foo" target="_blank" rel="noopener">Dispatch</a></span><span>Tauri, Rust, TypeScript and Bun</span></li>
-                <li id="loggit"><span>Builder, <a href="https://useloggit.app" target="_blank" rel="noopener">Loggit</a></span><span>On the <a href="https://apps.apple.com/us/app/loggit-movies-books-games/id6766703437" target="_blank" rel="noopener">App Store</a></span></li>
-                <li id="rankodex"><span>Builder, <a href="https://rankodex.com" target="_blank" rel="noopener">Rankodex</a></span><span><a href="https://rankodex.com/vs/state/california-vs-texas" target="_blank" rel="noopener">California vs Texas</a></span></li>
-                <li id="founder"><span>Co-founder, Hydrogen and Brass Raven</span><span class="died">They both died.</span></li>
-            </ul>
-        </section>
-        {{else}}
-        <section id="waggoner" class="about">
-            <h2>Engineer at Waggoner Financial</h2>
             <div>
-                <p>Since June 2024 I've been building fintech products at Waggoner Financial, where I lead a team of five engineers. We run a TypeScript monorepo (NestJS, GraphQL, Next.js, PostgreSQL, Redis), and I've bootstrapped more than five greenfield projects inside it.</p>
-                <p>A lot of the job is replacing spreadsheets with software. Moving legacy Excel workflows onto real APIs has given staff back more than 100 hours a month.</p>
+                <ul class="lines still">
+                    <li id="waggoner"><b>Engineering lead, Waggoner Financial</b> <span>Five engineers, 100+ staff hours saved a month</span></li>
+                    <li id="founder"><b>Co-founder, Hydrogen and Brass Raven</b> <span class="died">They both died.</span></li>
+                </ul>
             </div>
         </section>
-
-        <section id="dispatch" class="about">
-            <h2>Builder of Dispatch</h2>
-            <div>
-                <p><a href="https://dispatch.foo" target="_blank" rel="noopener">Dispatch</a> is mission control for teams running coding agents. Everyone shares the same tasks, and each agent gets its own copy of the code. Agents are limited to the paths their task declares, with budget caps and verify gates. Dispatch is built with Tauri, Rust, TypeScript and Bun.</p>
-                <p>We are currently in the age of "We can build anything", so I built a tool to make building easier.</p>
-            </div>
-        </section>
-
-        <section id="loggit" class="about">
-            <h2>Builder of Loggit</h2>
-            <div>
-                <p><a href="https://useloggit.app" target="_blank" rel="noopener">Loggit</a> is one feed for everything you watch, read and play: films, TV, books, video games and board games, all on a matrix rating scale. Recommendations are scored against your taste, and you can share boards with friends. It's on the <a href="https://apps.apple.com/us/app/loggit-movies-books-games/id6766703437" target="_blank" rel="noopener">App Store</a>.</p>
-                <p>I built Loggit because all apps right now have no good way to show the quality of the media, and your personal rating. Also, no platform can help you visualize your taste across media. Loggit does both.</p>
-            </div>
-        </section>
-
-        <section id="rankodex" class="about">
-            <h2>Builder of Rankodex</h2>
-            <div>
-                <p><a href="https://rankodex.com" target="_blank" rel="noopener">Rankodex</a> ranks and compares thousands of statistics about countries, US states, cities and counties. Pick any two places and get a head-to-head answer, like <a href="https://rankodex.com/vs/state/california-vs-texas" target="_blank" rel="noopener">California vs Texas</a> or <a href="https://rankodex.com/vs/country/china-vs-united-states" target="_blank" rel="noopener">China vs the USA</a>, or overlay two metrics to see how they correlate.</p>
-                <p>Population data sites are full of numbers but bad at comparing them. Rankodex is built around the comparison.</p>
-            </div>
-        </section>
-
-        <section id="founder" class="about">
-            <h2>Two-time co-founder</h2>
-            <div>
-                <p>I co-founded two startups, Hydrogen and Brass Raven. <span class="died">They both died.</span></p>
-                <p>Other things I've shipped: ngmi (global leaderboards for GitHub PR review time, now offline), <a href="https://github.com/wsoule/Query" target="_blank" rel="noopener">Query</a> (a desktop SQL client), and <a href="/projects">more</a>.</p>
-            </div>
-        </section>
-        {{end}}
         </div>
 
         <img class="trout" src="{{asset "art/trout-2400.webp"}}" srcset="{{asset "art/trout-1200.webp"}} 1200w, {{asset "art/trout-1600.webp"}} 1600w, {{asset "art/trout-2400.webp"}} 2400w" sizes="100vw" width="2400" height="762" loading="lazy" alt="Watercolor of a brook trout leaping, mouth open, over dark water">
 
-        <div class="wrap stack">
-        {{if not .Mock.Writing}}
-        <section id="writing" class="about">
-            <h2>Writer</h2>
+        <div class="wrap rows">
+        <section id="michigan" class="row">
+            <h2>Life</h2>
             <div>
-                <p>I write about software, mostly what I learn by building it. I post on <a href="https://wyatdoesathing.substack.com" target="_blank" rel="noopener">Substack</a> and on <a href="/blogs">the blog here</a>.</p>
-            </div>
-        </section>
-        {{end}}
-
-        <section id="life" class="about">
-            <h2>Michigander</h2>
-            <div>
-                <p>I live in Michigan. {{if not .Mock.Now}}Right now I'm reading <em><a href="https://useloggit.app/media/83151b5f-e6d0-40c1-a94d-cdd5d2f3985c" target="_blank" rel="noopener">The 7 Habits of Highly Effective People</a></em>, <em><a href="https://useloggit.app/media/f2577e93-55e3-4853-8566-4123e720d3b1" target="_blank" rel="noopener">Dungeon Crawler Carl</a></em>, <em><a href="https://useloggit.app/media/d3182839-bff1-466f-aada-46a975158c47" target="_blank" rel="noopener">The Eye of the World</a></em>, <em><a href="https://useloggit.app/media/390b9fea-ed61-4aa0-be5a-bce46f577962" target="_blank" rel="noopener">Man's Search for Meaning</a></em>, <em><a href="https://useloggit.app/media/2e57b974-e281-4cee-ba4e-e20120ab533c" target="_blank" rel="noopener">Zero to One</a></em> and <em><a href="https://useloggit.app/media/7fb01f64-4416-46f0-bf5e-8470a1782eef" target="_blank" rel="noopener">The Art of Doing Science and Engineering</a></em>. {{end}}I like to ride dirtbikes, play airsoft, and just make things on the side. There's <a href="/life">more here</a>.</p>
+                <p>I live in Michigan. I like to ride dirtbikes, play airsoft, and just make things on the side.</p>
+                <p class="more" hx-boost="true"><a href="/life">More life &rarr;</a></p>
             </div>
         </section>
 
         {{if .Matrix}}{{template "matrix" .Matrix}}{{else if .MatrixLater}}<div hx-get="/matrix" hx-trigger="load" hx-swap="outerHTML"></div>{{end}}
 
-        <section id="counter" class="about">
+        <section id="counter" class="row">
             <h2>Counter</h2>
             <div>
                 <div id="counter-section">
@@ -167,7 +125,7 @@
             </div>
         </section>
 
-        <section id="quotes" class="about">
+        <section id="quotes" class="row">
             <h2>Quotes</h2>
             <div>
                 <form class="quotes-form" hx-post="/quote" hx-target="#quotes-list" hx-swap="afterbegin" hx-on::after-request="this.reset()">
@@ -215,6 +173,7 @@
     {{template "footer" .}}
     {{if not .Numbers}}<div hx-get="/numbers" hx-trigger="load" hx-swap="none"></div>{{end}}
 
+    <script src="{{asset "lines.js"}}" defer></script>
     <script>
     // Moving between pages keeps this window, so set up only once.
     if (!window.homeLive) {

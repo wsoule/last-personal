@@ -47,20 +47,12 @@ type PageData struct {
 	BasePageData
 	Name        string
 	Numbers     *HomeNumbers // nil when the database is slow; they follow later
-	Work        WorkList
-	Apps        WorkList
+	Groups      []EntryGroup
+	Drafts      bool
 	Night       bool // the sun is down in Michigan
 	Matrix      *LoggitMatrix
 	MatrixLater bool // Loggit hasn't answered yet, so the page asks again
-	Mock        Mock
 	Writing     []SubstackPost
-}
-
-// Mock switches on ideas being tried out. All off is the page as it is live.
-type Mock struct {
-	Lines   bool // one line per job
-	Now     bool // what I'm doing now, under the intro
-	Writing bool // posts at the top
 }
 
 // Project represents a showcase project with optional live preview
@@ -78,8 +70,9 @@ type Project struct {
 // ProjectsPageData represents data passed to the projects page
 type ProjectsPageData struct {
 	BasePageData
-	Projects []Project
-	Repos    []Repo
+	Groups []EntryGroup
+	Repos  []Repo
+	Tag    string // set when the page shows one tag
 }
 
 // LifePageData represents data passed to the life/personal page
@@ -126,6 +119,7 @@ func main() {
 	funcMap := template.FuncMap{
 		"currentYear": func() int { return time.Now().Year() },
 		"asset":       assetURL,
+		"tagSlug":     tagSlug,
 	}
 	templates = template.Must(template.New("").Funcs(funcMap).ParseGlob("templates/*.html"))
 	template.Must(templates.ParseGlob("templates/partials/*.html"))
@@ -153,6 +147,7 @@ func main() {
 	http.HandleFunc("/blogs", blogsHandler)
 	http.HandleFunc("/blog/", blogHandler)
 	http.HandleFunc("/projects", projectsHandler)
+	http.HandleFunc("/projects/", projectHandler)
 	http.HandleFunc("/life", lifeHandler)
 
 	// Finance calculator pages
@@ -228,11 +223,12 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		BasePageData: BasePageData{CurrentPage: "home"},
 		Name:         "Wyat",
 		Numbers:      numbersNow(),
-		Work:         WorkList{ID: "work", Title: "Work", Items: workItems()},
-		Apps:         WorkList{ID: "apps", Title: "Personal apps", Items: personalApps()},
+		Groups:       grouped(allEntries(), "")[:2],
+		Drafts:       showDrafts,
 		Night:        isNight(time.Now()),
 		Matrix:       loggitMatrix.Matrix(),
 		MatrixLater:  !loggitMatrix.Answered(),
+		Writing:      substackFeed.Now(),
 	}
 
 	err := templates.ExecuteTemplate(w, "index.html", data)
@@ -320,10 +316,10 @@ func (r Repo) URL() string {
 
 // projectsHandler renders the projects showcase page
 func projectsHandler(w http.ResponseWriter, r *http.Request) {
-	data := ProjectsPageData{
-		BasePageData: BasePageData{CurrentPage: "projects"},
-		Projects:     showcaseProjects(),
-		Repos:        goodRepos(),
+	data := projectsPage(r.URL.Query().Get("tag"))
+	if len(data.Groups) == 0 && len(data.Repos) == 0 {
+		notFound(w, r)
+		return
 	}
 
 	err := templates.ExecuteTemplate(w, "projects.html", data)

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings Goal Calculator - Wyat</title>
+    <meta name="description" content="Calculate how much you need to save monthly to reach your financial goals.">
+    
+<meta name="theme-color" content="#b4b9d0">
+<link rel="preload" href="../static/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../static/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="../static/trout.js" data-fish="../static/art/trout-swim.webp" defer></script>
+<script src="../static/eggs.js" data-trout="../static/art/trout-swim.webp" data-mule="../static/art/mule-walk.webp" data-stone="../static/art/stone.webp" data-sage="../static/art/sage.webp" defer></script>
+<script src="../static/htmx-2.0.4.min.js" defer></script>
+<script src="../static/lines.js" defer></script>
+
+
+
+
+
+</head>
+<body>
+    
+<a class="skip" href="#main">Skip to the page</a>
+<div class="bar">
+    <div class="wrap">
+        <a class="brand" href="index.html">
+            <img src="../static/headshot.webp" alt="" width="30" height="30">
+            Wyat
+        </a>
+        <nav aria-label="Main">
+            <a href="blog.html" >Blog</a>
+            <a href="projects.html" >Projects</a>
+            <a href="life.html" >Life</a>
+            <a href="finance.html" aria-current="page">Finance</a>
+        </nav>
+        <a class="write" href="mailto:website@wyat.me">website@wyat.me</a>
+    </div>
+</div>
+
+
+    
+<img class="band hills-band" src="../static/art/mules-1600.webp" width="1600" height="1084" alt="">
+
+
+    <header class="wrap title">
+        <h1>Savings Goal Calculator</h1>
+        <p>Calculate how much you need to save to reach your financial goals.</p>
+    </header>
+
+    <main id="main" class="wrap beside">
+        <div>
+            <section id="calculator">
+                <h2>Input</h2>
+                <form hx-post="/api/savings-goal" hx-target="#result" hx-indicator="#loading">
+                    <div class="form-row">
+                        <label>Goal Amount ($)</label>
+                        <input type="number" name="goalAmount" placeholder="100000" min="1" step="0.01" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Current Age</label>
+                        <input type="number" name="currentAge" placeholder="25" min="1" max="120" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Target Age</label>
+                        <input type="number" name="targetAge" placeholder="65" min="2" max="120" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Current Savings ($)</label>
+                        <input type="number" name="currentSavings" placeholder="5000" min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-row">
+                        <label>Annual Return (%)</label>
+                        <input type="number" name="annualReturn" placeholder="7" min="0" max="50" step="0.1" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit">Calculate</button>
+                        <span id="loading" class="htmx-indicator">Calculating...</span>
+                    </div>
+                </form>
+            </section>
+
+            <section id="result"></section>
+        </div>
+
+        <nav class="aside" aria-label="Other calculators">
+            <h2>Other calculators</h2>
+            <ul>
+                <li><a href="https://wyat.me/finance/contribution-growth">Contribution Growth</a></li>
+                <li><a href="https://wyat.me/finance/investment">Investment</a></li>
+                <li><a href="https://wyat.me/finance/return">Return</a></li>
+                <li><a href="https://wyat.me/finance/loan">Loan</a></li>
+                <li><a href="https://wyat.me/finance/fire">FIRE</a></li>
+                <li><a href="https://wyat.me/finance/inflation">Inflation</a></li>
+                <li><a href="https://wyat.me/finance/debt">Debt</a></li>
+            </ul>
+        </nav>
+    </main>
+
+    
+<footer class="wrap">
+    
+    <p class="links">
+        <a href="mailto:website@wyat.me">website@wyat.me</a>
+        <a href="https://github.com/wsoule" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/wyat-soule" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="../static/wyat_resume.pdf" target="_blank" rel="noopener">Resume</a>
+    </p>
+    
+    <p>&copy; 2026 Wyat</p>
+    <p>Painting: <a href="https://commons.wikimedia.org/wiki/File:Charles_M._Russell_%E2%80%93_When_Mules_Wear_Diamonds_(1921).jpg" target="_blank" rel="noopener">When Mules Wear Diamonds</a> by Charles M. Russell, 1921.</p>
+</footer>
+
+</body>
+</html>

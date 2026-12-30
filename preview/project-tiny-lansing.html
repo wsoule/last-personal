@@ -3,16 +3,17 @@
 <head><meta name="robots" content="noindex">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tiny Lansing - Wyat</title>
-    <meta name="description" content="[One line: what it is, and why Lansing.]">
+    <title>Tiny Lansing – Wyat</title>
+    <meta name="description" content="An isometric map of Lansing">
     
 <meta name="theme-color" content="#b4b9d0">
+<link rel="preload" href="../static/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../static/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../static/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="../static/trout.js" data-fish="../static/art/trout-swim.webp" defer></script>
 <script src="../static/eggs.js" data-trout="../static/art/trout-swim.webp" data-mule="../static/art/mule-walk.webp" data-stone="../static/art/stone.webp" data-sage="../static/art/sage.webp" defer></script>
 <script src="../static/htmx-2.0.4.min.js" defer></script>
+<script src="../static/lines.js" defer></script>
 
 
 
@@ -22,31 +23,30 @@
 <body>
     
 <a class="skip" href="#main">Skip to the page</a>
-<div class="bar" hx-boost="true">
-    <a class="brand" href="/">
-        <img src="../static/headshot.webp" alt="" width="40" height="40">
-        Wyat
-    </a>
-    <nav aria-label="Main">
-        <a href="/blogs" aria-current="page">Blog</a>
-        <a href="/projects" >Projects</a>
-        <a href="/life" >Life</a>
-        <a href="/finance" >Finance</a>
-    </nav>
+<div class="bar">
+    <div class="wrap">
+        <a class="brand" href="index.html">
+            <img src="../static/headshot.webp" alt="" width="30" height="30">
+            Wyat
+        </a>
+        <nav aria-label="Main">
+            <a href="blog.html" >Blog</a>
+            <a href="projects.html" aria-current="page">Projects</a>
+            <a href="life.html" >Life</a>
+            <a href="finance.html" >Finance</a>
+        </nav>
+        <a class="write" href="mailto:website@wyat.me">website@wyat.me</a>
+    </div>
 </div>
 
 
-    <header class="hero short">
-        <h1>Tiny Lansing</h1>
-        
-        
-<img class="cover" src="../static/art/mules-2400.webp" srcset="../static/art/mules-1200.webp 1200w, ../static/art/mules-1600.webp 1600w, ../static/art/mules-2400.webp 2400w" sizes="(max-width: 45rem) 120vw, 100vw" width="2400" height="1626" alt="" fetchpriority="high">
-
-    </header>
-
-    <main id="main" class="wrap beside">
-        <article>
-            <p><img src="../static/blog/mock/map.svg" alt="Placeholder for the finished map"></p>
+    <main id="main" class="wrap rows">
+        <div class="row story">
+            <p class="crumb"><a href="projects.html">Projects</a></p>
+            <article>
+                <h1>Tiny Lansing</h1>
+                <p class="lead">An isometric map of Lansing</p>
+                <p><img src="../static/blog/mock/map.svg" alt="Placeholder for the finished map"></p>
 <table>
 <thead>
 <tr>
@@ -99,26 +99,20 @@
 <li>[what's left]</li>
 </ul>
 
-        </article>
-
-        <nav class="aside" aria-label="This post">
+            </article>
             
-            <div class="contents">
-                <h2>Contents</h2>
-                <ul>
-                    
-                    <li><a href="#first-try">First try</a></li>
-                    
-                    <li><a href="#what-broke">What broke</a></li>
-                    
-                    <li><a href="#the-bill">The bill</a></li>
-                    
-                    <li><a href="#next">Next</a></li>
-                    
-                </ul>
-            </div>
+            <aside class="facts">
+                
+                
+                
+                
+                <a href="#first-try">First try</a><a href="#what-broke">What broke</a><a href="#the-bill">The bill</a><a href="#next">Next</a>
+            </aside>
             
-            <p hx-boost="true"><a href="/blogs">All posts</a></p>
+        </div>
+        <nav class="row turn" aria-label="More projects">
+            <a href="project-pocketbound.html"><span>&larr; Previous</span> <b>Pocketbound</b></a>
+            <a class="next" href="project-life.html"><span>Next &rarr;</span> <b>Life</b></a>
         </nav>
     </main>
 
