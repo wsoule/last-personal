@@ -9,46 +9,33 @@
 </head>
 <body>
     {{template "nav" .}}
+    {{template "band" .}}
 
-    <header class="hero short">
-        <h1>Blog</h1>
-        <p>I write about software, mostly what I learn by building it.</p>
-        {{template "cover" .}}
-    </header>
+    <main id="main" class="wrap rows">
+        <header class="row">
+            <h1>Blog</h1>
+            <p>I write about software, mostly what I learn by building it. <a href="{{.SubstackURL}}" target="_blank" rel="noopener">Get it by email</a></p>
+        </header>
 
-    <main id="main" class="wrap stack">
         {{if .Posts}}
-        <section id="posts">
+        <section id="posts" class="row">
             <h2>Posts</h2>
-            <ul class="products" hx-boost="true">
+            <ul class="lines dated" hx-boost="true">
                 {{range .Posts}}
-                <li>
-                    <p class="soft">{{.PublishedOn}}</p>
-                    <div>
-                        <h3><a href="/blog/{{.Slug}}">{{.Title}}</a></h3>
-                        {{if .Summary}}<p>{{.Summary}}</p>{{end}}
-                    </div>
-                </li>
+                <li><a href="/blog/{{.Slug}}"><span>{{.PublishedOn}}</span> <b>{{.Title}}</b></a></li>
                 {{end}}
             </ul>
         </section>
         {{else if not .SubstackPosts}}
-        <p>No blog posts yet.</p>
+        <p class="row">No blog posts yet.</p>
         {{end}}
 
         {{if .SubstackPosts}}
-        <section id="substack">
+        <section id="substack" class="row">
             <h2>From Substack</h2>
-            <p>Longer pieces, delivered by email. <a href="{{.SubstackURL}}" target="_blank" rel="noopener">Subscribe</a></p>
-            <ul class="products">
+            <ul class="lines dated">
                 {{range .SubstackPosts}}
-                <li>
-                    <p class="soft">{{.PublishedOn}}</p>
-                    <div>
-                        <h3><a href="{{.Link}}" target="_blank" rel="noopener">{{.Title}}</a></h3>
-                        {{with .Excerpt}}<p>{{.}}</p>{{end}}
-                    </div>
-                </li>
+                <li><a href="{{.Link}}" target="_blank" rel="noopener"><span>{{.PublishedOn}}</span> <b>{{.Title}}</b>{{with .Excerpt}} <span>{{.}}</span>{{end}}</a></li>
                 {{end}}
             </ul>
         </section>

@@ -10,47 +10,26 @@
 <body>
     {{template "nav" .}}
 
-    <header class="hero short">
-        <h1>Finance Calculators</h1>
-        <p>Tools to help you plan and understand your finances.</p>
-        {{template "cover" .}}
-    </header>
+    {{template "band" .}}
 
-    <main id="main" class="wrap">
-        <ul class="products">
-            <li>
-                <h3><a href="/finance/savings-goal">Savings Goal</a></h3>
-                <p>How much to save monthly</p>
-            </li>
-            <li>
-                <h3><a href="/finance/contribution-growth">Contribution Growth</a></h3>
-                <p>Project recurring contributions</p>
-            </li>
-            <li>
-                <h3><a href="/finance/investment">Investment</a></h3>
-                <p>Recurring stock investments</p>
-            </li>
-            <li>
-                <h3><a href="/finance/return">Return</a></h3>
-                <p>Total and annualized returns</p>
-            </li>
-            <li>
-                <h3><a href="/finance/loan">Loan</a></h3>
-                <p>Loan vs investing comparison</p>
-            </li>
-            <li>
-                <h3><a href="/finance/fire">FIRE</a></h3>
-                <p>When can you retire?</p>
-            </li>
-            <li>
-                <h3><a href="/finance/inflation">Inflation</a></h3>
-                <p>Future purchasing power</p>
-            </li>
-            <li>
-                <h3><a href="/finance/debt">Debt</a></h3>
-                <p>Debt payoff calculator</p>
-            </li>
-        </ul>
+    <main id="main" class="wrap rows">
+        <header class="row">
+            <h1>Finance</h1>
+            <p>Tools to help you plan and understand your finances.</p>
+        </header>
+        <section class="row">
+            <h2>Calculators</h2>
+            <ul class="lines">
+                <li><a href="/finance/savings-goal"><b>Savings Goal</b> <span>How much to save monthly</span></a></li>
+                <li><a href="/finance/contribution-growth"><b>Contribution Growth</b> <span>Project recurring contributions</span></a></li>
+                <li><a href="/finance/investment"><b>Investment</b> <span>Recurring stock investments</span></a></li>
+                <li><a href="/finance/return"><b>Return</b> <span>Total and annualized returns</span></a></li>
+                <li><a href="/finance/loan"><b>Loan</b> <span>Loan vs investing comparison</span></a></li>
+                <li><a href="/finance/fire"><b>FIRE</b> <span>When can you retire?</span></a></li>
+                <li><a href="/finance/inflation"><b>Inflation</b> <span>Future purchasing power</span></a></li>
+                <li><a href="/finance/debt"><b>Debt</b> <span>Debt payoff calculator</span></a></li>
+            </ul>
+        </section>
     </main>
 
     {{template "footer" .}}

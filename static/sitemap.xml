@@ -2,23 +2,91 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://wyat.me</loc>
-        <lastmod>2026-12-26</lastmod>
+        <lastmod>2026-12-30</lastmod>
     </url>
     <url>
         <loc>https://wyat.me/projects</loc>
-        <lastmod>2026-12-26</lastmod>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/dispatch</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/loggit</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/concessioneasy</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/rankodex</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/minsofzen</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/pocketbound</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/life</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/write</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/morning-brief</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/offscript</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/slides</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/excalidraw</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/devsweep</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/jev-downloads</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/query</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/ngmi</loc>
+        <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+        <loc>https://wyat.me/projects/audioparrot</loc>
+        <lastmod>2026-12-30</lastmod>
     </url>
     <url>
         <loc>https://wyat.me/life</loc>
-        <lastmod>2026-12-26</lastmod>
+        <lastmod>2026-12-30</lastmod>
     </url>
     <url>
         <loc>https://wyat.me/blogs</loc>
-        <lastmod>2026-12-26</lastmod>
+        <lastmod>2026-12-30</lastmod>
     </url>
     <url>
         <loc>https://wyat.me/finance</loc>
-        <lastmod>2026-12-26</lastmod>
+        <lastmod>2026-12-30</lastmod>
     </url>
     <url>
         <loc>https://wyat.me/static/wyat_resume.pdf</loc>

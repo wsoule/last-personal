@@ -30,7 +30,7 @@ func viewHome(t *testing.T, limit time.Duration) string {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", w.Code)
 	}
-	if !strings.Contains(w.Body.String(), `<section id="waggoner"`) || !strings.Contains(w.Body.String(), "</html>") {
+	if !strings.Contains(w.Body.String(), `<li id="waggoner"`) || !strings.Contains(w.Body.String(), "</html>") {
 		t.Fatal("home page is not complete")
 	}
 	return w.Body.String()
