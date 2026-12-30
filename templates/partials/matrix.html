@@ -3,7 +3,6 @@
 <section id="matrix" class="row matrix">
     <div>
         <h2>Taste matrix</h2>
-        <p>Loggit asks two things about everything I log: how much I enjoyed it, and how good it is. This is everything I've placed so far. Pick out a cover to see its scores.</p>
         <div class="kinds" role="group" aria-label="Show">
             <label><input type="radio" name="kind" value="all" checked>All {{len .Points}}</label>
             {{- range .Kinds}}
@@ -12,7 +11,7 @@
         </div>
     </div>
     <div>
-        <p class="ends"><span>{{.TopLeft}}</span><span class="axis">Quality &uarr;</span><span>{{.TopRight}}</span></p>
+        <p class="axis">Quality &uarr;</p>
         <div class="plot" tabindex="0" role="group" aria-label="Taste matrix. Plus and minus zoom, the arrow keys move around, and 0 shows it all. The list below has every score.">
             <div class="world">
                 <div class="points" aria-hidden="true">
@@ -22,15 +21,14 @@
                 </div>
             </div>
         </div>
-        <p class="ends"><span>{{.BottomLeft}}</span><span class="axis">Enjoyment &rarr;</span><span>{{.BottomRight}}</span></p>
+        <p class="axis across">Enjoyment &rarr;</p>
         <div class="zoom strip-buttons" hidden>
             <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
             <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
-            <button type="button" data-zoom="all">Whole matrix</button>
-            <span class="soft"></span>
+            <button type="button" data-zoom="all" aria-label="Whole matrix">Fit</button>
         </div>
         <details>
-            <summary>See it as a list</summary>
+            <summary>List</summary>
             <table>
                 <thead><tr><th scope="col">Title</th><th scope="col">Enjoyment</th><th scope="col">Quality</th></tr></thead>
                 <tbody>

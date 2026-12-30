@@ -20,7 +20,7 @@ func TestTallyLimitStopsOneVisitorButNotTheNext(t *testing.T) {
 	if l.allow(troutCaught, "a", now) {
 		t.Error("a visitor got past the daily limit")
 	}
-	if !l.allow(respectsPaid, "a", now) {
+	if !l.allow("another", "a", now) {
 		t.Error("the limit on one count held back the other")
 	}
 	if !l.allow(troutCaught, "b", now) {
@@ -60,11 +60,11 @@ func TestTallyHandlerCountsUpToTheLimit(t *testing.T) {
 	t.Cleanup(func() { addToCount = saved; tallies = tallyLimit{} })
 
 	send := func(method, site string) *httptest.ResponseRecorder {
-		r := httptest.NewRequest(method, "/respects", nil)
+		r := httptest.NewRequest(method, "/trout", nil)
 		r.Header.Set("X-Real-IP", "203.0.113.7")
 		r.Header.Set("Sec-Fetch-Site", site)
 		w := httptest.NewRecorder()
-		tallyHandler(respectsPaid)(w, r)
+		tallyHandler(troutCaught)(w, r)
 		return w
 	}
 

@@ -15,12 +15,9 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-// The small surprises on the site. Two of them keep a count that every visitor
-// shares, stored beside the page views in the counters collection.
-const (
-	troutCaught  = "troutCaught"
-	respectsPaid = "respectsPaid"
-)
+// The small surprises on the site. The trout keeps a count that every visitor shares,
+// stored beside the page views in the counters collection.
+const troutCaught = "troutCaught"
 
 const (
 	// tallyPerVisitor is how much one visitor can add to one count in a day.

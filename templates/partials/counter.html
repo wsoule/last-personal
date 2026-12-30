@@ -5,5 +5,5 @@
     <button hx-post="/decrement" hx-target="#counter-section" hx-swap="innerHTML">-</button>
     <button hx-post="/increment" hx-target="#counter-section" hx-swap="innerHTML">+</button>
 </div>
-<p class="soft">Total clicks: <span id="total-clicks">{{if .}}{{.TotalClicks}}{{end}}</span></p>
+<p class="soft"><span id="total-clicks">{{if .}}{{.TotalClicks}}{{end}}</span> clicks</p>
 {{end}}

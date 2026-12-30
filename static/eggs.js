@@ -22,7 +22,6 @@
     note.setAttribute('role', 'status');
     let noteTimer;
     const say = (...inside) => {
-        if (graves) return;
         if (!note.isConnected) document.body.append(note);
         note.replaceChildren(...inside);
         note.style.animation = 'none';
@@ -49,54 +48,14 @@
         if (n) small.textContent = `${plural(n, 'trout', 'trout')} caught here so far`;
     };
 
-    /* 2. The startup graveyard, under "They both died". */
-    let graves = null, cameFrom = null;
-    const closeGraves = () => {
-        if (!graves) return;
-        const inside = graves.contains(document.activeElement);
-        graves.remove();
-        graves = null;
-        if (inside && cameFrom && cameFrom.isConnected) cameFrom.focus({ preventScroll: true });
-    };
-    const payRespects = async () => {
-        const here = graves;
-        if (!still.matches) {
-            const f = make('span', { className: 'paid', textContent: 'F' });
-            f.style.marginLeft = (Math.random() * 8 - 4) + 'rem';
-            f.onanimationend = () => f.remove();
-            here.append(f);
-        }
-        const n = await tally('/respects');
-        if (n) here.querySelector('.soft').textContent = `${plural(n, 'respect', 'respects')} paid`;
-    };
-    const openGraves = from => {
-        if (graves) return;
-        note.replaceChildren();
-        cameFrom = from;
-        const stones = make('div', { className: 'stones' }, make('p', {}, 'Hydrogen'), make('p', {}, 'Brass Raven'));
-        for (const stone of stones.children) stone.style.backgroundImage = `url(${art.stone})`;
-        const turf = make('div', { className: 'turf' });
-        turf.style.backgroundImage = `url(${art.sage})`;
-        const touch = matchMedia('(pointer: coarse)').matches;
-        const pay = make('button', { type: 'button', textContent: touch ? 'Pay respects' : 'Press F to pay respects', onclick: payRespects });
-        const leave = make('button', { type: 'button', className: 'btn-link', textContent: 'Leave', onclick: closeGraves });
-        const count = make('p', { className: 'soft' });
-        count.setAttribute('role', 'status');
-        graves = make('div', { className: 'graves' }, stones, turf, make('strong', {}, 'They both died'), make('div', { className: 'graves-row' }, pay, leave, count));
-        graves.setAttribute('role', 'dialog');
-        graves.setAttribute('aria-label', 'Startup graveyard');
-        document.body.append(graves);
-        pay.focus({ preventScroll: true });
-    };
-
-    /* 3. The barn's light. */
+    /* 2. The barn's light. */
     const barnLight = button => {
         const on = button.getAttribute('aria-pressed') !== 'true';
         button.style.setProperty('--lit', `url(${button.dataset.lit})`);
         button.setAttribute('aria-pressed', on);
     };
 
-    /* 4. The loose mule. The sheet holds the body, then its four legs, each on
+    /* 3. The loose mule. The sheet holds the body, then its four legs, each on
        the same small frame with the point it swings from. */
     const frameW = 393, frameH = 508;
     const legs = [[2, 141, 315, 0], [4, 300, 302, 1.75], [1, 69, 311, 3.14], [3, 216, 307, 4.9]];
@@ -217,11 +176,6 @@
 
     // Each page gets set up when it arrives, whether loaded or swapped in.
     const setUp = () => {
-        closeGraves();
-        for (const el of document.querySelectorAll('.died')) {
-            el.tabIndex = 0;
-            el.setAttribute('role', 'button');
-        }
         counterWatch.disconnect();
         clearTimeout(dressed);
         dressed = 0;
@@ -249,7 +203,6 @@
         if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || e.timeStamp - down.t > 400) return;
         const { x, y } = down;
         down = null;
-        if (graves && !graves.contains(e.target)) return closeGraves();
         const bar = window.troutBar || {};
         if (bar.at && bar.at(x, y, e.pointerType === 'mouse' ? 2 : 14)) {
             if (e.target.closest(controls)) return;
@@ -260,8 +213,7 @@
     addEventListener('mousedown', e => { if (e.detail > 1 && e.target.closest('.hero') && onCowboy(e.clientX, e.clientY)) e.preventDefault(); });
 
     addEventListener('click', e => {
-        const died = e.target.closest('.died'), barn = e.target.closest('.barn-light');
-        if (died) openGraves(died);
+        const barn = e.target.closest('.barn-light');
         if (barn) barnLight(barn);
     });
 
@@ -270,14 +222,6 @@
     addEventListener('keydown', e => {
         if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
         if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
-        if (graves) {
-            if (e.key === 'Escape') return closeGraves();
-            if (e.key.toLowerCase() === 'f' && !e.repeat) return void payRespects();
-        }
-        if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('died')) {
-            e.preventDefault();
-            return openGraves(e.target);
-        }
         if (e.key.length !== 1 || e.repeat) return;
         typed = (typed + e.key.toLowerCase()).slice(-6);
         if (typed.endsWith('yeehaw')) looseMule();

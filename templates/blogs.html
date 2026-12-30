@@ -14,7 +14,7 @@
     <main id="main" class="wrap rows">
         <header class="row">
             <h1>Blog</h1>
-            <p>I write about software, mostly what I learn by building it. <a href="{{.SubstackURL}}" target="_blank" rel="noopener">Get it by email</a></p>
+            <p><a href="{{.SubstackURL}}" target="_blank" rel="noopener">Get it by email</a></p>
         </header>
 
         {{if .Posts}}
@@ -27,12 +27,12 @@
             </ul>
         </section>
         {{else if not .SubstackPosts}}
-        <p class="row">No blog posts yet.</p>
+        <p class="row">Nothing yet.</p>
         {{end}}
 
         {{if .SubstackPosts}}
         <section id="substack" class="row">
-            <h2>From Substack</h2>
+            <h2>Substack</h2>
             <ul class="lines dated">
                 {{range .SubstackPosts}}
                 <li><a href="{{.Link}}" target="_blank" rel="noopener"><span>{{.PublishedOn}}</span> <b>{{.Title}}</b>{{with .Excerpt}} <span>{{.}}</span>{{end}}</a></li>

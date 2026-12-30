@@ -194,6 +194,7 @@ var firstPosts = []SubstackPost{
 // newSubstackCache builds a cache backed by the live feed at feedURL.
 func newSubstackCache(feedURL string, ttl time.Duration) *substackCache {
 	c := &substackCache{
+		posts: firstPosts,
 		ttl:   ttl,
 		now:   time.Now,
 		fetch: func() ([]SubstackPost, error) { return fetchSubstackFeed(feedURL) },

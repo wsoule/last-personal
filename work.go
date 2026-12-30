@@ -10,7 +10,7 @@ import (
 type WorkItem struct {
 	Name    string
 	Slug    string
-	Tagline string
+	Tagline string // what the line beside the name doesn't say
 	URL     string
 	// Image is the preview screenshot's path under static/, set only when
 	// the file exists so a missing screenshot falls back to a text card.
@@ -31,39 +31,36 @@ const previewDir = "previews"
 func workItems() []WorkItem {
 	items := []WorkItem{
 		{
-			Name:    "Dispatch",
-			Slug:    "dispatch",
-			Tagline: "Mission control for teams running coding agents. Everyone shares the same tasks, and each agent gets its own copy of the code.",
-			URL:     "https://dispatch.foo",
+			Name: "Dispatch",
+			Slug: "dispatch",
+			URL:  "https://dispatch.foo",
 		},
 		{
-			Name:    "Loggit",
-			Slug:    "loggit",
-			Tagline: "One library for everything you watch, read and play, rated on a taste matrix: how much you enjoyed it against how good it is.",
-			URL:     "https://useloggit.app",
+			Name: "Loggit",
+			Slug: "loggit",
+			URL:  "https://useloggit.app",
 		},
 		{
 			Name:    "ConcessionEasy",
 			Slug:    "concessioneasy",
-			Tagline: "A concession stand register for school booster clubs. Volunteers ring up sales on their own phones; it works offline, shows the exact change, and adds every phone into one total.",
+			Tagline: "Works offline, on every volunteer's own phone.",
 			URL:     "https://concessioneasy.com",
 		},
 		{
-			Name:    "Rankodex",
-			Slug:    "rankodex",
-			Tagline: "Rank and compare thousands of statistics about countries, states, cities and counties, head to head.",
-			URL:     "https://rankodex.com",
+			Name: "Rankodex",
+			Slug: "rankodex",
+			URL:  "https://rankodex.com",
 		},
 		{
 			Name:    "Minutes of Zen",
 			Slug:    "minsofzen",
-			Tagline: "Contract work: rebuilt a Zentangle studio's site on Shopify and moved all ~500 of its subscriptions over with no downtime.",
+			Tagline: "About 500 subscriptions moved, with no downtime.",
 			URL:     "https://minsofzen.com",
 		},
 		{
 			Name:    "Pocketbound",
 			Slug:    "pocketbound",
-			Tagline: "Pocket size volumes, 3½ × 5½ inches, bound by hand. Whole books split at chapter breaks.",
+			Tagline: "3½ × 5½ inches, split at chapter breaks.",
 			URL:     "https://pocketbound.store",
 		},
 	}
@@ -77,45 +74,45 @@ func personalApps() []WorkItem {
 		{
 			Name:    "Life",
 			Slug:    "life",
-			Tagline: "My second brain: tasks, notes, calendar and chat in one app.",
+			Tagline: "Tasks, notes, calendar and chat in one app.",
 		},
 		{
 			Name:    "Write",
 			Slug:    "write",
-			Tagline: "A dead-simple Markdown writing app for macOS: one window, one column of text, nothing else in the way.",
+			Tagline: "One window, one column of text, nothing else in the way.",
 			URL:     "https://github.com/wsoule/Write",
 		},
 		{
 			Name:    "Morning Brief",
 			Slug:    "morning-brief",
-			Tagline: "Every morning it prints Morning Brew, 1440 and TLDR in full as one newspaper, with the ads cut, duplicate stories merged, and the day's weather and calendar on the front page.",
+			Tagline: "Morning Brew, 1440 and TLDR, with the ads cut and the weather on the front page.",
 		},
 		{
 			Name:    "Offscript",
 			Slug:    "offscript",
-			Tagline: "A teleprompter that follows your voice. Go off script and it waits; skip a few words and it catches up.",
+			Tagline: "Go off script and it waits.",
 			URL:     "https://offscript.up.railway.app",
 		},
 		{
 			Name:    "Slides for iPad",
 			Slug:    "slides",
-			Tagline: "Slide decks drawn with Apple Pencil, with Excalidraw-style shapes. Exports to PDF, PNG and editable PowerPoint.",
+			Tagline: "Exports to PDF, PNG and PowerPoint.",
 		},
 		{
 			Name:    "Excalidraw fork",
 			Slug:    "excalidraw",
-			Tagline: "Excalidraw with a presentation mode: slides that replay as they were drawn, a pen and laser pointer, and video and PDF export.",
+			Tagline: "Excalidraw with a presentation mode.",
 			URL:     "https://wsoule.github.io/excalidraw/",
 		},
 		{
 			Name:    "devsweep",
 			Slug:    "devsweep",
-			Tagline: "Cleans up the dev servers and old worktrees my coding agents leave behind.",
+			Tagline: "Dev servers and old worktrees, gone.",
 		},
 		{
 			Name:    "jev-downloads",
 			Slug:    "jev-downloads",
-			Tagline: "Asks an AI model where each new download should go, and nothing moves until I click.",
+			Tagline: "Nothing moves until I click.",
 		},
 	}
 	return withPreviews(items)

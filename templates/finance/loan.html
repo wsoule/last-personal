@@ -13,13 +13,11 @@
     {{template "band" .}}
     <header class="wrap title">
         <h1>Loan vs Investing</h1>
-        <p>Compare the cost of a loan against potential investment returns.</p>
     </header>
 
     <main id="main" class="wrap beside">
         <div>
             <section id="calculator">
-                <h2>Input</h2>
                 <form hx-post="/api/loan-comparison" hx-target="#result" hx-indicator="#loading">
                     <div class="form-row">
                         <label>Loan Amount ($)</label>
@@ -48,7 +46,6 @@
         </div>
 
         <nav class="aside" aria-label="Other calculators">
-            <h2>Other calculators</h2>
             <ul>
                 <li><a href="/finance/savings-goal">Savings Goal</a></li>
                 <li><a href="/finance/contribution-growth">Contribution Growth</a></li>

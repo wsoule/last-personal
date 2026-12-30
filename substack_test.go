@@ -296,7 +296,7 @@ func TestBlogsHandlerRendersSubstackPosts(t *testing.T) {
 	}
 	body := rec.Body.String()
 	for _, want := range []string{
-		"From Substack",
+		`id="substack"`,
 		"Shipping beats planning",
 		"https://wyatdoesathing.substack.com/p/shipping",
 		"A short note on specs.",
@@ -320,10 +320,10 @@ func TestBlogsHandlerRendersEmptyStateWhenSubstackIsDown(t *testing.T) {
 	}
 	body := rec.Body.String()
 	// blogs/ holds no posts and the feed is down, so the page says so.
-	if !strings.Contains(body, "No blog posts yet.") {
+	if !strings.Contains(body, "Nothing yet.") {
 		t.Error("body missing the empty state")
 	}
-	if strings.Contains(body, "From Substack") {
+	if strings.Contains(body, `id="substack"`) {
 		t.Error("body should omit the Substack section entirely when there are no posts")
 	}
 }

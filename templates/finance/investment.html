@@ -12,14 +12,12 @@
 
     {{template "band" .}}
     <header class="wrap title">
-        <h1>Investment Calculator</h1>
-        <p>Calculate returns on recurring stock investments using historical data.</p>
+        <h1>Investment</h1>
     </header>
 
     <main id="main" class="wrap beside">
         <div>
             <section id="calculator">
-                <h2>Input</h2>
                 <form hx-post="/api/investment-calc" hx-target="#result" hx-indicator="#loading">
                     <div class="form-row">
                         <label>Ticker Symbol</label>
@@ -55,7 +53,6 @@
         </div>
 
         <nav class="aside" aria-label="Other calculators">
-            <h2>Other calculators</h2>
             <ul>
                 <li><a href="/finance/savings-goal">Savings Goal</a></li>
                 <li><a href="/finance/contribution-growth">Contribution Growth</a></li>

@@ -58,7 +58,7 @@
         <div class="wrap">
             <div>
                 <h1>I'm {{.Name}}.</h1>
-                <p>I lead an engineering team at <a href="#jobs">Waggoner Financial</a>, build <a href="/projects/dispatch">Dispatch</a>, <a href="/projects/loggit">Loggit</a> and <a href="/projects/rankodex">Rankodex</a> on the side, and have co-founded <a href="#jobs">two startups</a>. <span class="died">They both died.</span></p>
+                <p>I lead an engineering team at <a href="#jobs">Waggoner Financial</a> and build <a href="/projects/dispatch">Dispatch</a>, <a href="/projects/loggit">Loggit</a> and <a href="/projects/rankodex">Rankodex</a> on the side.</p>
             </div>
             <dl class="now" aria-label="Currently">
                 <div><dt>Building</dt><dd><a href="/projects/dispatch">Dispatch</a></dd></div>
@@ -76,7 +76,7 @@
             <h2>Writing</h2>
             <div>
                 {{template "posts" .Writing}}
-                <p class="more" hx-boost="true"><a href="/blogs">All writing &rarr;</a></p>
+                <p class="more" hx-boost="true"><a href="/blogs" aria-label="All writing">All &rarr;</a></p>
             </div>
         </section>
         {{end}}
@@ -86,17 +86,16 @@
             <h2>{{.Title}}</h2>
             <div>
                 {{template "entries" .Entries}}
-                <p class="more" hx-boost="true"><a href="/projects">All projects &rarr;</a></p>
+                {{if $i}}<p class="more" hx-boost="true"><a href="/projects" aria-label="All projects">All &rarr;</a></p>{{end}}
             </div>
         </section>
         {{end}}
 
         <section id="jobs" class="row">
-            <h2>Jobs</h2>
+            <h2>Job</h2>
             <div>
                 <ul class="lines still">
                     <li id="waggoner"><b>Engineering lead, Waggoner Financial</b> <span>Five engineers, 100+ staff hours saved a month</span></li>
-                    <li id="founder"><b>Co-founder, Hydrogen and Brass Raven</b> <span class="died">They both died.</span></li>
                 </ul>
             </div>
         </section>
@@ -109,7 +108,7 @@
             <h2>Life</h2>
             <div>
                 <p>I live in Michigan. I like to ride dirtbikes, play airsoft, and just make things on the side.</p>
-                <p class="more" hx-boost="true"><a href="/life">More life &rarr;</a></p>
+                <p class="more" hx-boost="true"><a href="/life" aria-label="More life">More &rarr;</a></p>
             </div>
         </section>
 
@@ -129,12 +128,10 @@
             <div>
                 <form class="quotes-form" hx-post="/quote" hx-target="#quotes-list" hx-swap="afterbegin" hx-disabled-elt="find button" hx-on::after-request="event.detail.successful ? this.reset() : (this.querySelector('[role=status]').textContent = 'Try again.')">
                     <div class="form-row">
-                        <label for="name">Name</label>
-                        <input type="text" id="name" name="name" maxlength="80" placeholder="Anonymous">
+                        <input type="text" id="name" name="name" maxlength="80" placeholder="Name" aria-label="Name, or leave it blank to stay anonymous">
                     </div>
                     <div class="form-row">
-                        <label for="quote">Quote</label>
-                        <input type="text" id="quote" name="quote" maxlength="500" required>
+                        <input type="text" id="quote" name="quote" maxlength="500" placeholder="Quote" aria-label="Quote" required>
                     </div>
                     <div class="quote-send">
                         <button type="submit">Submit</button>
@@ -162,7 +159,7 @@
                 <a href="https://linkedin.com/in/wyat-soule" target="_blank" rel="noopener">LinkedIn</a>
                 <a href="{{asset "wyat_resume.pdf"}}" target="_blank" rel="noopener">Resume</a>
             </p>
-            <p>Page views: <span id="page-views">{{with .Numbers}}{{.PageViews}}{{end}}</span></p>
+            <p><span id="page-views">{{with .Numbers}}{{.PageViews}}{{end}}</span> views</p>
             {{if .Night}}
             <img class="barn-photo" src="{{asset "art/barn-night-2400.webp"}}" srcset="{{asset "art/barn-night-1200.webp"}} 1200w, {{asset "art/barn-night-2400.webp"}} 2400w" sizes="(max-width: 45rem) 150vw, 100vw" width="2400" height="1906" loading="lazy" alt="A log barn in the sagebrush under the Teton mountains and a sky full of stars">
             {{else}}

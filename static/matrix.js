@@ -183,8 +183,6 @@
     document.addEventListener('pointerdown', e => { if (!plot.contains(e.target)) show(null); });
     document.querySelector('.kinds').addEventListener('change', () => show(null));
 
-    const mac = /Mac/.test(navigator.platform);
-    bar.querySelector('.soft').textContent = matchMedia('(pointer: coarse)').matches ? 'Pinch to zoom, drag to look around' : `${mac ? '⌘' : 'Ctrl'} and scroll to zoom, drag to look around`;
     bar.hidden = false;
     button.out.disabled = button.all.disabled = true;
 })();

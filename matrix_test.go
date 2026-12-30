@@ -73,7 +73,7 @@ func TestHomeShowsTheMatrixOnlyWhenThereIsOne(t *testing.T) {
 	page := render(m)
 	for _, want := range []string{
 		`style="left: 86%; top: 85%"`, `/w92/a.jpg 92w, https://image.tmdb.org/t/p/w342/a.jpg 342w"`, `data-title="Latest &lt;film&gt;"`, `>Films 2</label>`,
-		`<span>Hot take</span>`, `<td>86</td><td>15</td>`, `/static/matrix.js`,
+		`data-corner="Guilty pleasure"`, `<td>86</td><td>15</td>`, `/static/matrix.js`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %s", want)

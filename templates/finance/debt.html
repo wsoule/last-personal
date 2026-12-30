@@ -12,14 +12,12 @@
 
     {{template "band" .}}
     <header class="wrap title">
-        <h1>Debt Payoff Calculator</h1>
-        <p>See how long it takes to pay off debt and how extra payments help.</p>
+        <h1>Debt Payoff</h1>
     </header>
 
     <main id="main" class="wrap beside">
         <div>
             <section id="calculator">
-                <h2>Input</h2>
                 <form hx-post="/api/debt-calc" hx-target="#result" hx-indicator="#loading">
                     <div class="form-row">
                         <label>Debt Amount ($)</label>
@@ -48,7 +46,6 @@
         </div>
 
         <nav class="aside" aria-label="Other calculators">
-            <h2>Other calculators</h2>
             <ul>
                 <li><a href="/finance/savings-goal">Savings Goal</a></li>
                 <li><a href="/finance/contribution-growth">Contribution Growth</a></li>

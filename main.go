@@ -152,7 +152,6 @@ func main() {
 	http.HandleFunc("/quote", rateLimitMiddleware(quoteHandler, 5)) // 5 requests per minute
 	http.HandleFunc("/ws", wsHandler)
 	http.HandleFunc("/trout", tallyHandler(troutCaught))
-	http.HandleFunc("/respects", tallyHandler(respectsPaid))
 	http.HandleFunc("/blogs", blogsHandler)
 	http.HandleFunc("/blog/", blogHandler)
 	http.HandleFunc("/projects", projectsHandler)
@@ -250,50 +249,32 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 func showcaseProjects() []Project {
 	return []Project{
 		{
-			Name:        "Rankodex",
-			Slug:        "rankodex",
-			Description: "Rank, compare and overlay thousands of statistics about countries, US states, cities and counties. Every matchup gets a head-to-head page — California vs Texas, USA vs China — with a plain answer, per-category leads and the biggest gaps, plus correlations between any two metrics. Every page is prerendered to static HTML.",
-			Tech:        []string{"TanStack Start", "React", "TypeScript", "Bun"},
-			GitHubURL:   "https://github.com/wsoule/world-data",
-			LiveURL:     "https://rankodex.com",
+			Name:      "Rankodex",
+			Slug:      "rankodex",
+			Tech:      []string{"TanStack Start", "React", "TypeScript", "Bun"},
+			GitHubURL: "https://github.com/wsoule/world-data",
+			LiveURL:   "https://rankodex.com",
 			// rankodex.com sends frame-ancestors 'self'; a preview would render blank.
 		},
 		{
-			Name:        "Dispatch",
-			Slug:        "dispatch",
-			Description: "Mission control for teams running coding agents. Everyone shares the same tasks, and each agent gets its own copy of the code. Agents are limited to the paths their task declares, with budget caps, verify gates, and human-gated scope escalation.",
-			Tech:        []string{"Tauri", "Rust", "TypeScript", "Bun"},
-			LiveURL:     "https://dispatch.foo",
-			IframeURL:   "https://dispatch.foo",
+			Name:      "Dispatch",
+			Slug:      "dispatch",
+			Tech:      []string{"Tauri", "Rust", "TypeScript", "Bun"},
+			LiveURL:   "https://dispatch.foo",
+			IframeURL: "https://dispatch.foo",
 		},
 		{
 			Name:        "Loggit",
 			Slug:        "loggit",
-			Description: "One library for everything you watch, read and play — films, TV, books, video games and board games, each placed on a taste matrix: how much you enjoyed it against how good it is. Recommendations mix every format, every title shows where your friends placed it, and boards are shared with the people you watch and play with.",
 			Tech:        []string{"React Native", "Expo", "Fastify", "PostgreSQL"},
 			LiveURL:     "https://useloggit.app",
 			AppStoreURL: "https://apps.apple.com/us/app/loggit-movies-books-games/id6766703437",
 			// useloggit.app sends frame-ancestors 'self'; a preview would render blank.
 		},
 		{
-			Name:        "ngmi",
-			Slug:        "ngmi",
-			Description: "Global leaderboards for GitHub PR review time. You could search any public repo, user, or org and see avg/fastest/slowest merge times, top reviewers, and recent PRs, while a BFS crawler kept expanding coverage. The site is offline now.",
-			Tech:        []string{"Go", "PostgreSQL", "Redis", "HTMX"},
-		},
-		{
-			Name:        "Audioparrot",
-			Slug:        "audioparrot",
-			Description: "Brass Raven's audiobook platform, no longer running. It had multi-provider TTS (OpenAI, ElevenLabs, Google, local Piper), per-character voice profiles, async chapter processing, and M4B export with chapter markers.",
-			Tech:        []string{"Python", "RabbitMQ", "Redis", "FastAPI"},
-			GitHubURL:   "",
-			LiveURL:     "",
-			IframeURL:   "",
-		},
-		{
 			Name:        "Query",
 			Slug:        "query",
-			Description: "Desktop SQL client built with Tauri and React. Monaco editor with IntelliSense (tables, columns, keywords), schema browser, query history, saved queries, command palette, and OS keychain for passwords.",
+			Description: "Autocomplete, saved queries and a command palette.",
 			Tech:        []string{"Tauri", "Rust", "React", "TypeScript"},
 			GitHubURL:   "https://github.com/wsoule/Query",
 			LiveURL:     "",
@@ -304,16 +285,15 @@ func showcaseProjects() []Project {
 
 // goodRepos returns the public repositories worth showing. It is kept by hand
 // so tests, tutorials, forks and empty repos on GitHub never reach the page.
+// Query and Write have project pages of their own.
 func goodRepos() []Repo {
 	return []Repo{
-		{Name: "Query", Language: "TypeScript", Description: "Open source database client. Fast and developer focused."},
-		{Name: "Write", Language: "Swift", Description: "A dead-simple Markdown writing app for macOS."},
-		{Name: "torrent-client", Language: "Go", Description: "A full BitTorrent client: peer-to-peer networking, concurrent downloads and binary protocol parsing."},
-		{Name: "linear-tui", Language: "TypeScript", Description: "A keyboard-first Linear client for the terminal, built with Bun, React, OpenTUI and the Linear SDK."},
-		{Name: "railway-doctor", Language: "TypeScript", Description: "A command-line tool that checks a project for common configuration mistakes before you deploy it to Railway."},
-		{Name: "dotfiles-cli", Language: "Go", Description: "Manages dotfiles across machines with Git-backed sync and templating. Installs with Homebrew."},
-		{Name: "tmpl", Language: "Go", Description: "Copies a project template into a folder, then lets Claude finish the setup."},
-		{Name: "last-personal", Language: "Go", Description: "This site."},
+		{Name: "torrent-client", Language: "Go", Description: "BitTorrent from scratch"},
+		{Name: "linear-tui", Language: "TypeScript", Description: "Linear in the terminal"},
+		{Name: "railway-doctor", Language: "TypeScript", Description: "Checks a project before it goes to Railway"},
+		{Name: "dotfiles-cli", Language: "Go", Description: "Dotfiles, synced with Git"},
+		{Name: "tmpl", Language: "Go", Description: "Project templates that Claude finishes"},
+		{Name: "last-personal", Language: "Go", Description: "This site"},
 	}
 }
 
