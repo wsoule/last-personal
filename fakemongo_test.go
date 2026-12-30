@@ -1,26 +1,80 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"io"
+	"maps"
 	"net"
+	"slices"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 // fakeMongo speaks just enough of the MongoDB wire protocol for this app.
-// Every counter reads 7 and there is one quote.
+// Every counter reads 7 and there is one quote, plus any that get added.
 type fakeMongo struct {
 	addr  string
 	delay atomic.Int64 // per command, in nanoseconds
 	hang  atomic.Bool  // keep connections open but never answer
 	ops   atomic.Int64 // app commands received
+
+	mu     sync.Mutex
+	quotes []bson.M // newest last
+}
+
+// sent returns the documents that came with a command: the driver puts them in
+// a section of their own, after the command itself.
+func sent(sections []byte) (docs []bson.M) {
+	if len(sections) == 0 || sections[0] != 1 {
+		return nil
+	}
+	for rest := sections[5+bytes.IndexByte(sections[5:], 0)+1:]; len(rest) > 4; {
+		size := binary.LittleEndian.Uint32(rest)
+		if int(size) > len(rest) {
+			break // the checksum
+		}
+		var doc bson.M
+		if err := bson.Unmarshal(rest[:size], &doc); err != nil {
+			break
+		}
+		docs, rest = append(docs, doc), rest[size:]
+	}
+	return docs
+}
+
+// find returns the quotes a filter asks for, newest first.
+func (f *fakeMongo) find(filter bson.M) bson.A {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	found := bson.A{}
+	for _, q := range slices.Backward(f.quotes) {
+		if want, ok := filter["status"]; !ok || q["status"] == want {
+			found = append(found, q)
+		}
+	}
+	return found
+}
+
+// update applies a $set to the quote with that _id.
+func (f *fakeMongo) update(docs []bson.M) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, d := range docs {
+		for _, q := range f.quotes {
+			if q["_id"] == d["q"].(bson.M)["_id"] {
+				maps.Copy(q, d["u"].(bson.M)["$set"].(bson.M))
+			}
+		}
+	}
 }
 
 // startFakeMongo serves a fakeMongo on addr until the test ends.
@@ -31,6 +85,7 @@ func startFakeMongo(t *testing.T, addr string) *fakeMongo {
 		t.Fatal(err)
 	}
 	f := &fakeMongo{addr: ln.Addr().String()}
+	f.quotes = []bson.M{{"_id": primitive.NewObjectID(), "name": "Ann", "quote": "stub quote", "timestamp": time.Now()}}
 	t.Cleanup(func() { ln.Close() })
 	go func() {
 		for {
@@ -70,15 +125,26 @@ func (f *fakeMongo) serve(c net.Conn) {
 			counter := bson.D{{Key: "_id", Value: "x"}, {Key: "count", Value: 7}}
 			switch cmd[0].Key {
 			case "update", "insert":
+				if docs := sent(body[5+binary.LittleEndian.Uint32(body[5:]):]); cmd[0].Value == "quotes" && cmd[0].Key == "insert" {
+					f.mu.Lock()
+					f.quotes = append(f.quotes, docs...)
+					f.mu.Unlock()
+				} else if cmd[0].Value == "quotes" {
+					f.update(docs)
+				}
 				reply = bson.D{{Key: "ok", Value: 1.0}, {Key: "n", Value: 1}, {Key: "nModified", Value: 1}}
 			case "findAndModify":
 				reply = bson.D{{Key: "ok", Value: 1.0}, {Key: "value", Value: counter}}
 			case "find":
-				doc := counter
+				docs := bson.A{counter}
 				if cmd[0].Value == "quotes" {
-					doc = bson.D{{Key: "name", Value: "Ann"}, {Key: "quote", Value: "stub quote"}, {Key: "timestamp", Value: time.Now()}}
+					var asked struct{ Filter bson.M }
+					if err := bson.Unmarshal(body[5:], &asked); err != nil {
+						return
+					}
+					docs = f.find(asked.Filter)
 				}
-				reply = bson.D{{Key: "ok", Value: 1.0}, {Key: "cursor", Value: bson.D{{Key: "id", Value: int64(0)}, {Key: "ns", Value: "personal_website.x"}, {Key: "firstBatch", Value: bson.A{doc}}}}}
+				reply = bson.D{{Key: "ok", Value: 1.0}, {Key: "cursor", Value: bson.D{{Key: "id", Value: int64(0)}, {Key: "ns", Value: "personal_website.x"}, {Key: "firstBatch", Value: docs}}}}
 			default:
 				app = false
 			}
