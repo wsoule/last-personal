@@ -32,26 +32,36 @@ type LoanComparisonRequest struct {
 	InterestRate         float64 // Annual rate as percentage (e.g., 5.5 for 5.5%)
 	TermMonths           int
 	InvestmentReturnRate float64 // Annual rate as percentage
+	ExtraPayment         float64 // Spare cash each month, on top of the loan payment
 }
 
-// AmortizationRow represents one month in the amortization schedule
-type AmortizationRow struct {
-	Month            int
-	Payment          float64
-	Principal        float64
-	Interest         float64
-	RemainingBalance float64
-	InvestmentValue  float64
+// LoanPlan is where one way of using the extra cash stands: what is still owed
+// on the loan and what the investments are worth.
+type LoanPlan struct {
+	Balance  float64
+	Invested float64
 }
 
-// LoanComparisonResult represents output of loan comparison calculator
+// LoanMonth compares the two plans at the end of one month.
+type LoanMonth struct {
+	Month    int
+	PayExtra LoanPlan
+	Invest   LoanPlan
+}
+
+// LoanComparisonResult represents output of loan comparison calculator. Both
+// plans spend the same cash every month until the loan's last month, so their
+// final investment values compare directly.
 type LoanComparisonResult struct {
 	MonthlyPayment   float64
-	TotalPaid        float64
-	TotalInterest    float64
-	FinalInvestValue float64
-	Difference       float64
-	Schedule         []AmortizationRow
+	PayoffMonths     int // the month the loan is gone when paying extra
+	PayExtraInterest float64
+	PayExtraValue    float64
+	InvestInterest   float64
+	InvestValue      float64
+	Winner           string  // "Paying extra", "Investing", or empty when even
+	Difference       float64 // how far ahead the winner ends
+	Schedule         []LoanMonth
 }
 
 // InvestmentRequest represents input for recurring investment calculator
@@ -361,8 +371,9 @@ func loanComparisonHandler(w http.ResponseWriter, r *http.Request) {
 	interestRate, _ := strconv.ParseFloat(r.FormValue("interestRate"), 64)
 	termMonths, _ := strconv.Atoi(r.FormValue("termMonths"))
 	investmentReturnRate, _ := strconv.ParseFloat(r.FormValue("investmentReturnRate"), 64)
+	extraPayment, _ := strconv.ParseFloat(r.FormValue("extraPayment"), 64)
 
-	if loanAmount <= 0 || interestRate < 0 || termMonths <= 0 {
+	if loanAmount <= 0 || interestRate < 0 || termMonths <= 0 || extraPayment <= 0 {
 		http.Error(w, "Invalid input values", http.StatusBadRequest)
 		return
 	}
@@ -372,6 +383,7 @@ func loanComparisonHandler(w http.ResponseWriter, r *http.Request) {
 		InterestRate:         interestRate,
 		TermMonths:           termMonths,
 		InvestmentReturnRate: investmentReturnRate,
+		ExtraPayment:         extraPayment,
 	})
 
 	if isHTMXRequest(r) {
@@ -405,42 +417,45 @@ func calculateLoanComparison(req LoanComparisonRequest) LoanComparisonResult {
 			(math.Pow(1+monthlyRate, n) - 1)
 	}
 
-	// Build amortization schedule
-	schedule := make([]AmortizationRow, req.TermMonths)
-	balance := req.LoanAmount
-	investmentValue := 0.0
-	totalPaid := 0.0
-	totalInterest := 0.0
+	result := LoanComparisonResult{MonthlyPayment: monthlyPayment}
+	cash := monthlyPayment + req.ExtraPayment
+	payExtra := LoanPlan{Balance: req.LoanAmount}
+	invest := LoanPlan{Balance: req.LoanAmount}
 
-	for month := 1; month <= req.TermMonths; month++ {
-		interest := balance * monthlyRate
-		principal := monthlyPayment - interest
-		balance -= principal
+	// month moves a plan forward: investments grow, the loan takes up to
+	// loanBudget, and whatever is left of the month's cash is invested. It
+	// returns the interest the loan charged.
+	month := func(plan *LoanPlan, loanBudget float64) float64 {
+		interest := plan.Balance * monthlyRate
+		paid := math.Min(plan.Balance+interest, loanBudget)
+		plan.Balance += interest - paid
+		plan.Invested = plan.Invested*(1+monthlyInvestRate) + cash - paid
+		return interest
+	}
 
-		// If investing the monthly payment instead
-		investmentValue = (investmentValue + monthlyPayment) * (1 + monthlyInvestRate)
-
-		totalPaid += monthlyPayment
-		totalInterest += interest
-
-		schedule[month-1] = AmortizationRow{
-			Month:            month,
-			Payment:          monthlyPayment,
-			Principal:        principal,
-			Interest:         interest,
-			RemainingBalance: math.Max(0, balance),
-			InvestmentValue:  investmentValue,
+	for n := 1; n <= req.TermMonths; n++ {
+		result.PayExtraInterest += month(&payExtra, cash)
+		result.InvestInterest += month(&invest, monthlyPayment)
+		if n == req.TermMonths {
+			invest.Balance = 0 // the last payment clears it; drop the rounding
 		}
+		if result.PayoffMonths == 0 && payExtra.Balance <= 0 {
+			result.PayoffMonths = n
+		}
+		result.Schedule = append(result.Schedule, LoanMonth{Month: n, PayExtra: payExtra, Invest: invest})
 	}
 
-	return LoanComparisonResult{
-		MonthlyPayment:   monthlyPayment,
-		TotalPaid:        totalPaid,
-		TotalInterest:    totalInterest,
-		FinalInvestValue: investmentValue,
-		Difference:       investmentValue - totalPaid,
-		Schedule:         schedule,
+	result.PayExtraValue = payExtra.Invested
+	result.InvestValue = invest.Invested
+	result.Difference = math.Abs(result.InvestValue - result.PayExtraValue)
+	switch {
+	case result.Difference < 0.005:
+	case result.InvestValue > result.PayExtraValue:
+		result.Winner = "Investing"
+	default:
+		result.Winner = "Paying extra"
 	}
+	return result
 }
 
 // ================== Investment Calculator with Yahoo Finance ==================
