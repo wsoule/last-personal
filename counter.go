@@ -114,11 +114,15 @@ func countHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // stepHandler moves the counter by one press, for anything that isn't the page.
+// A page from before /count is told to reload for the new buttons.
 func stepHandler(up, down int) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 			return
+		}
+		if isHTMXRequest(r) {
+			w.Header().Set("HX-Refresh", "true")
 		}
 		answerPress(w, r, up, down)
 	}
